@@ -54,15 +54,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (max-height:520px){.tl{gap:14px}.tl p.lead{display:none}.setup{padding:10px;gap:6px}.cols button{width:28px;height:28px}.lineup{height:64px}.btn{min-height:40px}}
 @media (max-width:760px) and (orientation:portrait){.tl{grid-template-columns:1fr}}
 </style>
+<div id="orbit" aria-hidden="true"><div class="planet"><i></i><i></i><i></i><b>✦</b><b>✦</b><b>✦</b></div></div>
 <canvas id="cv"></canvas>
 
 <div id="title" class="ov on">
  <link rel="stylesheet" href="spy.css">
- <div class="art"></div>
- <header class="mast"><strong><i>///</i> ORBITAL STATION　<span>07</span></strong>
+
+ <header class="mast"><strong><i aria-hidden="true">◉</i> ORBITAL STATION　<span>07</span></strong>
  <button id="bRules">ⓘ　遊び方</button><button id="bSet1" aria-label="設定">⚙</button></header>
  <main id="launch">
- <h1>SPACE <em>SPY</em></h1>
+ <h1><span>SPACE</span> <em>SPY<svg viewBox="0 0 110 100" aria-hidden="true"><path d="M7 59Q3 36 14 8L38 23Q55 19 72 23L96 8Q107 36 103 59C98 104 12 104 7 59Z" fill="#141519"/><g fill="#c2ff27"><ellipse cx="37" cy="54" rx="7" ry="16"/><ellipse cx="73" cy="54" rx="7" ry="16"/></g></svg></em></h1>
  <div class="sub">スペーススパイ</div>
  <button class="play" id="bSolo"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 6 0 0116 0v3Z"/></svg>ひとりで遊ぶ<small>SOLO</small></button>
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
@@ -527,7 +528,7 @@ const CAMS=[[12.5,4.6,0,'左通路'],[32.5,14.6,0,'倉庫通路'],[53.5,10.6,0,'
 
 /* ===== 3D ===== */
 const cv=$('#cv');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060c);scene.fog=new THREE.Fog(0x04060c,4,14);
 const cam=new THREE.PerspectiveCamera(75,1,.05,90);cam.rotation.order='YXZ';
 const cCam=new THREE.PerspectiveCamera(80,1.6,.05,60);cCam.rotation.order='YXZ';
@@ -607,7 +608,7 @@ function updParts(dt){let k=0;for(let i=parts.length-1;i>=0;i--){const p=parts[i
 /* ===== キャラ ===== */
 const COLORS=[['あか','#e5484d'],['あお','#3e63dd'],['みどり','#30a46c'],['きいろ','#f5d90a'],['オレンジ','#f76b15'],['ピンク','#e93d82'],['むらさき','#8e4ec6'],['みずいろ','#00b3d7'],['しろ','#e8e8ee'],['ちゃいろ','#8d5a3b'],['ライム','#99d52a'],['くろ','#454552']];
 const NAMES=['ミント','ソラ','ルビー','コハク','ノア','リク','ハル','ユズ','レン','モモ','カイ'];
-const podSVG=(c,dead,cls='')=>`<svg viewBox="0 0 40 48" class="pod ${cls}"><g fill="${c}" stroke="#10111a" stroke-width="2.2"><rect x="8" y="24" width="24" height="22" rx="8"/><path d="M7 15 8 2 18 10H22L32 2 33 15Z"/><rect x="2" y="9" width="36" height="24" rx="11"/></g><rect x="5" y="15" width="30" height="15" rx="7" fill="#11131e"/><path stroke="#ceff38" stroke-width="3.5" stroke-linecap="round" d="M13 20l1 5m13-5-1 5"/><path stroke="#161824" stroke-width="4" d="M9 38h22"/>${dead?'<path d="M7 8 L33 44 M33 8 L7 44" stroke="#ff4d5e" stroke-width="3.5" stroke-linecap="round"/>':''}</svg>`;
+const podSVG=(c,dead,cls='')=>`<svg style="--phase:-${(parseInt(c.slice(-2),16)||0)%21/10}s" viewBox="0 0 40 48" class="pod ${cls}"><g fill="${c}" stroke="#10111a" stroke-width="2.2"><rect x="8" y="24" width="24" height="22" rx="8"/><path d="M7 15 8 2 18 10H22L32 2 33 15Z"/><rect x="2" y="9" width="36" height="24" rx="11"/></g><rect x="5" y="15" width="30" height="15" rx="7" fill="#11131e"/><path class="blink" stroke="#ceff38" stroke-width="3.5" stroke-linecap="round" d="M13 20l1 5m13-5-1 5"/><path stroke="#161824" stroke-width="4" d="M9 38h22"/>${dead?'<path d="M7 8 L33 44 M33 8 L7 44" stroke="#ff4d5e" stroke-width="3.5" stroke-linecap="round"/>':''}</svg>`;
 const colOf=c=>COLORS[c%COLORS.length][1];
 let MODE='solo',ME=0;
 let G=blankG();
@@ -964,8 +965,8 @@ function onEv(y,d){const me=P();
 function showReveal(){const me=P(),el=$('#reveal'),tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i));const who=tr?mates:G.ents.filter(e=>!G.mates.includes(e.i)||!tr);
  const nT=MODE==='client'?'?':G.ents.filter(e=>e.role==='traitor').length;
  el.innerHTML=`<p>${tr?'クルーにまぎれて、ばれずに倒せ':'裏切り者が '+(MODE==='client'?RU.traitors+'人ほど':nT+'人')+' まぎれている'}</p><h2 style="color:${tr?'var(--red)':'var(--cy)'}">${tr?'裏切り者':'クルー'}</h2><div class="who">${who.slice(0,10).map(e=>podSVG(e.color,false,tr?'sus':'')).join('')}</div><p>${tr&&mates.length>1?'仲間：'+esc(mates.filter(e=>e.i!==ME).map(e=>e.name).join('、')):'まもなく開始'}</p>`;
- showOv(el);G.revealT=3;$('#hud').classList.add('on');el.onclick=()=>{if(MODE==='solo')startPlay()}}
-function startPlay(){if(G.started)return;G.started=true;G.st.t0=now();hideOv($('#reveal'));if(!isTouch)$('#hint').classList.add('on');updTaskList()}
+ showOv(el);G.revealT=3;$('#hud').classList.remove('ready');$('#hud').classList.add('on');el.onclick=()=>{if(MODE==='solo')startPlay()}}
+function startPlay(){if(G.started)return;G.started=true;$('#hud').classList.add('ready');G.st.t0=now();hideOv($('#reveal'));if(!isTouch)$('#hint').classList.add('on');updTaskList()}
 function showDead(k){const d=$('#dead');d.innerHTML=`${podSVG(k.color)}<b>倒された…</b><p>${esc(k.name)}が裏切り者だった。幽霊になってタスクを続けよう（壁をすり抜けられる。幽霊の声は幽霊にだけ聞こえる）</p><button class="btn pri" id="dOk">続ける</button>`;unlock();showOv(d);d.querySelector('#dOk').onclick=()=>hideOv(d);setTimeout(()=>hideOv(d),4000);updTaskList()}
 
 /* ===== 入力 ===== */
@@ -1109,10 +1110,16 @@ function overView(d){G.over=true;unlock();closePanel();closeCams();VM=null;VMt.o
 
 /* ===== HUD ===== */
 let hudT=0;
-function updTaskList(){const me=P();if(!me)return;const tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i)&&e.i!==ME);const pct=G.taskTotal?G.taskDone/G.taskTotal:0;
+function updTaskList(){const oldBar=$('#tasks .tbar u'),oldWidth=oldBar?.style.width;
+ const me=P();if(!me)return;const tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i)&&e.i!==ME);const pct=G.taskTotal?G.taskDone/G.taskTotal:0;
  const list=commsOut()&&me.alive?`<li class="s">通信妨害中：タスクが表示できない</li>`:me.tasks.map(t=>{const d=TD[t.d];let extra='';if(t.ins&&!t.done){const r=t.ins.end-now();extra=r>0?`（あと${Math.ceil(r)}秒）`:'（結果が出た）'}return`<li class="${t.done?'d':t.step>0||t.ins?'p':''}" data-tip="${esc(taskLabel(t)+extra+(tr?'（偽タスク・ふりをするだけ）':''))}">${esc(taskLabel(t))}${extra}</li>`}).join('');
  $('#tasks').innerHTML=`<h3><span class="role ${tr?'t':''}">${tr?'裏切り者':'クルー'}${me.alive?'':'（幽霊）'}</span><span style="color:var(--dim);font-weight:500">全体　${commsOut()?"—":Math.round(pct*100)+"%"}</span></h3><div class="tbar" data-tip="全員のタスク ${Math.round(pct*100)}%（${G.taskDone}/${G.taskTotal}）"><u style="width:${commsOut()?0:pct*100}%"></u></div>
- <ul>${G.sab?`<li class="s" data-tip="${esc(SABS[G.sab.kind].how)}">修理：${esc(SABS[G.sab.kind].how)}</li>`:''}${list}</ul>${tr?`<div class="mate">${mates.length?'仲間：'+esc(mates.map(e=>e.name+(e.alive?'':'（✕）')).join('、')):'仲間はいない（ひとり）'}</div><div style="font-size:.8em;color:var(--dim)">タスクは偽物。ふりをして紛れよう</div>`:''}`}
+ <ul>${G.sab?`<li class="s" data-tip="${esc(SABS[G.sab.kind].how)}">修理：${esc(SABS[G.sab.kind].how)}</li>`:''}${list}</ul>${tr?`<div class="mate">${mates.length?'仲間：'+esc(mates.map(e=>e.name+(e.alive?'':'（✕）')).join('、')):'仲間はいない（ひとり）'}</div><div style="font-size:.8em;color:var(--dim)">タスクは偽物。ふりをして紛れよう</div>`:''}`;
+ const bar=$('#tasks .tbar u');
+ if(oldWidth&&bar.style.width!==oldWidth&&S.anim&&!motionPref.matches){
+  bar.animate([{width:oldWidth},{width:bar.style.width}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+ }
+}
 function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.role==='traitor',n=NEAR;
  AB.kill.classList.toggle('hide',!tr||!me.alive);AB.vent.classList.toggle('hide',!tr||!RU.vents||!me.alive);AB.sab.classList.toggle('hide',!tr);AB.rep.classList.toggle('hide',!me.alive);
  AB.use.classList.toggle('ok',!!n.use);AB.use.classList.toggle('no',!n.use);AB.rep.classList.toggle('ok',!!n.rep);AB.rep.classList.toggle('no',!n.rep);
@@ -1267,7 +1274,11 @@ function syncMeshes(dt){const me=P();const t=now();
   if(!vis)continue;m.position.set(e.x,0,e.z);m.rotation.y=e.yaw;
   const op=ghostView?.4:1;ud.mat.opacity=op;ud.dark.opacity=op;
   const w=e.walk*9,mov=e.i===ME?e.moving:(e.ctl==='bot'?e.path.length>0&&e.state!=='doing':e.moving);
-  animateSuit(ud,t+e.i,w,mov,op);ud.fl.position.z=mov?Math.sin(w)*.14:0;ud.fr.position.z=mov?-Math.sin(w)*.14:0;ud.head.position.y=1.28+(mov?Math.abs(Math.sin(w))*.04:Math.sin(t*2+e.i)*.015);
+  animateSuit(ud,t+e.i,w,mov,op);
+  const idle=mov||!S.anim||motionPref.matches?0:1;
+  ud.head.rotation.y=idle*.23*Math.sin(t*.92+e.i*2.1);
+  ud.head.rotation.x=idle*.07*Math.sin(t*1.8+e.i);
+  ud.arms.forEach((a,j)=>a.rotation.z=idle*(j?1:-1)*(.14+.09*Math.sin(t*2+e.i-.6)));ud.fl.position.z=mov?Math.sin(w)*.14:0;ud.fr.position.z=mov?-Math.sin(w)*.14:0;ud.head.position.y=1.28+(mov?Math.abs(Math.sin(w))*.04:Math.sin(t*2+e.i)*.015);
   ud.mat.emissive.setHex(NEAR.kill===e&&S.hl?0x551018:0);
   ud.beam.visible=ud.ring.visible=!!e.scanning&&e.alive;if(e.scanning){ud.ring.position.y=.95+Math.sin(t*3)*.9;ud.beam.material.opacity=.15+.08*Math.sin(t*6)}
   e.lb.visible=!!S.names;e.lb.material.color.set(me.role==='traitor'&&G.mates.includes(e.i)?0xff6070:0xffffff)}
@@ -1277,7 +1288,8 @@ function syncMeshes(dt){const me=P();const t=now();
  ventM.forEach((m,i)=>m.material.color.setHex(me.role==='traitor'&&me.alive&&RU.vents&&S.hl&&NEAR.vent&&NEAR.vent.i===i?0x8a3040:0x4a5268));
  const s=G.sab;Object.entries(panelM).forEach(([k,arr])=>arr.forEach((m,i)=>{const on=s&&s.kind===k&&!s.fixed[i];m.material.emissive.setHex(on&&(t*3%1<.5)?0xaa0010:0)}));
  camM.forEach(m=>m.material.color.setHex(G.camsOn&&(t*2%1<.5)?0xff2030:0x330000))}
-function render(dt){if(isOn("#title"))return;const me=P();let vis=16;
+const drawTitle=titleStage(R),motionPref=matchMedia('(prefers-reduced-motion: reduce)');
+function render(dt){if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
  if(me&&(G.started||VM)){vis=visionOf(me);let cy=me.inVent!=null?.45:1.45;cy+=Math.sin(me.walk*9)*.035*S.bob*(me.inVent==null&&me.moving?1:0);
   cam.rotation.set(me.pitch,me.yaw+Math.PI,0);let cx=me.x,cz=me.z;
   if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
@@ -1289,7 +1301,7 @@ function render(dt){if(isOn("#title"))return;const me=P();let vis=16;
 function applyLights(){const lo=lightsOut();hemi.intensity=lo?.75:1.95;dl.intensity=lo?.15:1.05}
 function resize(){R.setPixelRatio(Math.min(devicePixelRatio||1,S.quality));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();chkRot()}
 addEventListener('resize',resize);
-function chkRot(){const r=$('#rot');if(isTouch&&innerHeight>innerWidth&&!window._rotOk)showOv(r);else hideOv(r)}
+function chkRot(){const r=$('#rot');if(!isOn("#title")&&isTouch&&innerHeight>innerWidth&&!window._rotOk)showOv(r);else hideOv(r)}
 $('#rotGo').onclick=()=>{window._rotOk=true;hideOv($('#rot'))};
 
 /* ===== 設定パネル ===== */
@@ -1306,18 +1318,27 @@ $('#setBody').addEventListener('click',e=>{const t=e.target.closest('.sw');if(!t
 function openSet(){buildSet();unlock();showOv($('#set'))}
 function closeSet(){hideOv($('#set'))}
 $('#sClose').onclick=closeSet;$('#sReset').onclick=()=>{const keep={pname:S.pname,pcol:S.pcol};const ed=canEditRules();for(const k in PDEF)S[k]=PDEF[k];if(ed)for(const k in RDEF){S[k]=RDEF[k];RU[k]=RDEF[k]}Object.assign(S,keep);save();if(MODE==='host')pushLobby();buildSet();applySettings()};
-function applySettings(){const r=document.documentElement.style;r.setProperty('--a',S.anim);r.setProperty('--u',S.ui);r.setProperty('--j',S.joy);cam.fov=S.fov;cam.updateProjectionMatrix();$('#mini').style.display=S.minimap?'':'none';if(master){master.gain.value=muted?0:S.vol*.4;vMaster.gain.value=S.voiceVol}resize();if(P())updTaskList()}
+function applySettings(){document.documentElement.toggleAttribute("data-still",!S.anim);const r=document.documentElement.style;r.setProperty('--a',S.anim);r.setProperty('--u',S.ui);r.setProperty('--j',S.joy);cam.fov=S.fov;cam.updateProjectionMatrix();$('#mini').style.display=S.minimap?'':'none';if(master){master.gain.value=muted?0:S.vol*.4;vMaster.gain.value=S.voiceVol}resize();if(P())updTaskList()}
 $('#mRes').onclick=()=>hideOv($('#menu'));$('#mSet').onclick=openSet;$('#mRul').onclick=()=>showOv($('#rules'));$('#mMute2').onclick=toggleMute;
 $('#mFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('全画面にできなかった'))}catch(e){toast('全画面にできなかった')}};
 $('#mRe').onclick=()=>{hideOv($('#menu'));['#meet','#eject','#dead','#splash'].forEach(s=>hideOv($(s)));soloStart()};
 $('#mTop').onclick=()=>{hideOv($('#menu'));if(MODE!=='solo')leaveNet();toTitle()};
 $('#rOk').onclick=()=>hideOv($('#rules'));
-function toTitle(){clearWorld();G=blankG();VM=null;VMt.on=false;ME=0;closePanel();closeCams();$('#hud').classList.remove('on');['#menu','#meet','#eject','#result','#dead','#splash','#map','#lobby','#reveal','#wait'].forEach(s=>hideOv($(s)));applyLights();RU=pickRules();showOv($('#title'))}
+function toTitle(){hideOv($("#rot"));clearWorld();G=blankG();VM=null;VMt.on=false;ME=0;closePanel();closeCams();$('#hud').classList.remove('on');['#menu','#meet','#eject','#result','#dead','#splash','#map','#lobby','#reveal','#wait'].forEach(s=>hideOv($(s)));applyLights();RU=pickRules();showOv($('#title'))}
 function soloStart(){MODE='solo';RU=pickRules();au();hideOv($('#title'));hNewGame([{name:myName(),ci:S.pcol,id:null}],Math.max(3,RU.players-1),RU.role)}
 
 /* ===== タイトル ===== */
 $('#online').onclick=()=>{SND.click();$('#network').showModal()};
-$('#back').onclick=()=>$('#network').close();
+const netDialog=$('#network');
+function closeNetwork(){
+ if(!netDialog.open||netDialog.classList.contains('closing'))return;
+ if(!S.anim||motionPref.matches){netDialog.close();return}
+ netDialog.classList.add('closing');
+ setTimeout(()=>{if(netDialog.classList.contains('closing')){netDialog.classList.remove('closing');netDialog.close()}},140)
+}
+netDialog.addEventListener('cancel',e=>{e.preventDefault();closeNetwork()});
+netDialog.addEventListener('close',()=>netDialog.classList.remove('closing'));
+$('#back').onclick=closeNetwork;
 function renderCols(){$('#pcols').innerHTML=COLORS.map((c,i)=>`<button style="background:${c[1]}" class="${S.pcol===i?'on':''}" data-i="${i}" aria-label="${c[0]}" data-tip="${c[0]}"></button>`).join('')}
 $('#pcols').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pcol=+b.dataset.i;save();renderCols();SND.click()};
 $('#pname').value=S.pname||'';$('#pname').placeholder='名前（8文字まで）';$('#pname').oninput=e=>{S.pname=e.target.value.trim().slice(0,8);save()};$('#pname').addEventListener('keydown',e=>e.stopPropagation());

@@ -31,7 +31,7 @@ function podModel(color,variant){
  part(g,'round',dark,0,.98,0,.8,.29,.68);
  head.position.y=1.3;g.add(head);
  part(head,'round',dark,0,0,0,.94,.88,.86);
- part(head,'round',mat,0,.014,.016,.91,.84,.86);
+ part(head,'round',mat,0,.014,.016,.93,.868,.891);
  part(head,'round',dark,0,-.038,.214,.87,.61,.53);
  const eyes=[],feet=[],arms=[];
  for(const s of [-1,1]){
@@ -112,4 +112,54 @@ function buildDiner(scene){
  const shine=new THREE.Mesh(new THREE.PlaneGeometry(11,3.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.48}));
  shine.rotation.x=-Math.PI/2;shine.position.set(0,.005,2.1);group.add(shine);
  return (t,off)=>{warm.intensity=off?0:8+.45*Math.sin(t*3);cool.intensity=off?0:5;shine.visible=!off;sign.material.color.setScalar(off?.15:1)}
+}
+
+// The title shares the gameplay renderer, geometry and character rig.
+function titleStage(renderer){
+ const stage=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,30);
+ camera.position.z=10;
+ stage.add(new THREE.HemisphereLight(0xfff9e7,0x8a8bb6,2));
+ const key=new THREE.DirectionalLight(0xffeede,1.6);
+ key.position.set(-3,6,4);stage.add(key);
+ const cast=['#fffdf3','#ff542c','#8570ff'].map((color,i)=>{
+  const pivot=new THREE.Group(),model=podModel(color,i);
+  model.position.y=-1;model.userData.shadow.visible=false;
+  pivot.add(model);stage.add(pivot);return {pivot,u:model.userData}
+ });
+ let last=-1,hover=0;
+ return (t,still)=>{
+  if(still)t=0;
+  const aspect=innerWidth/innerHeight;
+  if(last===t&&camera.right===aspect&&!still)return;
+  last=t;
+  const tall=aspect<=1,size=tall?Math.min(aspect*1.13,.48):Math.min(aspect*.455,.745);
+  camera.left=-aspect;camera.right=aspect;camera.updateProjectionMatrix();
+  const cx=tall?0:aspect*.43,cy=tall?.405:-.024;
+  const focus=!still&&document.querySelector('.play:hover,.play:focus-visible');
+  hover+=(Number(!!focus)-hover)*.14;
+  cast.forEach(({pivot,u},i)=>{
+   const phase=t*(1.38+i*.17)+i*2.5;
+   const x=(tall?[0,.68,-.65]:[0,.87,-.99])[i],y=(tall?[0,.66,-.68]:[0,.53,-.55])[i];
+   const k=(tall?[.94,.31,.31]:[1,.4,.4])[i];
+   pivot.scale.setScalar(k*size);
+   pivot.position.set(cx+size*(x+.023*Math.sin(phase*.73)),cy+size*(y+.06*Math.sin(phase)),i?-1:1);
+   pivot.rotation.set([.08,.22,-.17][i]+.06*Math.cos(phase),[-.39,-.62,.49][i]+.14*Math.sin(phase*.56),[-.21,.38,.47][i]+.075*Math.sin(phase-.8));
+   animateSuit(u,t+i*1.43,0,false,1);u.shadow.visible=false;
+   const wave=Math.pow(Math.max(0,Math.sin(phase*.66)),3);
+   u.head.rotation.y=.19*Math.sin(phase-.55)-(i?0:.36*hover);
+   u.head.rotation.x=.08*Math.sin(phase-.82)+(i?0:.12*hover);
+   u.head.position.y=1.3+.025*Math.sin(phase-.33);
+   u.arms.forEach((arm,j)=>{
+    const sign=j?1:-1;
+    arm.rotation.x=-.64+.4*Math.sin(phase-.6+j);
+    arm.rotation.z=sign*(.57+.18*Math.cos(phase-.4+j)+(j===i%2?wave*(1.55+.29*Math.sin(phase*6)):0));
+   });
+   [u.fl,u.fr].forEach((foot,j)=>{
+    foot.position.z=.12+.17*Math.sin(phase-1.2+j*Math.PI);
+    foot.position.y=.14+.09*Math.sin(phase-1.2+j*Math.PI);
+    foot.rotation.x=.31*Math.sin(phase+j*Math.PI);
+   });
+  });
+  renderer.render(stage,camera);
+ }
 }
