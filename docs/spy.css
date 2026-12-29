@@ -45,3 +45,39 @@
 #launch h1{-webkit-text-stroke:.075em #0b0b0b;paint-order:stroke fill}
 .sub{filter:drop-shadow(0 2px 2px #000);text-shadow:0 0 4px black}
 @media(orientation:landscape){.art{background-image:linear-gradient(90deg,transparent 22%,#09090b85 39%,transparent 54%),url(spy.webp)}}
+:root{--e:cubic-bezier(.22,1,.36,1)}
+#hud .tasks{background:linear-gradient(110deg,#111116f5,#1e2025cf);border:2px solid #0b0c10;box-shadow:0 3px #0008;border-radius:18px 8px 16px 8px;padding:8px 12px}
+#hud .tasks h3{align-items:center;font-weight:1000}
+#hud .tasks .role{color:#101010;background:var(--cy);padding:1px 17px;border-radius:20px;transform:skew(-9deg)}
+#hud .tasks .role.t{background:#ff5367}
+#hud .tasks li{color:white;font-weight:700}
+#hud .tasks li:before{content:'◇';margin-right:6px;color:var(--cy)}
+#hud .tasks li.d{opacity:.57}
+#hud .tasks li.d:before{content:'✓'}
+#hud .tasks li.s{color:#ff8090}
+#hud .tbar{background:#50505a;height:6px}
+#hud .tbar u{background:var(--cy)}
+#hud .ib,#hud .ab{background:#16171cec;border:2px solid #888991;box-shadow:0 0 0 3px #101114,0 4px 0 3px #0006;border-radius:50%;font-weight:900}
+#hud .ab.no{opacity:.74}
+#hud .ab.ok,#hud .ab.map{background:var(--cy);color:black;border-color:white}
+#hud .ab.kill.ok{background:var(--red)}
+#hud .ab.rep.ok{background:var(--yel)}
+#hud .ab:active,#hud .ib:active{scale:.9}
+#hud .ab{align-content:center;gap:2px}
+#hud .ab small{font:bold 10px monospace}
+#hud .ab:before{font:bold 19px/1 Arial;content:'✦'}
+#aMap:before{content:'◈'!important}
+#aRep:before{content:'⚠'!important}
+#aVent:before{content:'⇵'!important}
+#aKill:before{content:'✕'!important}
+#aSab:before{content:'⚡'!important}
+#sector{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%) skew(-7deg);background:#111217ee;border:2px solid #060607;box-shadow:0 2px #fff4;padding:4px 20px;border-radius:30px;font-weight:900;white-space:nowrap}
+#sector:before{content:'///';color:var(--cy);margin-right:9px;font-weight:1000}
+#sector:empty,#hud:has(#sabBan.on) #sector{display:none}
+#hud #mini{background:#131418de;border:3px solid #111;border-radius:16px;box-shadow:0 1px 0 1px #fff5}
+#hud #hint{top:auto;bottom:16%;font-size:12px;border-radius:30px;background:#0a0a10cf}
+#hud .acts{gap:11px}
+#hud #joy{border:3px solid #111a;background:radial-gradient(#20212888 50%,#14141933 52%);box-shadow:0 0 0 2px #fff5}
+#hud #joyk{background:var(--cy);border:4px solid #16171d}
+@media(max-height:500px){#hud .tasks{font-size:12px;width:26vw}#sector{font-size:12px}#hud .ab:before{font-size:14px}#hud #hint{bottom:20%}}
+@media(orientation:portrait) and (max-width:650px){#hud .tasks{width:48vw;font-size:11px;padding:6px}#hud #mini{width:26vw;height:19vw}#sector{top:29%;font-size:11px;padding:3px 10px}#hud .acts{grid-template-columns:repeat(3,48px);grid-auto-rows:48px;gap:8px}#hud .ab:before{font-size:14px}#hud .ab small{display:none}}

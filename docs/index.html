@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>SPACE SPY</title>
+<link rel="icon" href="data:,"><title>SPACE SPY</title>
 <meta name="claude:search" content="宇宙ステーションを一人称3Dで歩き回り、タスクをこなしながら紛れ込んだ裏切り者を会議と投票で見つけ出す人狼系サスペンスゲーム。部屋コードとURLで友だちとオンライン対戦でき、近くの人の声だけ聞こえるボイスチャットつき。CPUとひとりでも遊べる、Among Us 3D風のソーシャルディダクションゲーム。">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--panel:rgba(14,22,40,.88);--line:rgba(120,200,255,.22);--ink:#eaf2ff;--dim:#9fb0cc;--cy:#3fe0ff;--red:#ff4d5e;--yel:#ffd23f;--grn:#46e08a;--e:cubic-bezier(.22,1,.36,1);--a:1;--u:1;--j:120}
@@ -187,7 +187,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (max-height:440px){.acts{grid-template-columns:repeat(3,calc(54px*var(--u)));grid-auto-rows:calc(54px*var(--u));gap:6px}#mini{width:calc(120px*var(--u));height:calc(86px*var(--u))}#net{top:calc(max(10px,env(safe-area-inset-top)) + 90px*var(--u) + 4px)}.tasks{max-height:44vh;padding:6px 8px}#sabm{right:calc(max(12px,env(safe-area-inset-right)) + 3*54px*var(--u) + 20px)}}
 </style>
 <div id="hud">
- <div class="tasks pe" id="tasks"></div>
+ <div class="tasks pe" id="tasks"></div><div id="sector"></div>
  <div id="sabBan"><b id="sabT"></b><small id="sabS"></small><i><u id="sabG"></u></i></div>
  <div id="vig"></div>
  <div id="cross"></div>
@@ -428,6 +428,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
+<script src="look.js"></script>
 <script>
 {
 const VER=2;
@@ -478,6 +479,8 @@ const CORR=[[11,4,14,39],[14,5,24,8],[14,36,55,39],[52,10,55,39],[40,5,46,8],[8,
 ROOMS.forEach((r,i)=>{for(let z=r[2];z<r[4];z++)for(let x=r[1];x<r[3];x++){grid[z*W+x]=1;rid[z*W+x]=i}});
 CORR.forEach(c=>{for(let z=c[1];z<c[3];z++)for(let x=c[0];x<c[2];x++)grid[z*W+x]=1});
 const BTN=[32,8];
+// Leave room for the counter and the service cabinets.
+for(let x=26;x<38;x++)grid[2*W+x]=0;
 const pass=grid.slice();[[31,7],[32,7],[31,8],[32,8]].forEach(([x,z])=>pass[z*W+x]=0);
 const roomC=i=>({x:(ROOMS[i][1]+ROOMS[i][3])/2,z:(ROOMS[i][2]+ROOMS[i][4])/2});
 const roomAt=(x,z)=>{const i=rid[Math.floor(z)*W+Math.floor(x)];return i>=0?ROOMS[i][0]:'通路'};
@@ -528,7 +531,7 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060c);scene.fog=new THREE.Fog(0x04060c,4,14);
 const cam=new THREE.PerspectiveCamera(75,1,.05,90);cam.rotation.order='YXZ';
 const cCam=new THREE.PerspectiveCamera(80,1.6,.05,60);cCam.rotation.order='YXZ';
-const hemi=new THREE.HemisphereLight(0xe2ecff,0x2a2f45,1.35);scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xfff7eb,0x6d799e,1.95);scene.add(hemi);
 const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(8,20,4);scene.add(dl);
 const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V3=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),COL=new THREE.Color(),EUL=new THREE.Euler();
 function inst(geo,mat,list,colorOf){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{EUL.set(o.rx||0,o.ry||0,0);Q.setFromEuler(EUL);V3.set(o.x,o.y,o.z);M4.compose(V3,Q,SC);m.setMatrixAt(i,M4);if(colorOf)m.setColorAt(i,COL.set(colorOf(o)))});scene.add(m);return m}
@@ -556,8 +559,8 @@ function hull(floor){
 }
 (function build(){
  const fl=[],wl=[];
- for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(!grid[z*W+x])continue;const r=rid[z*W+x];fl.push({x:x+.5,y:0,z:z+.5,rx:-Math.PI/2,r,ch:(x+z)&1});
-  [[0,-1,x+.5,z,0],[0,1,x+.5,z+1,0],[-1,0,x,z+.5,Math.PI/2],[1,0,x+1,z+.5,Math.PI/2]].forEach(([dx,dz,wx,wz,ry])=>{if(!cell(x+dx+.5,z+dz+.5))wl.push({x:wx,y:1.3,z:wz,ry,r})})}
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(!grid[z*W+x]&&!(z===2&&x>=26&&x<38))continue;const r=rid[z*W+x];fl.push({x:x+.5,y:0,z:z+.5,rx:-Math.PI/2,r,ch:(x+z)&1});
+  [[0,-1,x+.5,z,0],[0,1,x+.5,z+1,0],[-1,0,x,z+.5,Math.PI/2],[1,0,x+1,z+.5,Math.PI/2]].forEach(([dx,dz,wx,wz,ry])=>{if(!cell(x+dx+.5,z+dz+.5)&&!(z+dz===2&&x+dx>=26&&x+dx<38))wl.push({x:wx,y:1.3,z:wz,ry,r})})}
  inst(new THREE.PlaneGeometry(1,1),hull(true),fl,o=>{const b=new THREE.Color(o.r>=0?ROOMS[o.r][5]:0x4a5266);if(o.ch)b.multiplyScalar(.9);return b.getHex()});
  inst(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({color:0x3a4460,emissive:0x1e2538}),fl.map(o=>({...o,y:2.6,rx:Math.PI/2})));
  inst(new THREE.BoxGeometry(1.02,2.6,.14),hull(false),wl,o=>{const b=new THREE.Color(o.r>=0?ROOMS[o.r][5]:0x4a5266);b.lerp(new THREE.Color(0xc8d2e6),.45);return b.getHex()});
@@ -590,18 +593,8 @@ const VENTS=[[9.5,10.5,0],[5,24.5,0],[9.5,31.5,0],[22.5,15.2,1],[18.5,22.5,1],[2
 const ventM=VENTS.map(v=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.95,.05,.95),new THREE.MeshLambertMaterial({color:0x4a5268}));g.add(b);for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.8,.06,.08),new THREE.MeshLambertMaterial({color:0x1a1e2a}));s.position.set(0,.01,-.3+i*.2);g.add(s)}g.position.set(v.x,.025,v.z);scene.add(g);return b});
 const panelM={};Object.entries(SABS).forEach(([k,s])=>{panelM[k]=s.panels.map(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.5),new THREE.MeshLambertMaterial({color:0x50586e,emissive:0}));m.position.set(p[0],1.2,p[1]);scene.add(m);return m})});
 const camM=CAMS.map(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0x330000}));m.position.set(c[0],2.4,c[1]);scene.add(m);return m});
-function makePod(color){const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color,transparent:true}),dark=new THREE.MeshLambertMaterial({color:0x222633,transparent:true});
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,.78,16),mat);body.position.y=.6;g.add(body);
- const belt=new THREE.Mesh(new THREE.TorusGeometry(.31,.035,6,20),dark);belt.rotation.x=Math.PI/2;belt.position.y=.5;g.add(belt);
- const head=new THREE.Group();head.position.y=1.28;g.add(head);head.add(new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),mat));
- const ew=new THREE.MeshBasicMaterial({color:0xffffff}),ep=new THREE.MeshBasicMaterial({color:0x111111});
- [-.11,.11].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),ew);e.position.set(x,.03,.255);head.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ep);p.position.set(x,.03,.325);head.add(p)});
- const an=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.22,6),dark);an.position.y=.36;head.add(an);
- const ab=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0x7ff4ff}));ab.position.y=.48;head.add(ab);
- const fl=new THREE.Mesh(new THREE.BoxGeometry(.15,.12,.26),dark),fr=fl.clone();fl.position.set(-.14,.06,0);fr.position.set(.14,.06,0);g.add(fl,fr);
- const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.9,24,1,true),new THREE.MeshBasicMaterial({color:0x46e08a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=.95;beam.visible=false;g.add(beam);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,6,28),new THREE.MeshBasicMaterial({color:0x9dffbf}));ring.rotation.x=Math.PI/2;ring.visible=false;g.add(ring);
- g.userData={mat,dark,head,fl,fr,body,beam,ring};return g}
+const updateDiner=buildDiner(scene);
+function makePod(color){return podModel(color,COLORS.findIndex(c=>c[1]===color)%3)}
 const PMAX=500,pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3),pGeo=new THREE.BufferGeometry();
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
 const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.09,vertexColors:true,transparent:true,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);
@@ -614,13 +607,13 @@ function updParts(dt){let k=0;for(let i=parts.length-1;i>=0;i--){const p=parts[i
 /* ===== キャラ ===== */
 const COLORS=[['あか','#e5484d'],['あお','#3e63dd'],['みどり','#30a46c'],['きいろ','#f5d90a'],['オレンジ','#f76b15'],['ピンク','#e93d82'],['むらさき','#8e4ec6'],['みずいろ','#00b3d7'],['しろ','#e8e8ee'],['ちゃいろ','#8d5a3b'],['ライム','#99d52a'],['くろ','#454552']];
 const NAMES=['ミント','ソラ','ルビー','コハク','ノア','リク','ハル','ユズ','レン','モモ','カイ'];
-const podSVG=(c,dead,cls='')=>`<svg viewBox="0 0 40 48" class="pod ${cls}"><line x1="20" y1="3" x2="20" y2="9" stroke="#2a2e3a" stroke-width="2"/><circle cx="20" cy="3.5" r="2.6" fill="#7ff4ff"/><path d="M9 31 Q9 25 14.5 25 H25.5 Q31 25 31 31 V42 Q31 46 27 46 H13 Q9 46 9 42Z" fill="${c}"/><rect x="9" y="33" width="22" height="2.6" fill="#222633"/><circle cx="20" cy="16" r="9.5" fill="${c}"/><circle class="eye" cx="16.3" cy="16.4" r="2.7" fill="#fff"/><circle class="eye" cx="23.7" cy="16.4" r="2.7" fill="#fff"/><circle cx="16.6" cy="16.8" r="1.25" fill="#111"/><circle cx="24" cy="16.8" r="1.25" fill="#111"/>${dead?'<path d="M7 8 L33 44 M33 8 L7 44" stroke="#ff4d5e" stroke-width="3.5" stroke-linecap="round"/>':''}</svg>`;
+const podSVG=(c,dead,cls='')=>`<svg viewBox="0 0 40 48" class="pod ${cls}"><g fill="${c}" stroke="#10111a" stroke-width="2.2"><rect x="8" y="24" width="24" height="22" rx="8"/><path d="M7 15 8 2 18 10H22L32 2 33 15Z"/><rect x="2" y="9" width="36" height="24" rx="11"/></g><rect x="5" y="15" width="30" height="15" rx="7" fill="#11131e"/><path stroke="#ceff38" stroke-width="3.5" stroke-linecap="round" d="M13 20l1 5m13-5-1 5"/><path stroke="#161824" stroke-width="4" d="M9 38h22"/>${dead?'<path d="M7 8 L33 44 M33 8 L7 44" stroke="#ff4d5e" stroke-width="3.5" stroke-linecap="round"/>':''}</svg>`;
 const colOf=c=>COLORS[c%COLORS.length][1];
 let MODE='solo',ME=0;
 let G=blankG();
 function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sab:null,time:0,hs:0,shake:0,taskDone:0,taskTotal:0,emergT:0,sabCd:0,st:{kills:0,tasks:0,votes:0,goodVotes:0,meetings:0},camsOn:0}}
 const P=()=>G.ents[ME];
-function mkEnt(i,name,ci,role,ctl,peer){const color=colOf(ci);const m=makePod(color);scene.add(m);const lb=makeLabel(name,'#ffffff',1,true);lb.position.y=1.9;m.add(lb);
+function mkEnt(i,name,ci,role,ctl,peer){const color=colOf(ci);const m=makePod(color);scene.add(m);const lb=makeLabel(name,'#ffffff',1,true);lb.position.y=2.07;m.add(lb);
  return{i,name,ci,color,role,ctl,peer:peer||null,alive:true,left:false,x:BTN[0],z:BTN[1],tx:BTN[0],tz:BTN[1],tyaw:0,yaw:0,pitch:0,m,lb,tasks:[],state:'idle',path:[],think:Math.random()*.3,killCd:0,emerg:RU.emerg,seen:[],lastSeen:{},susp:{},trust:{},clear:{},witness:null,ventSaw:null,walk:0,hist:[],histT:0,inVent:null,kills:0,stuckT:0,lx:0,lz:0,ghostT:0,scanning:false,moving:false,watching:false}}
 function clearWorld(){for(const e of G.ents)scene.remove(e.m);for(const b of G.bodies)scene.remove(b.m)}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -778,7 +771,7 @@ function hNewGame(humans,bots,soloRole){clearWorld();closePanel();
  if(soloRole==='traitor'){ti.push(0);pool.splice(pool.indexOf(0),1)}else if(soloRole==='crew')pool.splice(pool.indexOf(0),1);
  while(ti.length<tn)ti.push(pool.shift());ti.forEach(i=>roles[i]='traitor');
  for(let i=0;i<n;i++){const h=humans[i];const e=h?mkEnt(i,h.name,h.ci,roles[i],i===0?'local':'remote',h.id):mkEnt(i,names[i]||'CPU'+i,freeC[i-humans.length]??i,roles[i],'bot');
-  const a=i/n*Math.PI*2;e.x=e.tx=BTN[0]+Math.sin(a)*2.4;e.z=e.tz=BTN[1]+Math.cos(a)*2.4;e.yaw=a;e.killCd=Math.min(15,RU.killCd);e.tasks=assignTasks(RU.tasks);if(e.role==='crew')G.taskTotal+=e.tasks.length;G.ents.push(e)}
+  const a=i/n*Math.PI*2+Math.PI;e.x=e.tx=BTN[0]+Math.sin(a)*2.4;e.z=e.tz=BTN[1]+Math.cos(a)*2.4;e.yaw=a;e.killCd=Math.min(15,RU.killCd);e.tasks=assignTasks(RU.tasks);if(e.role==='crew')G.taskTotal+=e.tasks.length;G.ents.push(e)}
  const meta=G.ents.map(e=>[e.name,e.ci,e.peer]);
  G.ents.forEach(e=>{if(e.ctl!=='remote')return;const mates=e.role==='traitor'?G.ents.filter(o=>o.role==='traitor').map(o=>o.i):[];hsend(e.peer,{t:'start',me:e.i,meta,role:e.role,mates,tasks:e.tasks.map(t=>[t.d,t.loc]),rules:RU,pos:G.ents.map(o=>[o.x,o.z,o.yaw])})});
  ME=0;G.mates=G.ents.filter(o=>o.role==='traitor').map(o=>o.i);afterStart()}
@@ -802,7 +795,7 @@ function applySnap(s){if(!G.started&&!isOn('#reveal'))return;G.time=s.tm;
  const key=s.b.map(b=>b[0]).join(',');if(key!==G.bkey){G.bkey=key;for(const b of G.bodies)scene.remove(b.m);G.bodies=s.b.map(([pid,x,z,ry])=>mkBodyMesh(pid,x,z,ry))}
  const wasL=lightsOut(),wasC=commsOut();G.sab=s.s?{kind:s.s.k,t:s.s.t,T:s.s.T,fixed:s.s.f,code:s.s.c,hh:s.s.h}:null;if(wasL!==lightsOut())applyLights();if(wasC!==commsOut())updTaskList();
  G.taskDone=s.td;G.taskTotal=s.tt;G.emergT=s.et;G.sabCd=s.sc;G.camsOn=s.cam}
-function mkBodyMesh(pid,x,z,ry){const v=G.ents[pid];const m=makePod(v.color);const ud=m.userData;m.rotation.set(0,ry,Math.PI/2);m.position.set(x,.33,z);ud.head.position.set(.1,1.5,.25);ud.head.rotation.z=.8;scene.add(m);return{pid,x,z,ry,m,t:G.time}}
+function mkBodyMesh(pid,x,z,ry){const v=G.ents[pid];const m=makePod(v.color);const ud=m.userData;m.rotation.set(0,ry,Math.PI/2);m.position.set(x,.33,z);ud.shadow.visible=false;ud.head.position.set(.1,1.5,.25);ud.head.rotation.z=.8;scene.add(m);return{pid,x,z,ry,m,t:G.time}}
 function hKill(k,v){if(!v.alive||!k.alive)return;
  v.alive=false;v.state='dead';v.scanning=false;v.watching=false;k.x=v.x;k.z=v.z;k.killCd=RU.killCd;k.kills++;
  const b=mkBodyMesh(v.i,v.x,v.z,rnd(0,6));G.bodies.push(b);
@@ -1118,7 +1111,7 @@ function overView(d){G.over=true;unlock();closePanel();closeCams();VM=null;VMt.o
 let hudT=0;
 function updTaskList(){const me=P();if(!me)return;const tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i)&&e.i!==ME);const pct=G.taskTotal?G.taskDone/G.taskTotal:0;
  const list=commsOut()&&me.alive?`<li class="s">通信妨害中：タスクが表示できない</li>`:me.tasks.map(t=>{const d=TD[t.d];let extra='';if(t.ins&&!t.done){const r=t.ins.end-now();extra=r>0?`（あと${Math.ceil(r)}秒）`:'（結果が出た）'}return`<li class="${t.done?'d':t.step>0||t.ins?'p':''}" data-tip="${esc(taskLabel(t)+extra+(tr?'（偽タスク・ふりをするだけ）':''))}">${esc(taskLabel(t))}${extra}</li>`}).join('');
- $('#tasks').innerHTML=`<h3><span class="role ${tr?'t':''}">${tr?'裏切り者':'クルー'}${me.alive?'':'（幽霊）'}</span><span style="color:var(--dim);font-weight:500">全体タスク</span></h3><div class="tbar" data-tip="全員のタスク ${Math.round(pct*100)}%（${G.taskDone}/${G.taskTotal}）"><u style="width:${commsOut()?0:pct*100}%"></u></div>
+ $('#tasks').innerHTML=`<h3><span class="role ${tr?'t':''}">${tr?'裏切り者':'クルー'}${me.alive?'':'（幽霊）'}</span><span style="color:var(--dim);font-weight:500">全体　${commsOut()?"—":Math.round(pct*100)+"%"}</span></h3><div class="tbar" data-tip="全員のタスク ${Math.round(pct*100)}%（${G.taskDone}/${G.taskTotal}）"><u style="width:${commsOut()?0:pct*100}%"></u></div>
  <ul>${G.sab?`<li class="s" data-tip="${esc(SABS[G.sab.kind].how)}">修理：${esc(SABS[G.sab.kind].how)}</li>`:''}${list}</ul>${tr?`<div class="mate">${mates.length?'仲間：'+esc(mates.map(e=>e.name+(e.alive?'':'（✕）')).join('、')):'仲間はいない（ひとり）'}</div><div style="font-size:.8em;color:var(--dim)">タスクは偽物。ふりをして紛れよう</div>`:''}`}
 function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.role==='traitor',n=NEAR;
  AB.kill.classList.toggle('hide',!tr||!me.alive);AB.vent.classList.toggle('hide',!tr||!RU.vents||!me.alive);AB.sab.classList.toggle('hide',!tr);AB.rep.classList.toggle('hide',!me.alive);
@@ -1138,7 +1131,9 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
  if(S.guide&&me.inVent==null&&!(commsOut()&&me.alive)){if(G.sab&&me.role==='crew'&&me.alive){const s=SABS[G.sab.kind];s.panels.forEach((p,i)=>{if(!G.sab.fixed[i]&&(!tgt||Math.hypot(me.x-p[0],me.z-p[1])<Math.hypot(me.x-tgt.x,me.z-tgt.z))){tgt={x:p[0],z:p[1]};lab='修理：'+s.name}})}
   if(!tgt){let bd=1e9;for(const t of me.tasks){if(t.done)continue;if(t.ins&&t.ins.end>now())continue;const l=stepLoc(t);const d=Math.hypot(me.x-l.x,me.z-l.z);if(d<bd){bd=d;tgt=l;lab=TD[t.d].name}}}}
  if(tgt){const dx=tgt.x-me.x,dz=tgt.z-me.z,d=Math.hypot(dx,dz);if(d>2.2){const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw),rx=-Math.cos(me.yaw),rz=Math.sin(me.yaw);const a=Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz);gd.classList.add('on');gd.querySelector('.ar').style.transform=`rotate(${a}rad)`;$('#gl').textContent=`${lab} ${Math.round(d)}m`}else gd.classList.remove('on')}else gd.classList.remove('on');
- if(hudT<=0){hudT=.25;if(S.minimap)drawMap($('#mini'),false);if(isOn('#map'))drawMap($('#bigmap'),true);if(me.tasks.some(t=>t.ins&&!t.done))updTaskList();
+ if(hudT<=0){hudT=.25;
+ const sector=$('#sector'),room=roomAt(me.x,me.z);
+ if(sector.textContent!==room){sector.textContent=room;sector.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],220)}if(S.minimap)drawMap($('#mini'),false);if(isOn('#map'))drawMap($('#bigmap'),true);if(me.tasks.some(t=>t.ins&&!t.done))updTaskList();
   const net=$('#net');if(MODE==='client'){net.style.display='block';net.textContent=`通信 ${Net.rtt}ms`;net.style.color=Net.rtt>250?'#ffb3bb':''}else if(MODE==='host'){net.style.display='block';net.textContent='ホスト';}else net.style.display='none';
   const sp=[];if(MODE!=='solo'){if(VC.speaking(Net.myId))sp.push(me);for(const id in VC.calls){if(VC.speaking(id)){const e=G.ents.find(x=>x.peer===id);if(e)sp.push(e)}}}
   $('#spk').innerHTML=sp.slice(0,5).map(e=>`<div>${podSVG(e.color)}${esc(e.name)}</div>`).join('')}}
@@ -1272,7 +1267,7 @@ function syncMeshes(dt){const me=P();const t=now();
   if(!vis)continue;m.position.set(e.x,0,e.z);m.rotation.y=e.yaw;
   const op=ghostView?.4:1;ud.mat.opacity=op;ud.dark.opacity=op;
   const w=e.walk*9,mov=e.i===ME?e.moving:(e.ctl==='bot'?e.path.length>0&&e.state!=='doing':e.moving);
-  ud.fl.position.z=mov?Math.sin(w)*.14:0;ud.fr.position.z=mov?-Math.sin(w)*.14:0;ud.head.position.y=1.28+(mov?Math.abs(Math.sin(w))*.04:Math.sin(t*2+e.i)*.015);
+  animateSuit(ud,t+e.i,w,mov,op);ud.fl.position.z=mov?Math.sin(w)*.14:0;ud.fr.position.z=mov?-Math.sin(w)*.14:0;ud.head.position.y=1.28+(mov?Math.abs(Math.sin(w))*.04:Math.sin(t*2+e.i)*.015);
   ud.mat.emissive.setHex(NEAR.kill===e&&S.hl?0x551018:0);
   ud.beam.visible=ud.ring.visible=!!e.scanning&&e.alive;if(e.scanning){ud.ring.position.y=.95+Math.sin(t*3)*.9;ud.beam.material.opacity=.15+.08*Math.sin(t*6)}
   e.lb.visible=!!S.names;e.lb.material.color.set(me.role==='traitor'&&G.mates.includes(e.i)?0xff6070:0xffffff)}
@@ -1288,10 +1283,10 @@ function render(dt){if(isOn("#title"))return;const me=P();let vis=16;
   if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
   const s=G.shake*.12*S.shake;cam.position.set(cx+rnd(-s,s),cy+rnd(-s,s),cz+rnd(-s,s));syncMeshes(dt)}
  else{const t=now()/9;cam.position.set(BTN[0]+Math.sin(t)*5,1.7,BTN[1]+Math.cos(t)*3.2);cam.rotation.set(-.05,t*1.4+Math.PI,0);vis=18}
- updParts(dt);
+ updateDiner(now(),lightsOut());updParts(dt);
  if(VIEW.cams){scene.fog.near=12;scene.fog.far=30;const w=innerWidth,h=innerHeight;R.setScissorTest(true);CAMS.forEach((c,i)=>{const x=(i%2)*w/2,y=(i<2?h/2:0);R.setViewport(x,y,w/2,h/2);R.setScissor(x,y,w/2,h/2);cCam.aspect=w/h;cCam.updateProjectionMatrix();cCam.position.set(c[0],2.3,c[1]);cCam.rotation.set(-.28,c[2]+Math.PI,0);for(const e of G.ents)if(e.i===ME&&e.alive&&e.inVent==null)e.m.visible=true;R.render(scene,cCam)});R.setScissorTest(false);R.setViewport(0,0,w,h);return}
  scene.fog.near=vis*.42;scene.fog.far=vis;R.render(scene,cam)}
-function applyLights(){const lo=lightsOut();hemi.intensity=lo?.75:1.35;dl.intensity=lo?.15:.55}
+function applyLights(){const lo=lightsOut();hemi.intensity=lo?.75:1.95;dl.intensity=lo?.15:1.05}
 function resize(){R.setPixelRatio(Math.min(devicePixelRatio||1,S.quality));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();chkRot()}
 addEventListener('resize',resize);
 function chkRot(){const r=$('#rot');if(isTouch&&innerHeight>innerWidth&&!window._rotOk)showOv(r);else hideOv(r)}
