@@ -12,8 +12,9 @@ with sync_playwright() as pw:
   print(w,"PASS")
   p.select_option('select','chart')
   p.wait_for_timeout(300)
-  for letter in ['A','B','C','D']:p.get_by_role('button',name=letter,exact=True).tap()
+  route=p.locator('.flight').inner_text().split(' › ')
+  for letter in route[:4]:p.get_by_role('button',name=letter,exact=True).tap()
   p.screenshot(path=f'/tmp/route{w}.jpg')
-  for letter in ['E','F']:p.get_by_role('button',name=letter,exact=True).tap()
+  for letter in route[4:]:p.get_by_role('button',name=letter,exact=True).tap()
   assert p.locator('#task.ok').is_visible()
  assert not errors,errors
