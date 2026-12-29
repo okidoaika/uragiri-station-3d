@@ -1,0 +1,201 @@
+// Signals and network actions are provided by the current match.
+function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
+ const random=n=>Math.floor(Math.random()*n);
+ const indices=n=>Array.from({length:n},(_,i)=>i);
+ const glyphs=['◆','✚','▲','●','★','⬟'];
+ const colors=['#ff925b','#66d8ff','#e18eff','#eafa64','#f58aa9','#86ffd7'];
+ const buttons=(items,cols=items.length)=>'<div class="keys" style="--cols:'+cols+'">'+items.map((x,i)=>'<button data-id="'+i+'">'+x+'</button>').join('')+'</div>';
+ const meter='<div class="meter"><i></i></div>';
+ const range=(v,label)=>'<input aria-label="'+label+'" type="range" value="'+v+'" min="0" max="100">';
+ function mount(el,c,label,instruction,html){
+  el.innerHTML='<section class="machine" data-unit="'+c.type+'"><header><b>'+label+'</b><span>● LIVE</span></header><div class="device">'+html+'</div><output aria-live="polite"></output></section>';
+  const find=s=>el.querySelector(s),status=find('output'),screen=find('.machine');
+  const tell=(text,error=false)=>{
+   if(status.textContent!==text)status.textContent=text;
+   status.classList.toggle('err',error);
+   if(error){sound.wrong();screen.classList.remove('reject');void screen.offsetWidth;screen.classList.add('reject')}
+  };
+  tell(instruction);
+  const press=fn=>{find('.device').onclick=e=>{
+   const button=e.target.closest('button');if(!button||button.disabled||c.fin)return;
+   fn(+button.dataset.id,button)
+  }};
+  const progress=v=>{find('.meter i').style.width=Math.max(0,Math.min(100,v*100))+'%'};
+  const finish=()=>{if(c.fin)return;tell('確認完了');done(c)};
+  return {find,tell,press,progress,finish};
+ }
+ function hold(c,button){
+  let held=false;
+  button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);held=true};
+  button.onpointerup=button.onlostpointercapture=button.onpointercancel=()=>held=false;
+  c.key=v=>held=v;
+  const release=()=>held=false;
+  window.addEventListener('blur',release);c.close=()=>window.removeEventListener('blur',release);
+  return ()=>held
+ }
+ function sortGrid(el,c,items,cols,name,instruction,order){
+  const course=c.type==='chart';
+  const {press,tell,finish,progress}=mount(el,c,name,instruction,buttons(items,cols)+meter);
+  let path;
+  if(course){
+   const grid=el.querySelector('.keys');
+   grid.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true"><polyline points="" fill="none" stroke="#c2ff27" stroke-width="3"/></svg>');
+   path=grid.querySelector('polyline')
+  }
+  let n=0;
+  press((i,b)=>{
+   if(items[i]!==order[n])return tell('次は '+order[n]+' を選択',true);
+   if(path)path.setAttribute('points',path.getAttribute('points')+' '+(50+100*(i%3))+','+(40+80*Math.floor(i/3)));
+   b.disabled=true;b.classList.add('lit');progress(++n/order.length);sound.tick(n);
+   n===order.length?finish():tell('次は '+order[n]+'　／　残り '+(order.length-n))
+  })
+ }
+ function transfer(el,c,up){
+  const order=shuffle(['A','B','C','D']);if(up)order.reverse();
+  const {find,press,tell,progress,finish}=mount(el,c,up?'TX / 04':'RX / 04',up?'右から左へ送信':'左から右へ受信','<div class="sequence">'+(up?order.slice().reverse().join(' ‹ '):order.join(' › '))+'</div>'+buttons(shuffle(order.slice()))+meter);
+  let n=0,target=0;
+  press((i,b)=>{
+   if(b.textContent!==order[n])return tell('宛先が違います。次は '+order[n],true);
+   b.disabled=true;b.classList.add('lit');sound.tick(n);target=(++n)/4;
+   tell(n===4?'整合性チェック中…':'次は '+order[n])
+  });
+  let v=0;c.tick=dt=>{v=Math.min(target,v+dt*.53);progress(v);if(v>=1)finish()};
+  find('.sequence').classList.toggle('tx',up)
+ }
+ function timing(el,c,label,goal){
+  const {find,press,tell,finish,progress}=mount(el,c,label,'針が白い帯に重なったら止める','<div class="track"><i></i><b></b></div>'+buttons(['ロック'])+meter);
+  let angle=0,n=0,target=.68,pos=0;
+  const update=()=>find('.track i').style.left=(target-.14)*100+'%';update();
+  c.tick=dt=>{angle+=dt*(2+n*.3);pos=.5-.48*Math.cos(angle);find('.track b').style.left=100*pos+'%'};
+  press(()=>{if(Math.abs(pos-target)>.14)return tell('帯の外です。もう一度',true);
+   sound.tick(n);progress(++n/goal);if(n===goal)return finish();
+   target=target>.5?.23:.77;update();tell(n+' / '+goal+'　次の帯を狙う')
+  })
+ }
+ function tune(el,c,dial){
+  const target=25+random(51);
+  const {find,tell,progress,finish}=mount(el,c,dial?'COM / MHz':'AXIS / 01','目標値に合わせて少し保つ','<div class="scope"><svg viewBox="0 0 320 66"><path/><path/></svg></div><div class="readout"></div>'+range(0,'調整')+meter);
+  const input=find('input'),lines=el.querySelectorAll('.scope path');let stable=0;
+  const wave=v=>indices(81).map(i=>(i?'L':'M')+i*4+' '+(33+21*Math.sin(i*.19+v*.047))).join('');
+  lines[0].setAttribute('d',wave(target));
+  input.oninput=()=>{lines[1].setAttribute('d',wave(+input.value));find('.readout').textContent='目標 '+target+'　現在 '+input.value};input.oninput();
+  c.tick=dt=>{const ok=Math.abs(+input.value-target)<=3;stable=ok?stable+dt:0;progress(stable/.65);
+   tell(ok?'同期中…':'波形を重ねる　許容差 ±3');
+   if(stable>=.65){if(dial)send('fix',{i:c.ctx.i});finish()}
+  }
+ }
+ function route(el,c,leaves){
+  const list=shuffle(indices(8));const hit=new Set(list.slice(0,4));
+  const {press,tell,finish,progress}=mount(el,c,leaves?'O₂ / FILTER':'RADAR / 04',leaves?'詰まったフィルター ✳ を清掃':'衛星 ◇ を避けて隕石 ✹ を破砕',buttons(indices(8).map(i=>hit.has(i)?(leaves?'✳':'✹'):(leaves?'≋':'◇')),4)+meter);
+  press((i,b)=>{if(!hit.has(i))return tell(leaves?'ここは通気しています':'味方の衛星です',true);
+   hit.delete(i);sound.tick(hit.size);b.textContent='✓';b.disabled=true;b.classList.add('lit');progress(1-hit.size/4);
+   hit.size?tell('残り '+hit.size+' 箇所'):finish()
+  })
+ }
+ function pump(el,c,pour){
+  const {find,tell,finish,progress}=mount(el,c,pour?'ENGINE / IN':'TANK / OUT',pour?'押して注入し、白い帯で離す':'長押しでタンクを満たす','<div class="readout">0 %</div>'+meter+buttons([pour?'注入':'ポンプ']));
+  const held=hold(c,find('button'));let p=0,prev=false;
+  if(pour)find('.meter').classList.add('limit');
+  c.tick=dt=>{if(held()){p=Math.min(1,p+dt*.42);if(!pour&&p===1)return finish()}
+   if(pour&&prev&&!held()){if(p>=.66&&p<=.9)return finish();tell(p<.66?'不足です。66〜90%で離す':'過充填です。66〜90%で離す',true);p=0}
+   prev=held();progress(p);find('.readout').textContent=Math.round(p*100)+' %'
+  }
+ }
+ function matrix(el,c,repair){
+  const values=shuffle([1,0,1,1,0,0]);
+  const {press,finish,progress,tell}=mount(el,c,repair?'POWER / BUS':'FIELD / 06',repair?'切れた回路をすべて接続':'割れたシールドをすべて補強',buttons(values.map(v=>v?'✓':repair?'OFF':'⚠'),3)+meter);
+  el.querySelectorAll('button').forEach((b,i)=>{if(values[i]){b.classList.add('lit');b.disabled=true}});
+  progress(.5);
+  press((i,b)=>{values[i]=1;b.textContent='✓';b.classList.add('lit');b.disabled=true;progress(values.filter(Boolean).length/6);sound.tick(i);
+   if(values.every(Boolean)){if(repair)send('fix',{i:c.ctx.i});finish()}else tell('残り '+values.filter(v=>!v).length+' 箇所')
+  })
+ }
+ return {
+  wires(el,c){
+   const ids=[0,1,2,3],right=shuffle(ids.slice());
+   const {press,tell,progress,finish}=mount(el,c,'LINK / 04','上段の端子を選び、下段の同じ記号に接続',buttons(ids.map(i=>glyphs[i]))+'<div class="wire-gap">↓　↓　↓　↓</div>'+buttons(right.map(i=>glyphs[i]))+meter);
+   const keys=[...el.querySelectorAll('button')];let selected=null,n=0;
+   keys.forEach((b,i)=>{b.style.color=colors[i<4?i:right[i-4]];b.dataset.id=i});
+   press((i,b)=>{
+    if(i<4){selected?.classList.remove('active');selected=b;b.classList.add('active');sound.click();tell('下段の '+b.textContent+' を選択');return}
+    if(!selected||selected.textContent!==b.textContent)return tell(selected?'記号が一致しません':'先に上段を選択',true);
+    for(const key of [selected,b]){key.disabled=true;key.className='linked';key.textContent+=' ✓'}
+    selected=null;sound.tick(n);progress(++n/4);if(n===4)finish();else tell('次の端子を選択')
+   })
+  },
+  swipe(el,c){
+   const {find,tell,finish,progress}=mount(el,c,'ID / AUTH','押して認証し、緑の区間で離す','<div class="credential">'+portrait()+'<b>CREW PASS<br>SS — 07</b></div>'+meter+buttons(['認証パッド']));
+   find('.meter').classList.add('limit');const held=hold(c,find('button'));let p=0;
+   c.tick=dt=>{if(held()){p=Math.min(1,p+dt*.65);progress(p);find('.credential').style.translate=(p-.5)*24+'px';tell(p<.66?'読み取り中':p<=.9?'今、離す！':'時間超過。離して再試行')}
+    else if(p){if(p>=.66&&p<=.9)return finish();tell(p<.66?'離すのが早すぎます':'離すのが遅すぎます',true);p=0;progress(0)}}
+  },
+  simon(el,c){
+   const seq=indices(4).map(()=>random(4));
+   const {find,press,finish,tell,progress}=mount(el,c,'CORE / ECHO','点灯する4つの記号を覚える','<div class="sequence"></div>'+buttons(glyphs.slice(0,4))+meter);
+   let time=0,n=0;const keys=[...el.querySelectorAll('button')];
+   c.tick=dt=>{time+=dt;const idx=Math.floor(time/.62);keys.forEach((b,i)=>{b.disabled=idx<4;b.classList.toggle('lit',seq[idx]===i&&time%.62<.49)});
+    find('.sequence').textContent=idx<4?seq.slice(0,idx+1).map(i=>glyphs[i]).join('　'):'?　?　?　?';
+    if(idx>=4){tell('同じ順に入力');c.tick=null}};
+   const replay=c.tick;replay(0);
+   press(i=>{if(seq[n]!==i){tell('順番が違います。もう一度見てください',true);n=time=0;progress(0);c.tick=replay;replay(0);return}
+    sound.tick(i);progress(++n/4);tell(n+' / 4');if(n===4)finish()})
+  },
+  numbers(el,c){const a=indices(10).map(i=>i+1);sortGrid(el,c,shuffle(a.slice()),5,'VALVE / 10','1 から 10 まで順に開く',a)},
+  chart(el,c){const a=['A','B','C','D','E','F'];sortGrid(el,c,shuffle(a.slice()),3,'NAV / ROUTE','A → F の順に航路を登録',a)},
+  fill:(el,c)=>pump(el,c,false),pour:(el,c)=>pump(el,c,true),
+  align:(el,c)=>tune(el,c,false),dial:(el,c)=>tune(el,c,true),
+  calib:(el,c)=>timing(el,c,'RELAY / SYNC',3),
+  steer(el,c){
+   const {find,finish,tell}=mount(el,c,'GYRO / XY','十字を中央のリングまで移動','<button class="gyro" aria-label="操舵面"><i>＋</i></button>');
+   const pad=find('.gyro');let drag=false;
+   function move(e){if(!drag)return;const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;find('i').style.left=100*x+'%';find('i').style.top=100*y+'%';
+    if(e.type==='pointerup'){drag=false;if(Math.hypot((x-.5)*r.width,(y-.5)*r.height)<27)finish();else tell('中心から外れています',true)}}
+   pad.onpointerdown=e=>{drag=true;pad.setPointerCapture(e.pointerId);move(e)};pad.onpointermove=pad.onpointerup=move;pad.onpointercancel=()=>drag=false
+  },
+  aster:(el,c)=>route(el,c,false),leaves:(el,c)=>route(el,c,true),
+  divert(el,c,ctx){
+   const target=room(ctx.t.loc),rooms=shuffle([...new Set(indices(6).map(room))]);
+   const {press,tell,finish}=mount(el,c,'GRID / TX','送電先を選択　'+target,buttons(rooms,3));
+   press(i=>rooms[i]===target?finish():tell('送電先は '+target+' です',true))
+  },
+  accept:(el,c)=>timing(el,c,'GRID / RX',1),
+  trash(el,c){
+   const {find,tell,progress,finish}=mount(el,c,'PRESS / 03','下のレバーを右端まで3回動かす','<div class="pressload">▣　▤　▥</div>'+range(0,'圧縮レバー')+meter);
+   let n=0;const lever=find('input');lever.oninput=()=>{find('.pressload').style.scale=(1-+lever.value/140)+' 1'};
+   lever.onchange=()=>{if(+lever.value<94)tell('右端まで動かしてください',true);else{sound.tick(n);progress(++n/3);tell(n+' / 3');if(n===3)finish()}lever.value=0;lever.oninput()}
+  },
+  inspect(el,c,ctx){
+   const task=ctx.t;
+   const {find,tell,press,progress,finish}=mount(el,c,'LAB / 05','検査開始後は離れても分析が進みます','<div class="readout"></div>'+meter+buttons(['分析を開始']));
+   function run(){
+    const left=Math.max(0,task.ins.end-clock());find('.readout').textContent=Math.ceil(left)+' s';progress(1-left/12);
+    if(left>0)return;
+    c.tick=null;find('.device').innerHTML=buttons(indices(5).map(i=>i===task.ins.bad?'◈':'◇'));tell('異常な検体 ◈ を選択');
+    press(i=>i===task.ins.bad?finish():tell('正常な検体です。中心を確認',true))
+   }
+   function start(){find('button').disabled=true;c.tick=run;run()}
+   if(task.ins)start();else press(()=>{task.ins={end:clock()+12,bad:random(5)};refresh();start()})
+  },
+  scan(el,c){
+   const {find,press,progress,finish,tell}=mount(el,c,'BIO / SCAN','スキャンを開始して完了まで待つ','<div class="patient">'+portrait()+'</div>'+meter+buttons(['検査開始']));
+   press((i,b)=>{b.disabled=true;send('scan',{on:1});c.close=()=>send('scan',{on:0});find('.patient').classList.add('running');let p=0;
+    c.tick=dt=>{p+=dt/5;progress(p);tell(['識別信号を確認','外装を検査','心拍を記録','検査完了'][Math.min(3,Math.floor(p*3))]);if(p>=1)finish()}})
+  },
+  shield:(el,c)=>matrix(el,c,false),switches:(el,c)=>matrix(el,c,true),
+  download:(el,c)=>transfer(el,c,false),upload:(el,c)=>transfer(el,c,true),
+  code(el,c,ctx){
+   const target=state().code;
+   const {find,tell,press,finish}=mount(el,c,'O₂ / PIN','左の番号を入力し、確定','<div class="sequence">'+target+'　›　<b>_____</b></div>'+buttons([1,2,3,4,5,6,7,8,9,'消去',0,'確定'],4));
+   let value='';press((i,b)=>{if(i===9)value='';else if(i===11){if(value===target){send('fix',{i:ctx.i,code:value});return finish()}tell('コード不一致。再入力',true);value=''}else if(value.length<5)value+=b.textContent;
+    find('.sequence b').textContent=value.padEnd(5,'_');sound.click()})
+  },
+  hand(el,c,ctx){
+   const {find,tell,progress}=mount(el,c,'DUAL / LOCK','別の端末と同時に1秒間長押し',buttons(['同期パッド'])+meter);
+   const held=hold(c,find('button'));let t=0,p=0;
+   c.tick=dt=>{const s=state();if(!s)return;
+    if((t-=dt)<=0&&held()){send('hold',{i:ctx.i});t=.15}
+    const linked=s.linked[1-ctx.i];p=linked&&held()?p+dt:0;progress(p);
+    tell((linked?'相手が接続中':'相手を待機中')+(held()?'　／　入力中':'　／　長押しで同期'))}
+  }
+ }
+}
