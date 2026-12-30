@@ -33,24 +33,30 @@ footer{font-size:13px;line-height:1.6;color:#c0c0c9}
 <div class="controls"><select id="list" aria-label="練習する端末"></select><button id="reset">再試行</button><button id="next">次へ ›</button></div>
 <section id="task"></section>
 <p id="pass" role="status"></p>
-<footer>試合とは独立した練習モードです。音と通信はオフです。原子炉の同期相手は自動で応答します。<br><a href="./" style="color:inherit">ゲームへ戻る</a></footer>
+<footer>試合とは独立した練習モードです。<button id="audio">効果音 ON</button>　通信はオフです。原子炉の同期相手は自動で応答します。<br><a href="./" style="color:inherit">ゲームへ戻る</a></footer>
 </main>
-<script src="terminals.js"></script>
+<script src="se/index.js"></script><script src="se/play.js"></script><script src="terminals.js"></script>
 <script>
+let ac,bus,audible=true;
+const sound=effects(()=>{
+ if(!ac){ac=new AudioContext();bus=ac.createGain();bus.gain.value=.24;bus.connect(ac.destination)}
+ if(ac.state==='suspended')ac.resume();return ac
+},()=>bus,()=>audible);
+document.querySelector('#audio').onclick=e=>{audible=!audible;bus.gain.value=audible?.24:0;e.target.textContent='効果音 '+(audible?'ON':'OFF');sound.click()};
 const names={wires:'配線を直す',swipe:'カード認証',simon:'原子炉を起動',numbers:'マニホールド解除',fill:'燃料を補給',pour:'燃料を注入',align:'エンジン出力',calib:'分配器を調整',chart:'航路を設定',steer:'操舵を安定',aster:'隕石を破壊',leaves:'フィルター掃除',divert:'電力を回す',accept:'受電を確認',trash:'ゴミを圧縮',inspect:'サンプルを検査',scan:'スキャン',shield:'シールド補強',download:'受信',upload:'送信',switches:'停電復旧',hand:'原子炉の同期',code:'酸素供給の復旧',dial:'通信を復旧'};
 const list=document.querySelector('#list'),task=document.querySelector('#task'),pass=document.querySelector('#pass'),count=document.querySelector('#count');
 const completed=new Set();
 let c,last=0;
 function done(panel){
  if(panel.fin||panel!==c)return;
- panel.fin=true;panel.tick=null;completed.add(panel.type);
+ sound.done();panel.fin=true;panel.tick=null;completed.add(panel.type);
  task.classList.add('ok');count.textContent=completed.size+' / 24';
  pass.textContent='成功！　「次へ」で次の端末を練習できます。';
 }
 const consoles=terminals({
  done,send:kind=>{if(kind==='hold'&&(c.sync=(c.sync||0)+.15)>=1.05)done(c)},
  state:()=>({code:'76294',linked:[false,true]}),refresh(){},clock:()=>performance.now()/1000,
- sound:{click(){},wrong(){},tick(){}},room:i=>['武器庫','通信室','ナビ','シールド','上部エンジン','酸素'][i],
+ sound,room:i=>['武器庫','通信室','ナビ','シールド','上部エンジン','酸素'][i],
  portrait:()=>'<svg class="pod" viewBox="0 0 60 60"><rect x="1" y="6" width="58" height="48" rx="24" fill="#ececd9"/><rect x="5" y="17" width="50" height="30" rx="13" fill="#121314"/><path stroke="#c2ff27" stroke-width="5" d="M21 26v12m18-12v12"/></svg>',
  shuffle:a=>{const copy=[...a];for(let n=a.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[copy[j],copy[n]]=[copy[n],copy[j]]}return copy}
 });

@@ -54,3 +54,19 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 - `/task wires` などで通常端末を試す。達成率には加算されず、端末操作中は試合が進む。時間を気にせず試すには practice.html を開く。
 
 [参考映像と設計メモ](MOTION-SOURCES.md)
+
+## 待機室と操作
+- 「オンライン」から部屋を開くと、待機室の床をタップ、ドラッグ、または WASD・矢印キーで移動できます。「手を振る」であいさつ。通信プロトコルは v3 で、旧版の端末は更新が必要です。
+- 6種類のヘッドギアと12色を選べます。色は入室者間で重複できません。試着室は通信不要で、選択はこのブラウザに保存されます。CPUは試合開始時に参加します。
+- タッチでは右側で視点変更。地図や操作ボタン上では 8 CSS px 以上動かすとドラッグになり、タップと区別します。個人設定の感度も反映されます。
+- 緊急会議のボタンは展望デッキ中央です。
+
+## 表現と素材
+- 日本語は [Zen Kaku Gothic New](https://github.com/googlefonts/zen-kakugothic)、英字とカウンターは [Barlow Condensed](https://github.com/jpt/barlow)。日本語はゲーム内文字を収録したサブセットで、入力された人名などは端末標準フォントでも補います。SIL OFL 1.1 の文書を docs/lib に同梱。
+- [22音の試聴と構成](docs/se/index.html)。Kenney の [Interface Sounds](https://opengameart.org/content/interface-sounds)、[Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds)、[Impact Sounds](https://kenney.nl/assets/impact-sounds) を使用。Impact は[配布ミラー](https://github.com/mge372585-png/kenney-audio-packs)から取得。各パック同梱の CC0 表示を確認し docs/se に保存。ファイル名末尾の番号は3桁で、例として switch:4 は switch_004.ogg を指します。各音は3素材をトリミング、速度変更して合成。プレイ中は音量、再生速度、フィルターを微調整します。
+- 任天堂「開発者に訊きました」[第2回](https://www.nintendo.com/jp/interview/aqmxa/02.html) の進行方向と表情の読み取りやすさを待機室の歩行と正面への復帰に、[第3回](https://www.nintendo.com/jp/interview/aqmxa/03.html) の難易度の考え方を端末の再挑戦時の手掛かりに反映。UIと空間の参考画面は [公式資料一覧](REFERENCES.md) に記録。
+
+### テストの範囲
+ローカルで docs をポート3000に配信し、Python Playwright と Chromium で tests/camera.py、tests/terminals.py、tests/touch.py、tests/decks.py、tests/smoke.py を実行。tests/dock.py は2タブ間で通信部分を BroadcastChannel に置換。RTC=1 では接続仲介のみをローカルで模擬し WebRTC を使用。公開環境の接続とは別の試験です。
+
+実機ではPCとスマホを同一バージョンで開き、部屋作成・参加、相互移動、着替え、手振り、チャット、試合開始後の装備を確認。スマホで移動しながら右手で視点を変え、マップのタップとドラッグを比較。通話参加前、オフ、退出時にOSのマイク表示が消え、別アプリで録音できることも確認します。

@@ -8,7 +8,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
  const meter='<div class="meter"><i></i></div>';
  const range=(v,label)=>'<input aria-label="'+label+'" type="range" value="'+v+'" min="0" max="100">';
  function mount(el,c,label,instruction,html){
-  el.innerHTML='<section class="machine" data-unit="'+c.type+'"><header><b>'+label+'</b><span>● LIVE</span></header><div class="device">'+html+'</div><output aria-live="polite"></output></section>';
+  el.innerHTML='<section class="machine" data-unit="'+c.type+'"><header><b>'+label+'</b><span>操作ガイド</span></header><div class="device">'+html+'</div><output aria-live="polite"></output></section>';
   const find=s=>el.querySelector(s),status=find('output'),screen=find('.machine');
   const tell=(text,error=false)=>{
    if(status.textContent!==text)status.textContent=text;
@@ -16,11 +16,31 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    if(error){sound.wrong();screen.classList.remove('reject');void screen.offsetWidth;screen.classList.add('reject')}
   };
   tell(instruction);
+  function pulse(b){
+   if(c.fin||screen.closest('[data-still]')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+   screen.classList.remove('hit','reject');void screen.offsetWidth;screen.classList.add('hit');
+   if(!b)return;
+   const x=b.offsetLeft+b.offsetWidth/2,y=b.offsetTop+b.offsetHeight/2;
+   const host=b.offsetParent;
+   for(let i=0;i<8;i++){
+    const star=document.createElement('i');star.className='spark';
+    star.style.cssText='left:'+x+'px;top:'+y+'px;--dir:'+45*i+'deg';
+    host.append(star);setTimeout(()=>star.remove(),330)
+   }
+  }
   const press=fn=>{find('.device').onclick=e=>{
    const button=e.target.closest('button');if(!button||button.disabled||c.fin)return;
-   fn(+button.dataset.id,button)
+   screen.classList.remove('reject');
+   fn(+button.dataset.id,button);
+   if(!screen.classList.contains('reject')&&screen.isConnected)pulse(button)
   }};
-  const progress=v=>{find('.meter i').style.width=Math.max(0,Math.min(100,v*100))+'%'};
+  const progress=v=>{
+   const value=Math.max(0,Math.min(100,v*100));
+   find('.meter i').style.width=value+'%';
+   const info=find('header span'),text=Math.floor(value)+'%';
+   if(info.textContent!==text)info.textContent=text
+  };
+  if(find('.meter i'))progress(0);
   const finish=()=>{if(c.fin)return;tell('確認完了');done(c)};
   return {find,tell,press,progress,finish};
  }
@@ -34,7 +54,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   return ()=>held
  }
  function sortGrid(el,c,items,cols,name,instruction,order){
-  const course=c.type==='chart';if(course)instruction='指定ルートを左から順に登録';
+  const course=c.type==='chart';if(course)instruction='下のルートを左から順にタップ';
   const {press,tell,finish,progress}=mount(el,c,name,instruction,(course?'<div class="flight">'+order.join(' › ')+'</div>':'')+buttons(items,cols)+meter);
   let path;
   if(course){
@@ -68,7 +88,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   let angle=0,n=0,target=.68,pos=0;
   const width=()=>.14-.025*n;const update=()=>{find('.track i').style.left=(target-width())*100+'%';find('.track i').style.width=200*width()+'%'};update();
   c.tick=dt=>{angle+=dt*(2+n*.3);pos=.5-.48*Math.cos(angle);find('.track b').style.left=100*pos+'%'};
-  press(()=>{if(Math.abs(pos-target)>width())return tell('帯の外です。もう一度',true);
+  press(()=>{if(Math.abs(pos-target)>width())return tell(pos<target?'白い帯より左です。帯の中で止める':'白い帯より右です。帯の中で止める',true);
    sound.tick(n);progress(++n/goal);if(n===goal)return finish();
    target=target>.5?.2+.15*Math.random():.65+.15*Math.random();update();tell(n+' / '+goal+'　次の帯を狙う')
   })
@@ -163,7 +183,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     const start=50+100*Number(selected.dataset.id),end=50+100*(i-4);
     el.querySelector('.wire-gap').insertAdjacentHTML('beforeend','<path stroke="'+selected.style.color+'" d="M'+start+' 0 C'+start+' 33 '+end+' 17 '+end+' 50"/>');
     for(const key of [selected,b]){key.disabled=true;key.className='linked';key.textContent+=' ✓'}
-    selected=null;sound.tick(n);progress(++n/4);if(n===4)finish();else tell('次の端子を選択')
+    selected=null;sound.tick(n);progress(++n/4);if(n===4)finish();else tell('上段から次の端子を選択')
    })
   },
   swipe(el,c){
@@ -175,13 +195,13 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   simon(el,c){
    const seq=indices(5).map(()=>random(4));let size=3;
    const {find,press,finish,tell,progress}=mount(el,c,'CORE / ECHO','3個 → 5個の順に記憶。まず3個を覚える','<div class="sequence"></div>'+buttons(glyphs.slice(0,4))+meter);
-   let time=0,n=0;const keys=[...el.querySelectorAll('button')];
-   c.tick=dt=>{time+=dt;const idx=Math.floor(time/.62);keys.forEach((b,i)=>{b.disabled=idx<size;b.classList.toggle('lit',idx<size&&seq[idx]===i&&time%.62<.49)});
+   let time=0,n=0,played=-1;const keys=[...el.querySelectorAll('button')];
+   c.tick=dt=>{time+=dt;const idx=Math.floor(time/.62);if(idx<size&&played!==idx){played=idx;sound.tone?.(seq[idx])}keys.forEach((b,i)=>{b.disabled=idx<size;b.classList.toggle('lit',idx<size&&seq[idx]===i&&time%.62<.49)});
     find('.sequence').textContent=idx<size?seq.slice(0,idx+1).map(i=>glyphs[i]).join('　'):Array(size).fill('?').join('　');
     if(idx>=size){tell(size+'個を同じ順に入力');c.tick=null}};
    const replay=c.tick;replay(0);
    press(i=>{if(seq[n]!==i){tell('順番が違います。もう一度見てください',true);n=time=0;progress(size===3?0:3/8);c.tick=replay;replay(0);return}
-    sound.tick(i);n++;progress(((size===3?0:3)+n)/8);tell(n+' / '+size);
+    sound.tick(i);n++;progress(((size===3?0:3)+n)/8);tell(n+' / '+size+'　次の記号を入力');
     if(n===size){if(size===5)return finish();size=5;time=n=0;tell('次は5個を覚える');c.tick=replay;replay(0)}})
   },
   numbers(el,c){const a=indices(10).map(i=>i+1);sortGrid(el,c,shuffle(a.slice()),5,'VALVE / 10','1 から 10 まで順に開く',a)},

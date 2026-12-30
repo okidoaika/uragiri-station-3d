@@ -1,0 +1,70 @@
+"""Two tabs with simulated transport. Set RTC=1 for an independent loopback RTC check."""
+import os
+rtc=bool(os.getenv("RTC"))
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlsplit,parse_qs
+import json
+connections={}
+def signal(ws):
+ peer=parse_qs(urlsplit(ws.url).query)['id'][0]
+ print('signal',peer);connections[peer]=ws
+ def relay(msg):
+  data=json.loads(msg);print(peer,data.get('type'))
+  if data.get('dst') in connections:
+   data['src']=peer
+   connections[data['dst']].send(json.dumps(data))
+ ws.on_message(relay)
+ ws.send('{"type":"OPEN"}')
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+ errors=[]
+ ctx=b.new_context(has_touch=True)
+ def page(name,w,h):
+  p=ctx.new_page();p.set_viewport_size(dict(width=w,height=h))
+  p.on('pageerror',lambda e:(print(e,flush=True),errors.append(e)))
+  p.set_default_timeout(45000)
+  p.on('console',lambda m:print(m.text[:170],flush=True) if m.type=='error' else None)
+  p.add_init_script("""const RTC=RTCPeerConnection;window.RTCPeerConnection=class extends RTC{constructor(opts){super({...opts,iceServers:[]})}}""")
+  p.route('http://127.0.0.1:3000/**',lambda r:r.fulfill(path=Path('docs')/(urlsplit(r.request.url).path.strip('/') or 'index.html')))
+  # Skip the animated title when testing under software rendering.
+  html=Path('docs/index.html').read_text().replace('drawTitle(now(),motionPref.matches||!S.anim);','')
+  p.route('http://127.0.0.1:3000/?**',lambda r:r.fulfill(body=html,content_type='text/html'))
+  p.route_web_socket('ws://127.0.0.1:9089/**',signal)
+  p.route('http://127.0.0.1:9089/**',lambda r:r.fulfill(body='guest',headers={'Access-Control-Allow-Origin':'http://127.0.0.1:3000'}))
+  if not rtc:p.route('**/lib/peerjs.min.js',lambda r:r.fulfill(path='tests/dock-transport.js'))
+  p.goto('http://127.0.0.1:3000/?ph=127.0.0.1&pp=9089')
+  p.evaluate("document.querySelector('#online').click()")
+  p.fill('#pname',name)
+  return p
+ a=page('コダイ',1180,720)
+ a.locator('#bHost').evaluate('e=>e.click()')
+ a.wait_for_selector('#lobby.on')
+ code=a.inner_text('#lCode')
+ print('Host',code,flush=True)
+ c=page('ミナ',844,390)
+ c.fill('#jcode',code)
+ c.locator('#bJoin').evaluate('e=>e.click()')
+ c.wait_for_timeout(2500)
+ print('join status',c.locator('#netNote').text_content(),c.evaluate('__dbg.Net.players.length'))
+ c.wait_for_function('__dbg.Net.players.length===2',timeout=15000)
+ print('connected')
+ c.tap('[data-hat="5"]')
+ a.wait_for_function('__dbg.Net.players[1].hat===5');print('hat ok')
+ c.tap('#wave');a.wait_for_function('!!__dbg.Net.players[1].wave');print('wave ok')
+ r=c.locator('#walk').bounding_box();c.touchscreen.tap(r['x']+r['width']*.68,r['y']+r['height']*.54)
+ a.wait_for_function('__dbg.Net.players[1].dock.x>1.2');print('move ok')
+ a.keyboard.down('a');c.wait_for_function('__dbg.Net.players[0].dock.x<-.6');a.keyboard.up('a')
+ c.fill('#lIn','準備できたよ');c.press('#lIn','Enter')
+ a.wait_for_function("document.querySelector('#lChat').innerText.includes('準備できたよ')")
+ print('gear/movement/chat PASS, RTC =',rtc,flush=True)
+ for p,w in [(a,1180),(c,844)]:
+  p.screenshot(path=f'docs/review/dock{w}.jpg')
+ c.set_viewport_size(dict(width=390,height=844))
+ c.wait_for_timeout(600)
+ c.screenshot(path='docs/review/dock390.jpg')
+ a.locator('#lStart').evaluate("e=>e.click()")
+ c.wait_for_function('__G().ents.length>=4')
+ for p in [a,c]:assert p.evaluate('__G().ents[1].hat')==5
+ print('game equipment PASS')
+ assert not errors,errors

@@ -59,6 +59,23 @@ function podModel(color,variant){
   part(head,'round',dark,0,.29,.22,.97,.10,.76);
   part(head,'round',mat,0,.34,0,.90,.42,.86)
  }
+ if(variant===3){
+  for(const side of [-1,1]){
+   part(head,'round',dark,.34*side,.30,0,.36,.41,.27);
+   part(head,'round',led,.34*side,.30,.065,.23,.28,.18)
+  }
+ }
+ if(variant===4){
+  part(head,'round',dark,0,.32,0,1.03,.37,.98);
+  part(head,'round',mat,0,.40,0,.92,.35,.83);
+  part(head,'round',led,0,.56,0,.19,.19,.19);
+ }
+ if(variant===5){
+  for(const side of [-1,1]){
+   part(head,'box',dark,.32*side,.39,0,.21,.68,.18).rotation.z=-side*.32;
+   part(head,'box',led,.34*side,.44,.096,.097,.4,.03).rotation.z=-side*.32
+  }
+ }
  const shadow=part(g,'round',new THREE.MeshBasicMaterial({color:0x040611,transparent:true,opacity:.54,depthWrite:false}),0,.012,0,.99,.019,.72);
  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.9,24,1,true),new THREE.MeshBasicMaterial({color:0x46e08a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=.95;beam.visible=false;g.add(beam);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,6,28),new THREE.MeshBasicMaterial({color:0x9dffbf}));ring.rotation.x=Math.PI/2;ring.visible=false;g.add(ring);
@@ -71,7 +88,7 @@ function animateSuit(u,t,w,moving,op){
  u.arms.forEach((a,i)=>a.rotation.x=(i?1:-1)*(moving?.56*Math.sin(w):.07*Math.sin(t*2-.4)));
  u.body.scale.y=.84+.025*Math.sin(t*2);
 }
-function buildDiner(scene){
+function buildObservatory(scene){
  const group=new THREE.Group();group.position.set(32,0,2);scene.add(group);
  const warm=new THREE.PointLight(0xff823e,9,5,1.65);warm.position.set(0,1.6,1.2);group.add(warm);
  const cool=new THREE.PointLight(0x38ceff,6,5,1.5);cool.position.set(4,1.7,1.5);group.add(cool);
@@ -82,38 +99,52 @@ function buildDiner(scene){
   const a=new THREE.Mesh(suitParts.get('box')||new THREE.BoxGeometry(),materials.get(key));
   suitParts.set('box',a.geometry);a.position.set(x,y,z);a.scale.set(w,h,d);group.add(a);return a
  }
- const front=new THREE.TextureLoader().load('shop.webp');front.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.92,2.47),new THREE.MeshBasicMaterial({map:front}));
- sign.position.set(0,1.28,.18);group.add(sign);
- box(0,.64,.54,6,.1,.87,0x2b1924);
- box(0,.69,.53,6,.036,.92,0xffbd71,true);
- box(0,.32,.52,5.94,.62,.74,0x184244);
- box(0,.56,.90,5.94,.039,.03,0xffae49,true);
- box(0,2.54,.43,6.1,.1,.85,0x151729);
- for(let i=-2;i<=2;i++)box(i*1.13,.31,.9,1.07,.39,.035,0x0b202b);
- for(const s of [-1,1]){
-  box(2.96*s,1.3,.36,.125,2.6,.59,0x171824);
-  box(2.96*s,1.3,.67,.051,2.3,.04,0xff5032,true);
+ // A wide orbital sunrise, seen through an armoured panoramic window.
+ const c=document.createElement('canvas');c.width=2048;c.height=512;
+ const q=c.getContext('2d'),sky=q.createLinearGradient(0,0,2048,320);
+ ['#090f25','#3d326a','#10172f','#05091a'].forEach((color,i)=>sky.addColorStop(i/3,color));
+ q.fillStyle=sky;q.fillRect(0,0,2048,512);
+ for(let i=0;i<1600;i++){
+  const x=Math.random()*2048,y=Math.random()*512,r=Math.random()**6*2+.6;
+  q.fillStyle=i%3?'#eef8ff':'#93bafd';q.fillRect(x,y,r,r)
+ }
+ const planet=q.createRadialGradient(1260,1300,0,1260,1300,1250);
+ for(const [stop,color] of [[0,'#0e112b'],[.68,'#171537'],[.79,'#432542'],[.86,'#bf5263'],[.892,'#ffad68'],[.90,'#fffada'],[.906,'#ffb781'],[.92,'#f6776166'],[1,'#ee614400']])planet.addColorStop(stop,color);
+ q.fillStyle=planet;q.fillRect(0,0,2048,512);
+ q.save();q.beginPath();q.arc(1260,1300,1115,0,7);q.clip();
+ for(let i=0;i<370;i++){
+  q.beginPath();const a=Math.random()*2.2-2.65;
+  q.arc(1260,1300,850+Math.random()*267,a,a+.004+Math.random()*.07);q.strokeStyle=i%2?'#ffeecc33':'#41193344';q.lineWidth=1+Math.random()*5;q.stroke()
+ }
+ q.restore();
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(12,2.9),new THREE.MeshBasicMaterial({map:tex}));
+ sign.position.set(0,1.45,.08);group.add(sign);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(.19,32,20),new THREE.MeshLambertMaterial({color:0x9b91d2}));
+ moon.position.set(-1.52,1.98,.31);group.add(moon);
+ for(const side of [-1,1]){
+  for(const x of [2.16,4.6]){
+   const strut=box(side*x,1.5,.29,.16,3.24,.4,0x111622);strut.rotation.z=side*.21;
+   box(side*x,1.5,.5,.036,2.81,.02,0x344257).rotation.z=side*.21;
+   box(side*(x-.22),2.55,.52,.052,.36,.025,0x8cf6ff,true).rotation.z=side*.21
+  }
   for(let i=0;i<3;i++){
-   box(s*(3.55+i*1.05),1.22,.25,.96,2.43,.37,0x132132);
-   box(s*(3.55+i*1.05),1.38,.46,.86,1.67,.06,0x1c405b);
-   box(s*(3.55+i*1.05),2.24,.51,.82,.045,.04,0x79faff,true);
-   box(s*(3.55+i*1.05),.32,.49,.68,.21,.05,0x060911)
+   const x=side*(2.3+i*1.24);
+   box(x,.38,.48,1.16,.76,.69,0x263449);
+   box(x,.8,.57,1.17,.16,.71,0x131621).rotation.x=.34;
+   box(x,.86,.56,.89,.063,.51,0x207888,true).rotation.x=.34;
+   for(let j=0;j<4;j++)box(x-.32+j*.21,.814,.83,.14,.04,.06,j===i?0xffac45:0x99ffed,true)
   }
  }
- // Downward reflection, drawn as a single fading decal.
- const c=document.createElement('canvas');c.width=512;c.height=256;
- const ctx=c.getContext('2d');
- for(let x=0;x<512;x++){
-  const g=ctx.createLinearGradient(0,0,0,256);
-  g.addColorStop(0,Math.abs(x-256)>141?'#33ccffaa':x%90<45?'#ff632e99':'#ffb55077');
-  g.addColorStop(1,'#00000000');ctx.fillStyle=g;ctx.fillRect(x,0,1,205+Math.random()*50)
- }
- const shine=new THREE.Mesh(new THREE.PlaneGeometry(11,3.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.48}));
- shine.rotation.x=-Math.PI/2;shine.position.set(0,.005,2.1);group.add(shine);
- return (t,off)=>{warm.intensity=off?0:8+.45*Math.sin(t*3);cool.intensity=off?0:5;shine.visible=!off;sign.material.color.setScalar(off?.15:1)}
+ box(0,2.83,.44,12,.35,.85,0x0d1826);
+ box(0,.18,.46,12,.36,.84,0x0f1726);
+ box(0,.33,.89,12,.04,.04,0xff964a,true);
+ box(0,.61,.81,3.6,.07,.1,0x72899f);
+ for(const x of [-1.52,0,1.52])box(x,.47,.8,.06,.34,.08,0x243044);
+ const plane=new THREE.Mesh(new THREE.PlaneGeometry(10,3),new THREE.MeshBasicMaterial({transparent:true,opacity:.15,color:0xfe8051,blending:THREE.AdditiveBlending,depthWrite:false}));
+ plane.rotation.x=-Math.PI/2;plane.position.set(0,.007,2.5);group.add(plane);
+ return (t,off)=>{warm.intensity=off?0:7+.45*Math.sin(t);cool.intensity=off?0:5;plane.visible=!off;moon.position.x=-1.25+.45*Math.sin(t*.08);moon.position.y=2.02+.09*Math.cos(t*.12)}
 }
-
 // The title shares the gameplay renderer, geometry and character rig.
 function titleStage(renderer){
  const stage=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,30);
