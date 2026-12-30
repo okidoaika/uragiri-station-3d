@@ -49,8 +49,8 @@ with sync_playwright() as pw:
  print('join status',c.locator('#netNote').text_content(),c.evaluate('__dbg.Net.players.length'))
  c.wait_for_function('__dbg.Net.players.length===2',timeout=15000)
  print('connected')
- c.tap('[data-hat="5"]')
- a.wait_for_function('__dbg.Net.players[1].hat===5');print('hat ok')
+ c.tap('.hatTurn:last-child');c.tap('[data-hat="11"]')
+ a.wait_for_function('__dbg.Net.players[1].hat===11');print('hat ok')
  c.tap('#wave');a.wait_for_function('!!__dbg.Net.players[1].wave');print('wave ok')
  r=c.locator('#walk').bounding_box();c.touchscreen.tap(r['x']+r['width']*.68,r['y']+r['height']*.54)
  a.wait_for_function('__dbg.Net.players[1].dock.x>1.2');print('move ok')
@@ -65,6 +65,6 @@ with sync_playwright() as pw:
  c.screenshot(path='docs/review/dock390.jpg')
  a.locator('#lStart').evaluate("e=>e.click()")
  c.wait_for_function('__G().ents.length>=4')
- for p in [a,c]:assert p.evaluate('__G().ents[1].hat')==5
+ for p in [a,c]:assert p.evaluate('__G().ents[1].hat')==11
  print('game equipment PASS')
  assert not errors,errors

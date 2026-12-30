@@ -36,7 +36,7 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 
 ## 端末トレーニングと演出の確認
 
-`practice.html` は通常20種と妨害復旧4種の練習画面です。試合と同じ `terminals.js` を使用し、マイクと通信は使いません。協力相手は模擬応答で、効果音も無効です。例として `practice.html#chart` は航路設定を開きます。
+`practice.html` は通常20種と妨害復旧4種の練習画面です。試合と同じ `terminals.js` を使用し、マイクと通信は使いません。協力相手は模擬応答で、効果音は切り替えられます。例として `practice.html#chart` は航路設定を開きます。
 
 - `python tests/terminals.py` は模擬時刻と送信先を使い24種の操作、失敗、完了と同期リクエストを検証します。協力修理の完了判定はホストが行います。
 - `python tests/touch.py` はローカル配信中の練習画面を3サイズで検査し、航路タスクにタッチ入力します。
@@ -56,8 +56,8 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 [参考映像と設計メモ](MOTION-SOURCES.md)
 
 ## 待機室と操作
-- 「オンライン」から部屋を開くと、待機室の床をタップ、ドラッグ、または WASD・矢印キーで移動できます。「手を振る」であいさつ。通信プロトコルは v3 で、旧版の端末は更新が必要です。
-- 6種類のヘッドギアと12色を選べます。色は入室者間で重複できません。試着室は通信不要で、選択はこのブラウザに保存されます。CPUは試合開始時に参加します。
+- 「オンライン」から部屋を開くと、待機室の床をタップ、ドラッグ、または WASD・矢印キーで移動できます。「手を振る」であいさつ。通信プロトコルは v4 で、旧版の端末は更新が必要です。
+- 30種類のヘッドギア（6種類ずつ5ページ）と12色を選べます。色は入室者間で重複できません。試着室は通信不要で、選択はこのブラウザに保存されます。CPUは試合開始時に参加します。
 - タッチでは右側で視点変更。地図や操作ボタン上では 8 CSS px 以上動かすとドラッグになり、タップと区別します。個人設定の感度も反映されます。
 - 緊急会議のボタンは展望デッキ中央です。
 
@@ -70,3 +70,29 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 ローカルで docs をポート3000に配信し、Python Playwright と Chromium で tests/camera.py、tests/terminals.py、tests/touch.py、tests/decks.py、tests/smoke.py を実行。tests/dock.py は2タブ間で通信部分を BroadcastChannel に置換。RTC=1 では接続仲介のみをローカルで模擬し WebRTC を使用。公開環境の接続とは別の試験です。
 
 実機ではPCとスマホを同一バージョンで開き、部屋作成・参加、相互移動、着替え、手振り、チャット、試合開始後の装備を確認。スマホで移動しながら右手で視点を変え、マップのタップとドラッグを比較。通話参加前、オフ、退出時にOSのマイク表示が消え、別アプリで録音できることも確認します。
+
+## UIと船内の視線誘導
+
+1. 通れる床を使い、タスクの作業位置までの経路を計算。近いタスクを優先し、候補の距離差が1.4 m以内なら今の案内を維持する。点灯する床の山形、HUDの矢印、地図の線、左上のリストを連動させる。生存中のクルーは妨害の復旧を優先する。
+2. 入口に番号・和名・英名を掲示。設備の輪郭や配列を変え、壁際に床の陰影を足した。案内のライム（#C2FF27）、目的の端末の黄（#FFCC39）、復旧の橙（#FF793D）には形状と位置の違いを併用。
+3. 経路の最終区間で目的の端末を見通せるときだけ、矢印を機器上部に投影。届いたら矢印を消し、筐体のフレネル反射を強めて「使う」を強調。移動の途中で近づいた監視・管理端末は控えめに表示し、背後なら候補から外す。設定で経路とハイライトを個別に変更できる。
+4. ピクトグラムは独自の Orbit Marks 34字。fontTools を用意し、リポジトリ直下で `python tools/icons.py` を実行すると WOFF と対応表を再生成できる。試着用の一覧は `python tests/gear.py` で3Dモデルから生成。長押し選択はゲーム画面で抑止し、チャットや名前などの入力欄は編集可能に保つ。
+
+### 参考にした記事・書籍
+
+- Nielsen Norman Group [Visual Hierarchy in UX](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/) と [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) を参考に、通常時に明るかった地図ボタンを暗くし、目的の機器と操作可能な状態の表示を分けた。
+- [Recognition Rather Than Recall](https://www.nngroup.com/articles/recognition-and-recall/) を参考に、曲がった先でも経路と入口名を照合できるようにした。
+- Interaction Design Foundation『The Glossary of Human Computer Interaction』の [Affordances](https://www.interaction-design.org/literature/book/the-glossary-of-human-computer-interaction/affordances) 章にある Don Norman の解説を参考に、機器の画面に操作内容を示す図柄を追加。[Fitts’s Law](https://lawsofux.com/fittss-law/) を参考に、近くの小さい機器への正確なタップを要求せず、右下の固定ボタンから操作できるようにした。距離や色は本作の調整値。
+
+### 動きと確認方法
+
+|対象|開始条件|時間・動作|中断|
+|---|---|---|---|
+|床の誘導灯|案内中|約1,366 ms周期の明滅。動きを減らす設定で点灯固定|到着・設定変更で停止|
+|目的地マーカー|最終区間で目視|毎フレーム投影|画角外で方位に戻る|
+|端末の縁|案内中、操作圏内|約2,094 ms周期の明滅から即時点灯へ|離れると再判定|
+|操作表示・試着ページ|接近・ページ切替|180 ms、cubic-bezier(.22,1,.36,1)|可|
+|成功の光・粒子|端末入力の成功|220 ms・310 ms、ease-out|入力継続可|
+|スキャン|画像の復元|800 ms往復2区間、ease-in-out|閉じて中断可|
+
+起動中に `python tests/wayfinding.py` を実行すると、展望デッキから各端末までの通行、曲がり角、目標ロック、近距離、停電、案内オフを確認できる。操作性の実機確認ではスマホで管理室へ向かい、倉庫からの曲がり角、手前の管理端末と奥の読取機の区別、操作位置での表示交代、視点ドラッグ中の読みやすさを確認する。

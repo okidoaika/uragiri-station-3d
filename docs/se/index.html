@@ -23,7 +23,7 @@ let ctx,buf;
 const raw=fetch('kit.mp3').then(r=>r.arrayBuffer());
 Object.entries(cues).forEach(([key,[start,duration,label,files]],i)=>{
  const button=document.createElement('button');
- button.innerHTML='<b>▶ '+String(i+1).padStart(2,'0')+'</b>　'+label+'<small>'+files.replaceAll(' ',' / ')+'</small>';
+ button.innerHTML='<b>PLAY　'+String(i+1).padStart(2,'0')+'</b>　'+label+'<small>'+files.replaceAll(' ',' / ')+'</small>';
  button.onclick=async()=>{
   document.querySelector('audio').pause();
   ctx??=new AudioContext();await ctx.resume();

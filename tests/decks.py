@@ -6,6 +6,7 @@ with sync_playwright() as pw:
  p=b.new_page(viewport=dict(width=800,height=450))
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
+ p.on("console",lambda m: errors.append(m.text) if m.type=="error" and "Shader" in m.text else None)
  html=Path('docs/index.html').read_text().replace('renderCols();applySettings();requestAnimationFrame(loop);','renderCols();applySettings();window.paint=()=>{updHUD(.4);render(.04)};').replace('canvas:cv,antialias','canvas:cv,preserveDrawingBuffer:true,antialias')
  p.route('http://127.0.0.1:3000/',lambda r:r.fulfill(body=html,content_type='text/html'))
  p.goto('http://127.0.0.1:3000/')
@@ -32,5 +33,7 @@ with sync_playwright() as pw:
   run('/goto '+str(n));p.evaluate('paint()')
   print(n,p.locator('#sector').text_content(),flush=True)
   p.screenshot(path=f'docs/review/deck{n}.jpg',quality=89)
+  p.evaluate("()=>{__dbg.P().yaw+=1.09;paint()}")
+  p.screenshot(path=f"docs/review/side{n}.jpg",quality=87)
  print('errors',errors)
  assert not errors,errors

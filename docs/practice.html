@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ja">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><link rel="preload" href="lib/orbit.woff" as="font" crossorigin>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SPACE SPY / 端末トレーニング</title>
 <link rel="stylesheet" href="spy.css">
 <link rel="stylesheet" href="motion.css">
@@ -30,12 +31,12 @@ footer{font-size:13px;line-height:1.6;color:#c0c0c9}
 </style>
 <main>
 <nav><a href="./">SPACE <b>SPY</b></a>端末練習　<span id="count"></span></nav>
-<div class="controls"><select id="list" aria-label="練習する端末"></select><button id="reset">再試行</button><button id="next">次へ ›</button></div>
+<div class="controls"><select id="list" aria-label="練習する端末"></select><button id="reset">再試行</button><button id="next">次へ &#xe10f;</button></div>
 <section id="task"></section>
 <p id="pass" role="status"></p>
 <footer>試合とは独立した練習モードです。<button id="audio">効果音 ON</button>　通信はオフです。原子炉の同期相手は自動で応答します。<br><a href="./" style="color:inherit">ゲームへ戻る</a></footer>
 </main>
-<script src="se/index.js"></script><script src="se/play.js"></script><script src="terminals.js"></script>
+<script src="se/index.js"></script><script src="se/play.js"></script><script src="controls.js"></script><script src="terminals.js"></script>
 <script>
 let ac,bus,audible=true;
 const sound=effects(()=>{
@@ -43,7 +44,7 @@ const sound=effects(()=>{
  if(ac.state==='suspended')ac.resume();return ac
 },()=>bus,()=>audible);
 document.querySelector('#audio').onclick=e=>{audible=!audible;bus.gain.value=audible?.24:0;e.target.textContent='効果音 '+(audible?'ON':'OFF');sound.click()};
-const names={wires:'配線を直す',swipe:'カード認証',simon:'原子炉を起動',numbers:'マニホールド解除',fill:'燃料を補給',pour:'燃料を注入',align:'エンジン出力',calib:'分配器を調整',chart:'航路を設定',steer:'操舵を安定',aster:'隕石を破壊',leaves:'フィルター掃除',divert:'電力を回す',accept:'受電を確認',trash:'ゴミを圧縮',inspect:'サンプルを検査',scan:'スキャン',shield:'シールド補強',download:'受信',upload:'送信',switches:'停電復旧',hand:'原子炉の同期',code:'酸素供給の復旧',dial:'通信を復旧'};
+const names={wires:'配線を直す',swipe:'カード認証',simon:'原子炉を起動',numbers:'バルブ圧を調整',fill:'燃料を補給',pour:'燃料を注入',align:'エンジン出力',calib:'分配器を調整',chart:'航路を設定',steer:'操舵を安定',aster:'隕石を破壊',leaves:'フィルター掃除',divert:'電力を回す',accept:'受電を確認',trash:'ゴミを排出',inspect:'サンプルを検査',scan:'スキャン',shield:'シールド補強',download:'受信',upload:'送信',switches:'停電復旧',hand:'原子炉の同期',code:'酸素供給の復旧',dial:'通信を復旧'};
 const list=document.querySelector('#list'),task=document.querySelector('#task'),pass=document.querySelector('#pass'),count=document.querySelector('#count');
 const completed=new Set();
 let c,last=0;

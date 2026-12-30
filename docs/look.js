@@ -5,10 +5,10 @@ function suitPaint(color){
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    float lightBand = dot(normal,normalize(vec3(-.52,.78,.42)));
    float tone = .40 + .48*smoothstep(.06,.09,lightBand) + .45*smoothstep(.66,.70,lightBand);
-   float edge = 1.-abs(dot(normal,normalize(vViewPosition)));
+   float edge = 1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.);
    vec3 lit = diffuseColor.rgb * tone * mix(vec3(.62,.68,.96),vec3(1.,.97,.88),step(.06,lightBand));
    outgoingLight = mix(outgoingLight,lit,.77) + totalEmissiveRadiance*.77;
-   outgoingLight += vec3(.27,.54,.68)*smoothstep(.56,.65,edge);
+   outgoingLight += vec3(.47,.83,1.)*pow(edge,2.25);
    outgoingLight *= 1.-.95*smoothstep(.77,.80,edge);
    #include <opaque_fragment>`);
  };
@@ -76,12 +76,110 @@ function podModel(color,variant){
    part(head,'box',led,.34*side,.44,.096,.097,.4,.03).rotation.z=-side*.32
   }
  }
+ // Each accessory is attached to the head joint. Share primitives between suits.
+ const gear=new THREE.Group();head.add(gear);
+ const gold=0xffb035,ivory=0xfff2ce,red=0xff404e,mint=0x52dc80,sky=0x58ceff,pink=0xff759d;
+ const palette=new Map(),rotors=[];
+ function add(kind,col,x,y,z,w,h,d,rz=0,parent=gear){
+  if(typeof col==='number'){
+   if(!palette.has(col))palette.set(col,new THREE.MeshLambertMaterial({color:col,transparent:true}));
+   col=palette.get(col)
+  }
+  if(!suitParts.has(kind)&&kind==='disc')suitParts.set(kind,new THREE.CylinderGeometry(.5,.5,1,24));
+  if(!suitParts.has(kind)&&kind==='hoop')suitParts.set(kind,new THREE.TorusGeometry(.46,.04,7,32));
+  const a=part(parent,kind,col,x,y,z,w,h,d);a.rotation.z=rz;return a
+ }
+ const ball=(...args)=>add('round',...args),plate=(...args)=>add('disc',...args);
+ const pair=f=>[-1,1].forEach(f);
+ function brim(col,size=1.1){plate(col,0,.338,0,size,.06,size*.96)}
+ function eyesOn(y,z){pair(s=>ball(dark,s*.079,y,z,.047,.061,.036))}
+ switch(variant){
+  case 6:
+   plate(gold,0,.411,0,.74,.15,.74);
+   for(let j=0;j<7;j++){
+    const a=j*Math.PI*2/7;
+    add('ear',gold,.299*Math.sin(a),.54,.299*Math.cos(a),.22,.27,.2);
+    ball(ivory,.299*Math.sin(a),.66,.299*Math.cos(a),.064,.064,.064)
+   }
+   add('box',red,0,.43,.382,.096,.096,.04,.785);break;
+  case 7:
+   brim(dark);plate(dark,0,.56,0,.67,.45,.67);plate(red,0,.426,0,.69,.092,.69);plate(dark,0,.79,0,.74,.04,.74);break;
+  case 8:
+   brim(0x602db3,1.24);add('ear',0x522991,-.043,.58,0,.85,.69,.85,.23);
+   plate(gold,0,.4,0,.75,.058,.75);ball(gold,-.147,.873,0,.11,.11,.11);break;
+  case 9:
+   ball(red,-.07,.374,0,.99,.307,.84,.24);plate(dark,0,.3,0,.78,.065,.79);
+   ball(ivory,.213,.397,.35,.112,.11,.05);break;
+  case 10:
+   plate(ivory,0,.45,0,.74,.26,.71);
+   for(let j=-1;j<2;j++)ball(ivory,j*.27,.635-.05*Math.abs(j),0,.49,.46,.7);break;
+  case 11:
+   brim(0xe6a83a,1.35);ball(0xffcb6c,0,.4,0,.81,.52,.8);plate(red,0,.422,0,.819,.084,.82);break;
+  case 12:
+   add('box',mint,0,.565,0,.05,.34,.05);
+   pair(s=>ball(s>0?mint:0xc0fb43,s*.16,.7,0,.41,.16,.22,s*.49));break;
+  case 13:
+   for(let j=-2;j<=2;j++){
+    const x=j*.19,y=.49-j*j*.054,z=.33-j*j*.041;
+    for(let k=0;k<5;k++)ball(j%2?pink:ivory,x+.088*Math.sin(k*1.257),y+.088*Math.cos(k*1.257),z,.115,.115,.1);
+    ball(gold,x,y,z+.057,.125,.125,.079)
+   }break;
+  case 14:
+   plate(ivory,0,.436,0,.52,.18,.5);ball(red,0,.617,0,1.13,.49,.97);
+   for(let j=-1;j<=1;j++)ball(ivory,j*.279,.703,.426-Math.abs(j)*.063,.161,.146,.061);break;
+  case 15:
+   plate(0xd47c4a,0,.452,0,.55,.147,.47);ball(mint,0,.677,0,.266,.55,.266);
+   pair(s=>{ball(mint,.154*s,.616,0,.25,.1,.11);ball(mint,.237*s,.687,0,.107,.23,.12)});
+   ball(pink,.099,.9,0,.15,.15,.15);break;
+  case 16:
+   ball(gold,0,.619,0,.52,.496,.51);eyesOn(.65,.242);ball(0xff7026,0,.562,.255,.15,.085,.101);
+   pair(s=>ball(ivory,s*.237,.554,0,.141,.153,.22));break;
+  case 17:
+   ball(0xff7830,.06,.614,0,.68,.356,.41);ball(ivory,.22,.665,.177,.108,.108,.066);ball(dark,.22,.665,.211,.055,.055,.036);
+   pair(s=>ball(red,-.31,.604+s*.078,0,.32,.14,.169,-s*.51));add('ear',red,0,.79,0,.23,.157,.16);break;
+  case 18:{
+   plate(dark,0,.568,0,.06,.31,.06);
+   const rotor=new THREE.Group();gear.add(rotor);rotor.position.y=.737;rotors.push(rotor);
+   pair(s=>add('round',s>0?red:sky,s*.26,0,0,.57,.061,.21,0,rotor));ball(gold,0,.764,0,.14,.14,.14);break}
+  case 19:
+   ball(0xa294ff,0,.654,0,.52,.52,.52);add('hoop',gold,0,.66,0,1,.94,1,.32).rotation.x=1.21;break;
+  case 20:
+   plate(dark,0,.515,0,.107,.28,.1);ball(ivory,0,.665,0,.717,.12,.54,.52);
+   add('box',dark,-.056,.752,0,.033,.26,.033,.52);ball(red,-.12,.87,0,.109,.11,.11);break;
+  case 21:
+   brim(gold,.999);ball(gold,0,.35,0,.914,.585,.864);
+   add('box',0xffce47,0,.535,0,.123,.233,.703);ball(dark,0,.398,.403,.261,.25,.097);ball(led,0,.398,.45,.171,.171,.049);break;
+  case 22:
+   plate(dark,0,.273,0,.944,.106,.899);
+   pair(s=>{ball(dark,s*.215,.301,.35,.421,.328,.189);ball(sky,s*.215,.301,.397,.333,.246,.137);ball(ivory,s*.215-.062,.354,.463,.073,.07,.03)});break;
+  case 23:
+   plate(dark,0,.444,0,.624,.1,.56);ball(red,0,.557,0,.5,.419,.45);plate(0xff8958,0,.533,0,.524,.07,.486);
+   ball(ivory,-.079,.65,.166,.063,.125,.042,-.25);break;
+  case 24:
+   pair(s=>{add('ear',red,.343*s,.412,0,.337,.53,.28,-.55*s);add('ear',dark,.439*s,.629,0,.174,.282,.179,.17*s)});break;
+  case 25:
+   add('hoop',gold,0,.697,0,.841,.851,1.3).rotation.x=1.3;
+   pair(s=>{for(let i=0;i<3;i++)ball(ivory,(.49-i*.046)*s,.21+i*.106,0,.536,.146,.163,s*(.48+i*.19))});break;
+  case 26:
+   for(let j=-2;j<=2;j++)add('ear',j%2?pink:red,0,.586-.035*j*j,j*.168,.251,.495,.282).rotation.x=j*.265;break;
+  case 27:
+   ball(0x7789a1,0,.331,0,.916,.422,.944);brim(gold,.94);
+   pair(s=>{ball(ivory,s*.51,.336,0,.417,.2,.222,s*.331);add('ear',ivory,.657*s,.469,0,.165,.337,.183,-s*.155)});break;
+  case 28:
+   pair(s=>ball(pink,s*.209,.507,.198,.469,.322,.238,s*.355));
+   ball(red,0,.483,.267,.204,.215,.2);break;
+  case 29:
+   ball(ivory,0,.568,0,.441,.376,.427);ball(ivory,0,.808,0,.335,.331,.334);eyesOn(.843,.135);
+   plate(red,0,.686,0,.335,.06,.322);ball(0xff7925,0,.79,.18,.073,.071,.114);break
+ }
  const shadow=part(g,'round',new THREE.MeshBasicMaterial({color:0x040611,transparent:true,opacity:.54,depthWrite:false}),0,.012,0,.99,.019,.72);
  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.9,24,1,true),new THREE.MeshBasicMaterial({color:0x46e08a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=.95;beam.visible=false;g.add(beam);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,6,28),new THREE.MeshBasicMaterial({color:0x9dffbf}));ring.rotation.x=Math.PI/2;ring.visible=false;g.add(ring);
- g.userData={mat,dark,head,fl:feet[0],fr:feet[1],body,beam,ring,shadow,led,eyes,arms};return g
+ g.userData={palette,rotors,mat,dark,head,fl:feet[0],fr:feet[1],body,beam,ring,shadow,led,eyes,arms};return g
 }
 function animateSuit(u,t,w,moving,op){
+ for(const m of u.palette.values())m.opacity=op;
+ for(const rotor of u.rotors)rotor.rotation.y=t*6;
  u.led.opacity=op;u.shadow.visible=op===1;
  u.head.rotation.z=.035*Math.sin(t*2.25);
  u.eyes.forEach(a=>a.scale.y=(t%4.8)<.12?.028:.173);

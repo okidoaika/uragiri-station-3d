@@ -32,7 +32,7 @@
 #set.off{animation:none;pointer-events:none}
 #setBody details,.mbox .card,#mPh button{background:#303136}
 #setBody details[open]{background:#25262b}
-#setBody summary:before{content:'›';font:24px Anton;color:var(--cy);margin-right:9px;transition:rotate .18s var(--e)}
+#setBody summary:before{content:'\e10f ';font:24px Anton;color:var(--cy);margin-right:9px;transition:rotate .18s var(--e)}
 #setBody details[open] summary:before{rotate:90deg}
 #set .sr select,#mLog,.mbox .tin{background:#121317}
 #network,.mb,.mbox,.lb,.tbox{background:radial-gradient(#ffffff08 1px,transparent 1px) 0 0/5px 5px,#1c1d20;color:#faf9f2;border:3px solid #0e0e10;box-shadow:0 5px #030305,0 0 0 1px #ffffff52}
@@ -44,7 +44,7 @@
 #network .setup .btn,.mb .btn,#meet .btn,#set .btn{border-radius:24px;font-weight:900}
 #meet .card.sel{background:var(--cy);color:#111;border-color:white;animation:lock .22s var(--e)}
 #meet .card.sel :is(.nm,.vd,.rp){color:#111}
-#meet .card.sel .nm:before{content:'▶ ';font-size:.8em}
+#meet .card.sel .nm:before{content:'\e112  ';font-size:.8em}
 #meet .vd:not(:empty),#meet .chip{animation:receipt .22s var(--e)}
 #meet #mPhase{color:var(--cy);font-weight:1000}
 #mVote:not(:disabled){animation:lock .2s var(--e)}
@@ -148,8 +148,8 @@ body:has(#dead.on:not(.off)) #hud{visibility:hidden}
 .machine[data-unit=leaves] .keys button{background:repeating-linear-gradient(0deg,#10292d 0 5px,#15383d 5px 8px)}
 .machine[data-unit=leaves] .keys button.lit{background:#77efc8}
 .machine[data-unit=shield] .keys button{clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);border-radius:0}
-.machine[data-unit=switches] .keys button:before{content:'↓';margin-right:5px}
-.machine[data-unit=switches] .keys button.lit:before{content:'↑'}
+.machine[data-unit=switches] .keys button:before{content:'\e11a ';margin-right:5px}
+.machine[data-unit=switches] .keys button.lit:before{content:'\e119 '}
 .machine[data-unit=upload] .meter i{margin-left:auto}
 @media(max-width:400px){.device .keys button{padding:2px}.machine[data-unit=switches] .keys button:before{margin:0}}
 #consolePanel{background:#16171b;border:2px solid #454649;border-radius:18px;color:#eee;width:min(510px,94vw);max-height:85dvh;overflow:auto;touch-action:pan-y}
@@ -268,7 +268,7 @@ html body{font-weight:700}
 @keyframes spark{from{transform:rotate(var(--dir)) translateY(-12px)}to{transform:rotate(var(--dir)) translateY(-51px) scale(.14);opacity:0}}
 @keyframes signal{from{box-shadow:inset 0 0 0 4px var(--accent)}}
 .machine.hit .device{animation:signal .22s ease-out}
-#task.ok .tbox:after{content:'✓  CLEAR';font-size:clamp(34px,7vw,58px);letter-spacing:.035em;border-radius:12px;padding:2px 24px;line-height:1.3}
+#task.ok .tbox:after{content:'\e111   CLEAR';font-size:clamp(34px,7vw,58px);letter-spacing:.035em;border-radius:12px;padding:2px 24px;line-height:1.3}
 @media(max-height:500px){
  .machine output{padding:4px;font-size:13px}
  .machine header{font-size:12px}
@@ -296,3 +296,82 @@ html body{font-weight:700}
 #lobby .lb .lbody #lPlayers{max-height:clamp(46px,20vh,180px);overflow-y:auto;flex-shrink:1;touch-action:pan-y}
 #lobby .lb #lCpu{flex:none}
 @media(max-height:500px){#lobby .lb #lCpu{padding:2px 8px}#lobby .lb .lcol{gap:4px}#lobby .lb .lp{min-height:32px;padding:1px 5px}#lobby .lb #lPlayers{gap:2px}}
+
+/* iOS callouts and desktop text drags must not steal long game presses. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+body :is(input:not([type=range]),textarea,[contenteditable=true]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+button,button *{-webkit-tap-highlight-color:transparent}
+#rack{display:flex;gap:4px;align-items:stretch}
+#rack #hats{display:block;flex:1}
+#rack .hatPage{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;animation:skim .18s var(--e)}
+#rack .hatTurn{font:32px/1 Flight;min-width:36px;color:var(--cy);background:#2e3036;border-radius:12px}
+#rack #hats button{display:grid;place-items:center;padding:0 0 5px;line-height:1.2;font-size:12px;white-space:nowrap}
+#rack i{background:url(gear.webp) var(--col) var(--row)/600% 500%;width:min(100%,68px);aspect-ratio:1;display:block;margin-top:-6px}
+#rackStatus{background:#111c;position:absolute;bottom:7px;left:8px;font-size:12px;color:var(--cy);border-radius:20px;padding:3px 10px;pointer-events:none}
+@media(max-width:960px),(max-height:520px){
+ #rack #hats span{display:none}
+ #rack #hats button{padding:0 0 3px}
+ #rack i{max-width:52px}
+ #rack .hatTurn{min-width:32px}
+}
+@media(max-width:410px){#bay #floor small{font-size:0}#bay #floor small:after{content:'タップで移動';font-size:11px}}
+.machine .panelPad{width:100%;max-width:min(100%,65vh);height:auto;display:block;justify-self:center;border-radius:12px;touch-action:none;cursor:crosshair}
+.machine .device:has(.panelPad){padding:5px;background:#252c3b}
+.machine .sum{font:900 23px Flight;text-align:center;color:var(--accent)}
+.machine[data-unit=numbers] .keys button{border-radius:50%;width:clamp(44px,9vh,70px);aspect-ratio:1;justify-self:center;background:#284656;color:white;border:4px solid #5baedc}
+.machine[data-unit=numbers] .keys button.lit{background:var(--accent);border-color:#fff}
+.networkGrid{display:grid;grid-template-columns:30px 1fr 30px;align-items:start;text-align:center;color:var(--accent)}
+.networkGrid b{font-size:22px;padding-top:12px}
+.networkGrid .keys{gap:4px}
+.networkGrid .keys button{height:clamp(52px,10vh,76px);padding:0;display:grid;place-items:stretch;color:#8c99b0}
+.networkGrid svg{width:100%;height:100%;stroke:currentColor;stroke-width:9;fill:currentColor;stroke-linecap:round}
+.networkGrid .keys button.livePort{color:var(--cy);background:#263720;border-color:#93b855}
+.machine[data-unit=upload] .sequence{white-space:nowrap}
+.machine .wire-gap{pointer-events:none}
+@media(max-height:500px){.machine .panelPad{max-width:min(100%,max(220px,calc(200dvh - 396px)))}}
+/* Keep the control surface fixed when a two-line hint becomes a one-line status. */
+@media(max-width:620px){.machine output{min-height:calc(2.9em + 16px);display:grid;place-content:center}.machine output.err:before{display:none}}
+.bio{position:relative;width:min(100%,300px);height:clamp(154px,28vh,226px);margin:auto;touch-action:none;cursor:grab}
+.slice{height:25%;overflow:hidden;position:relative;outline:2px solid #10131b}
+.slice .pod,.slice svg{position:absolute;left:3%;width:94%!important;height:400%!important;pointer-events:none}
+.slice:before,.slice:after{content:'';position:absolute;width:8px;height:65%;top:18%;left:4px;background:#778497;border-radius:6px}
+.slice:after{left:auto;right:4px}
+.slice.inPlace:before,.slice.inPlace:after{background:var(--cy)}
+.slice.picked{background:#324636}
+.slice.drop{background:#3e5d75}
+.bio.reading:after{content:'';position:absolute;left:0;top:0;width:100%;height:4px;box-shadow:0 0 16px #baff28;background:var(--cy);animation:scanline .8s ease-in-out 2 alternate}
+.machine[data-unit=inspect] .keys:has(button:nth-child(2)) button{background:linear-gradient(to bottom,#c1e9f944 40%,#18c9ad88 40%);border:3px solid #92c4dc;border-top:9px solid #f6d387;border-radius:4px 4px 24px 24px;height:clamp(70px,16vh,120px);color:white}
+.machine[data-unit=numbers] .keys button{white-space:nowrap;padding:0;line-height:1;font-size:clamp(16px,3vh,24px)}
+.machine .networkGrid{width:min(100%,330px);margin:auto}
+.machine .networkGrid .keys button{height:clamp(54px,12vh,85px)}
+.machine .networkGrid .keys button.livePort{color:var(--cy);background:#263720;border-color:#93b855}
+.syncPair{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0}
+.syncPair b{width:60px;aspect-ratio:1;border:4px double #808594;border-radius:50%;display:grid;place-items:center}
+.syncPair i{width:24%;height:6px;background:repeating-linear-gradient(90deg,#606876 0 6px,transparent 6px 12px)}
+.syncPair b.joined,.syncPair:has(b.joined:first-child):has(b.joined:last-child) i{background:var(--cy);border-color:#15171a;color:#111}
+
+/* Marks occupy only our private-use range. The normal text faces remain untouched. */
+@font-face{font-family:Orbit;src:url(lib/orbit.woff);font-weight:100 1000;unicode-range:U+E101-E122;font-display:block}
+@font-face{font-family:ZenShip;src:url(lib/orbit.woff);font-weight:100 1000;unicode-range:U+E101-E122;font-display:block}
+@font-face{font-family:Flight;src:url(lib/orbit.woff);font-weight:100 1000;unicode-range:U+E101-E122;font-display:block}
+#hud .ab:before,#aMap:before,#aRep:before,#aVent:before,#aKill:before,#aSab:before,.planet b,.mast i,#bSet1,#back,.kick,.hatTurn{font-family:Orbit,Flight,ZenShip!important}
+#bSet1{display:grid;place-items:center;line-height:1}
+#hud #guide .ar path{fill:var(--cy);stroke:#171a12;stroke-width:1.7}
+#hud #guide .ar svg{filter:drop-shadow(1px 2px 0 #1118)}
+#hud #guide.urgent .ar path{fill:#ff794b}
+#hud #guide .gl{background:#12161bee;color:#f4f4ef;font-weight:900;font-size:13px;border-radius:22px;padding:3px 12px;left:0;transform:translateX(-50%);width:max-content;top:min(26vh,29vw)}
+#hud:has(#prompt.on) #guide .gl{display:none}
+#hud #tasks li.primary{font-weight:900;color:var(--cy);background:#c2ff2714;border-radius:6px}
+#hud #tasks li.primary:before{content:'\e112';font-family:Orbit}
+#hud #prompt.on{background:#101218ed;padding:6px 14px;border-radius:24px;border:2px solid #090a0c;animation:skim .18s var(--e)}
+#prompt.on kbd{background:var(--cy);color:#101115;font-weight:900}
+@media(max-width:650px){#hud #prompt.on{bottom:35%;max-width:94%;font-size:12px;text-overflow:ellipsis;overflow:hidden}}
+#hud .tasks li:before{font-family:Orbit}
+/* Keep the top band clear for destination signs. */
+#hud #guide .ar{top:calc(-1 * min(18vh,25vw));transform-origin:14px min(18vh,25vw)}
+#hud #guide.locked .ar{top:calc(var(--pin-y) - 29px);left:calc(var(--pin-x) - 14px);transform:rotate(180deg)!important;transform-origin:center}
+#hud #guide.locked:not(.urgent) .ar path{fill:#ffcf44}
+#hud #guide.urgent .gl{color:#ffad80}
+#hud .ab.map,#hud .ab.ok.secondary{background:#212330ed;color:white;border-color:#aab2c3}
+#hud .ab.ok.secondary{animation:none}
+#hud #prompt.on.secondary kbd{background:#515a6c;color:white}

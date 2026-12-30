@@ -1,5 +1,5 @@
 // Lobby coordinates are independent of match positions. One renderer is reused on re-entry.
-const hats=['ネコミミ','アンテナ','キャップ','ベア','ニット','ラビット'];
+const hats=['ネコミミ','アンテナ','キャップ','ベア','ニット','ラビット','王冠','シルク帽','魔法使い','ベレー','コック','麦わら','発芽','花かんむり','キノコ','サボテン','ひよこ','金魚','プロペラ','土星','レーダー','作業帽','ゴーグル','ビーコン','デビル','天使','パンク','バイキング','リボン','雪だるま'];
 const hatID=n=>Number.isInteger(n)&&n>=0&&n<hats.length?n:0;
 const dockPoint=(x,z)=>({x:Math.min(4.5,Math.max(-4.5,+x||0)),z:Math.min(2.15,Math.max(-2.15,+z||0))});
 function hangar(canvas,label,send){

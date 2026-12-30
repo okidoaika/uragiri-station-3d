@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<link rel="preload" href="lib/orbit.woff" as="font" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="icon" href="data:,"><title>SPACE SPY</title>
 <meta name="claude:search" content="宇宙ステーションを一人称3Dで歩き回り、タスクをこなしながら紛れ込んだ裏切り者を会議と投票で見つけ出す人狼系サスペンスゲーム。部屋コードとURLで友だちとオンライン対戦でき、近くの人の声だけ聞こえるボイスチャットつき。CPUとひとりでも遊べる、Among Us 3D風のソーシャルディダクションゲーム。">
@@ -54,22 +55,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (max-height:520px){.tl{gap:14px}.tl p.lead{display:none}.setup{padding:10px;gap:6px}.cols button{width:28px;height:28px}.lineup{height:64px}.btn{min-height:40px}}
 @media (max-width:760px) and (orientation:portrait){.tl{grid-template-columns:1fr}}
 </style>
-<div id="orbit" aria-hidden="true"><div class="planet"><i></i><i></i><i></i><b>✦</b><b>✦</b><b>✦</b></div></div>
+<div id="orbit" aria-hidden="true"><div class="planet"><i></i><i></i><i></i><b>&#xe104;</b><b>&#xe104;</b><b>&#xe104;</b></div></div>
 <canvas id="cv"></canvas>
 
 <div id="title" class="ov on">
  <link rel="stylesheet" href="spy.css">
 
- <header class="mast"><strong><i aria-hidden="true">◉</i> ORBITAL STATION　<span>07</span></strong>
- <button id="bRules">ⓘ　遊び方</button><button id="bSet1" aria-label="設定">⚙</button></header>
+ <header class="mast"><strong><i aria-hidden="true">&#xe103;</i> ORBITAL STATION　<span>07</span></strong>
+ <button id="bRules">&#xe102;　遊び方</button><button id="bSet1" aria-label="設定">&#xe101;</button></header>
  <main id="launch">
  <h1><span>SPACE</span> <em>SPY<svg viewBox="0 0 110 100" aria-hidden="true"><path d="M7 59Q3 36 14 8L38 23Q55 19 72 23L96 8Q107 36 103 59C98 104 12 104 7 59Z" fill="#141519"/><g fill="#c2ff27"><ellipse cx="37" cy="54" rx="7" ry="16"/><ellipse cx="73" cy="54" rx="7" ry="16"/></g></svg></em></h1>
  <div class="sub">スペーススパイ</div>
  <button class="play" id="bSolo"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 6 0 0116 0v3Z"/></svg>ひとりで遊ぶ<small>SOLO</small></button>
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.3</footer>
- <dialog id="network"><button id="back" aria-label="閉じる">×</button><h2>オンライン</h2>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.4</footer>
+ <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
    <div class="row"><div style="flex:1"><label for="pname">名前</label><input id="pname" class="tin" maxlength="8" value=""></div></div>
@@ -109,11 +110,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (max-width:560px) and (orientation:portrait){.lbody{grid-template-columns:1fr;overflow:auto}}
 </style>
 <div id="lobby" class="ov"><div class="lb">
- <header><span class="lbl">部屋コード</span><span class="code" id="lCode">----</span><button class="btn" id="lCopy">招待URLをコピー</button><small id="lUrl" style="user-select:text;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" data-tip=""></small><button class="btn" id="lLeave" style="margin-left:auto">退出</button></header>
+ <header><span class="lbl">部屋コード</span><span class="code" id="lCode">----</span><button class="btn" id="lCopy">招待URLをコピー</button><small id="lUrl" style="max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" data-tip=""></small><button class="btn" id="lLeave" style="margin-left:auto">退出</button></header>
  <div class="lbody">
   <section id="bay"><div id="floor"><canvas id="walk" aria-label="床をタップまたはWASDキーで移動"></canvas>
-  <strong>DOCK 01</strong><button id="wave">手を振る</button><small>床をタップで移動　/　WASD</small></div>
-  <div id="hats" aria-label="ヘッドギア"></div>
+  <strong>DOCK 01</strong><button id="wave">手を振る</button><b id="rackStatus"></b><small>床をタップで移動　/　WASD</small></div>
+  <div id="rack"><div id="hats" aria-label="ヘッドギア"></div></div>
   <div class="cols" id="lcols"></div></section><section id="crewSide">
   <div class="lcol"><div id="lPlayers"></div><div class="cpu" id="lCpu"><label for="cpuN">CPU　<b id="cpuV">0</b> 人　／　合計 <b id="totV">1</b> 人</label><input type="range" id="cpuN" min="0" max="9" step="1" value="3"></div>
    </div>
@@ -237,7 +238,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #tbody{min-height:0;display:flex;flex-direction:column;gap:8px}
 .adminmap{position:relative;height:min(300px,62vh)}
 </style>
-<div id="task" class="ov"><div class="tbox"><div class="thd"><div><b id="tTitle"></b><br><small id="tSub"></small></div><button class="x" id="tX" data-tip="閉じる（Esc）">×</button></div><div id="tbody"></div></div></div>
+<div id="task" class="ov"><div class="tbox"><div class="thd"><div><b id="tTitle"></b><br><small id="tSub"></small></div><button class="x" id="tX" data-tip="閉じる（Esc）">&#xe106;</button></div><div id="tbody"></div></div></div>
 
 <style>
 #splash{z-index:45;background:rgba(40,0,6,.6)}
@@ -332,7 +333,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="map" class="ov"><canvas id="bigmap"></canvas></div>
 <div id="wait" class="ov"><b style="font-size:20px">ゲーム進行中です</b><p style="color:var(--dim);margin:0">いまのゲームが終わると、次のゲームから参加できます。</p><button class="btn" id="wLeave">退出</button></div>
 <dialog id="consolePanel">
- <header><b>SOLO / DEBUG</b><button id="commandClose" aria-label="閉じる">×</button></header>
+ <header><b>SOLO / DEBUG</b><button id="commandClose" aria-label="閉じる">&#xe106;</button></header>
  <form id="consoleForm"><input id="commandLine" aria-label="コマンド" autocomplete="off" autocapitalize="off" spellcheck="false"><button>実行</button></form>
  <output id="commandError" role="status"></output>
  <button data-command="meeting">/meeting　緊急会議</button>
@@ -380,12 +381,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <link rel="stylesheet" href="motion.css">
-<script src="se/index.js"></script><script src="se/play.js"></script><script src="terminals.js"></script>
-<script src="decks.js"></script>
+<script src="se/index.js"></script><script src="se/play.js"></script><script src="controls.js"></script><script src="terminals.js"></script>
+<script src="wayfinding.js"></script><script src="decks.js"></script>
 <script src="hangar.js"></script><script src="look.js"></script>
 <script>
 {
-const VER=3;
+const VER=4;
 const PAGES_URL='https://okidoaika.github.io/uragiri-station-3d/';
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
@@ -458,12 +459,12 @@ const ACC=[[54.4,6],[36.6,44.4],[55.6,26.4],[51.4,28.6],[10.4,3.6],[44.6,19.4]];
 const DL=[[39.4,10],[36.6,39.6],[46.6,9.4],[56,17.6]];
 const TD=[
  {id:'wires',name:'配線を直す',st:[['wires',20.5,27.6]]},{id:'wires',name:'配線を直す',st:[['wires',14.6,19]]},{id:'wires',name:'配線を直す',st:[['wires',25,13.4]]},
- {id:'swipe',name:'カードを通す',st:[['swipe',42,21.6]]},{id:'simon',name:'原子炉を起動',st:[['simon',1.6,18]],long:1},{id:'mani',name:'マニホールド解除',st:[['numbers',7.4,18]]},
- {id:'fuel',name:'燃料を補給',st:[['fill',29,24.6],['pour',3,4],['fill',29,24.6],['pour',3,38.4]],long:1},
- {id:'alignU',name:'エンジン出力を合わせる',st:[['align',9.5,4]]},{id:'alignL',name:'エンジン出力を合わせる',st:[['align',9.5,38.4]]},
+ {id:'swipe',name:'カードを通す',st:[['swipe',42,21.6]]},{id:'simon',name:'原子炉を起動',st:[['simon',1.6,18]],long:1},{id:'mani',name:'バルブ圧を調整',st:[['numbers',7.4,18]]},
+ {id:'fuel',name:'燃料を補給',st:[['fill',29,24.6],['pour',3,4]],long:1},{id:'fuel',name:'燃料を補給',st:[['fill',29,24.6],['pour',3,38.4]],long:1},
+ {id:'align',name:'エンジン出力を合わせる',st:[['align',9.5,4]]},{id:'align',name:'エンジン出力を合わせる',st:[['align',9.5,38.4]]},
  {id:'calib',name:'分配器を調整',st:[['calib',17,33.4]]},{id:'chart',name:'航路を設定',st:[['chart',62.4,22]]},{id:'steer',name:'操舵を安定',st:[['steer',62.4,25.6]]},
  {id:'aster',name:'隕石を破壊',st:[['aster',50.5,2.6]],long:1},{id:'leaves',name:'O2フィルター掃除',st:[['leaves',48,14.6]]},
- {id:'divert',name:'電力を回す',st:[['divert',23.4,28],['accept','acc']]},{id:'trash',name:'ゴミを捨てる',st:[['trash',25,2.6]]},{id:'trash2',name:'ゴミを捨てる',st:[['trash',44.6,14.6]]},
+ {id:'divert',name:'電力を回す',st:[['divert',23.4,28],['accept','acc']]},{id:'trash',name:'ゴミを捨てる',st:[['trash',25,2.6]]},{id:'trash',name:'ゴミを捨てる',st:[['trash',44.6,14.6]]},
  {id:'inspect',name:'サンプルを検査',st:[['inspect',17.6,10.6]],long:1},{id:'scan',name:'スキャンを受ける',st:[['scan',21,13]],vis:1},{id:'shield',name:'シールドを起動',st:[['shield',48,34.4]]},
  {id:'data',name:'データ転送',st:[['download','dl'],['upload',38.6,26.4]]}
 ];
@@ -516,7 +517,7 @@ function hull(floor){
  inst(new THREE.BoxGeometry(1.02,2.6,.14),hull(false),wl,o=>{const b=new THREE.Color(o.r>=0?ROOMS[o.r][5]:0x4a5266);b.lerp(new THREE.Color(0xc8d2e6),.45);return b.getHex()});
  inst(new THREE.BoxGeometry(1.02,.22,.18),new THREE.MeshLambertMaterial({color:0x2a3248}),wl.map(o=>({...o,y:.11})));
  const accents=[0xbfff2a,0xff9944,0xff6144,0x62fff3,0x88aaff,0x86ffad,0xffcc33,0xff6144,0xffad58,0xbaa4ff,0x59dbff,0x68ff89,0x80baff,0xee88ff];
- const rails=wl.filter(o=>!(o.z===2&&o.x>=26&&o.x<38)&&Math.floor(o.x+o.z)%4===0);
+ const rails=wl.filter(o=>o.r<0&&!(o.z===2&&o.x>=26&&o.x<38)&&Math.floor(o.x+o.z)%4===0);
  inst(new THREE.BoxGeometry(.18,2.6,.32),new THREE.MeshLambertMaterial({color:0x242737}),rails);
  inst(new THREE.BoxGeometry(.085,.8,.34),new THREE.MeshBasicMaterial(),rails,o=>accents[o.r]||0xcafaff);
  const lights=fl.filter(o=>Math.floor(o.x)%3===1&&Math.floor(o.z)%3===1);
@@ -526,30 +527,34 @@ function hull(floor){
  inst(new THREE.BoxGeometry(1,.21,1),new THREE.MeshLambertMaterial({color:0x212434}),gates.map(o=>({...o,y:2.49,rx:0})));
  inst(new THREE.BoxGeometry(.94,.055,.94),new THREE.MeshBasicMaterial(),gates.map(o=>({...o,y:2.36,rx:0})),o=>accents[o.r]);
  inst(new THREE.BoxGeometry(1.02,.06,.17),new THREE.MeshBasicMaterial(),wl.filter(o=>!(o.z===2&&o.x>=26&&o.x<38)).map(o=>({...o,y:2.3})),o=>accents[o.r]||0x76ccee);
- ROOMS.forEach((r,i)=>{const c=roomC(i),s=makeLabel(r[0],'rgba(220,235,255,.8)',1.4);s.position.set(c.x,2.25,c.z);scene.add(s);
+ ROOMS.forEach((r,i)=>{const c=roomC(i);
   const lp=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4,(r[3]-r[1])*.3),Math.min(1.2,(r[4]-r[2])*.2)),new THREE.MeshBasicMaterial({color:0x9fc4e8}));lp.rotation.x=Math.PI/2;lp.position.set(c.x,2.58,c.z);scene.add(lp)});
  const tb=new THREE.Mesh(new THREE.CylinderGeometry(1,1.05,.75,28),new THREE.MeshLambertMaterial({color:0x8a94ab}));tb.position.set(BTN[0],.375,BTN[1]);scene.add(tb);
  const bb=new THREE.Mesh(new THREE.SphereGeometry(.26,18,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xff3344,emissive:0x660010}));bb.position.set(BTN[0],.75,BTN[1]);scene.add(bb);
 })();
 /* 端末（場所ごと） */
 const CON={};
+const route=createRoute(scene,astar,clearLine,smooth),caseMesh=consoleShell();
+const inkMaps=new Map();
 const conFrame=new THREE.BoxGeometry(.72,.48,.09),conTrim=new THREE.BoxGeometry(.5,.034,.02);
 const conBlack=new THREE.MeshLambertMaterial({color:0x141820}),conFace=new THREE.BoxGeometry(.53,.54,.04);
-function addCon(x,z,kind){const k=x+','+z;if(CON[k])return CON[k];const r=rid[Math.floor(z)*W+Math.floor(x)],c=roomC(r),dx=c.x-x,dz=c.z-z,d=Math.hypot(dx,dz)||1;
- const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(.7,.95,.45),new THREE.MeshLambertMaterial({color:kind==='cams'?0x30384c:0x3a4560}));base.position.y=.475;g.add(base);
- const scr=new THREE.Mesh(new THREE.PlaneGeometry(.58,.36),new THREE.MeshBasicMaterial({color:0x2a5a80}));scr.position.set(0,1.13,.11);scr.rotation.x=-.66;g.add(scr);
+function addCon(x,z,kind,type){const k=x+','+z;if(CON[k])return CON[k];const r=rid[Math.floor(z)*W+Math.floor(x)],c=roomC(r),dx=c.x-x,dz=c.z-z,d=Math.hypot(dx,dz)||1;
+ const g=new THREE.Group();const base=new THREE.Mesh(caseMesh,edgePaint(kind==='cams'?0x30384c:0x3a4560));base.position.y=0;g.add(base);
+ const glyph=kind||type||'link';
+ if(!inkMaps.has(glyph))inkMaps.set(glyph,displayInk(glyph));
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(.58,.36),new THREE.MeshBasicMaterial({color:0x2a5a80,map:inkMaps.get(glyph)}));scr.position.set(0,1.13,.11);scr.rotation.x=-.66;g.add(scr);
  const frame=new THREE.Mesh(conFrame,conBlack);frame.rotation.x=-.66;frame.position.set(0,1.08,.05);g.add(frame);
  const face=new THREE.Mesh(conFace,conBlack);face.position.set(0,.49,.231);g.add(face);
- const line=new THREE.Mesh(conTrim,scr.material);line.position.set(0,.64,.26);g.add(line);
- g.position.set(x,0,z);g.rotation.y=Math.atan2(dx,dz);scene.add(g);return CON[k]={x,z,sx:x+dx/d*.9,sz:z+dz/d*.9,scr,kind}}
-TD.forEach(d=>d.st.forEach(s=>{if(typeof s[1]==='number')addCon(s[1],s[2])}));ACC.forEach(p=>addCon(p[0],p[1]));DL.forEach(p=>addCon(p[0],p[1]));
+ const line=new THREE.Mesh(conTrim,new THREE.MeshBasicMaterial());line.position.set(0,.64,.26);g.add(line);
+ g.position.set(x,0,z);g.rotation.y=Math.atan2(dx,dz);scene.add(g);return CON[k]={x,z,base,line,sx:x+dx/d*.9,sz:z+dz/d*.9,scr,kind}}
+TD.forEach(d=>d.st.forEach(s=>{if(typeof s[1]==='number')addCon(s[1],s[2],null,s[0])}));ACC.forEach(p=>addCon(p[0],p[1]));DL.forEach(p=>addCon(p[0],p[1]));
 addCon(CAMCON[0],CAMCON[1],'cams');addCon(ADMCON[0],ADMCON[1],'admin');
 const VENTS=[[9.5,10.5,0],[5,24.5,0],[9.5,31.5,0],[22.5,15.2,1],[18.5,22.5,1],[22.5,32.5,1],[38.5,12.5,2],[43.5,25.5,2],[53.5,8.5,2],[61.5,18.5,3],[45.5,33.5,3],[50.5,18.5,3]].map((v,i)=>({i,x:v[0],z:v[1],g:v[2],room:roomAt(v[0],v[1])}));
 const ventM=VENTS.map(v=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.95,.05,.95),new THREE.MeshLambertMaterial({color:0x4a5268}));g.add(b);for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.8,.06,.08),new THREE.MeshLambertMaterial({color:0x1a1e2a}));s.position.set(0,.01,-.3+i*.2);g.add(s)}g.position.set(v.x,.025,v.z);scene.add(g);return b});
-const panelM={};Object.entries(SABS).forEach(([k,s])=>{panelM[k]=s.panels.map(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.5),new THREE.MeshLambertMaterial({color:0x50586e,emissive:0}));m.position.set(p[0],1.2,p[1]);scene.add(m);return m})});
+const panelM={};Object.entries(SABS).forEach(([k,s])=>{panelM[k]=s.panels.map(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.5),edgePaint(0x50586e));m.position.set(p[0],1.2,p[1]);scene.add(m);return m})});
 const camM=CAMS.map(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0x330000}));m.position.set(c[0],2.4,c[1]);scene.add(m);return m});
 const updateObservatory=buildObservatory(scene);
-const decks=buildDecks(scene,ROOMS);
+const decks=buildDecks(scene,ROOMS,cell);
 
 const PMAX=500,pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3),pGeo=new THREE.BufferGeometry();
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
@@ -571,7 +576,7 @@ function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sa
 const P=()=>G.ents[ME];
 function mkEnt(i,name,ci,role,ctl,peer,hat=ci%3){const color=colOf(ci);hat=hatID(hat);const m=podModel(color,hat);scene.add(m);const lb=makeLabel(name,'#ffffff',1,true);lb.position.y=2.07;m.add(lb);
  return{i,name,ci,hat,color,role,ctl,peer:peer||null,alive:true,left:false,x:BTN[0],z:BTN[1],tx:BTN[0],tz:BTN[1],tyaw:0,yaw:0,pitch:0,m,lb,tasks:[],state:'idle',path:[],think:Math.random()*.3,killCd:0,emerg:RU.emerg,seen:[],lastSeen:{},susp:{},trust:{},clear:{},witness:null,ventSaw:null,walk:0,hist:[],histT:0,inVent:null,kills:0,stuckT:0,lx:0,lz:0,ghostT:0,scanning:false,moving:false,watching:false}}
-function clearWorld(){for(const e of G.ents)scene.remove(e.m);for(const b of G.bodies)scene.remove(b.m)}
+function clearWorld(){route.clear();for(const e of G.ents)scene.remove(e.m);for(const b of G.bodies)scene.remove(b.m)}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const lightsOut=()=>G.sab&&G.sab.kind==='lights';
 const commsOut=()=>G.sab&&G.sab.kind==='comms';
@@ -718,6 +723,23 @@ function walkLobby(dt){
  bay??=hangar($('#walk'),makeLabel,point=>{const me=Net.players.find(p=>p.id===Net.myId);if(me)moveDock(me,point)});
  bay.tick(Net.players.map(p=>({...p,color:colOf(p.ci)})),Net.myId,isOn('#set')||document.activeElement=== $('#lIn')?{}:key,dt,now(),S.anim&&!motionPref.matches)
 }
+let hatPage=0;
+function dressRack(){
+ const active=hatID(Net.players.find(p=>p.id===Net.myId)?.hat??S.hat);
+ const page=document.createElement('div');page.className='hatPage';
+ page.innerHTML=hats.slice(hatPage*6,hatPage*6+6).map((name,i)=>{
+  const id=hatPage*6+i;
+  return '<button data-hat="'+id+'" aria-pressed="'+(id===active)+'" aria-label="'+name+'" style="--col:'+i*20+'%;--row:'+hatPage*25+'%"><i></i><span>'+name+'</span></button>'
+ }).join('');
+ $('#hats').replaceChildren(page);
+ $('#rackStatus').textContent=(hatPage+1)+' / 5　'+hats[active]
+}
+for(const delta of [-1,1]){
+ const b=document.createElement('button');b.className='hatTurn';
+ b.textContent=delta<0?'\ue110':'\ue10f';b.setAttribute('aria-label',delta<0?'前の装備':'次の装備');
+ b.onclick=()=>{hatPage=(hatPage+delta+5)%5;dressRack()};
+ $('#hats')[delta<0?'before':'after'](b)
+}
 $('#hats').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  S.hat=+b.dataset.hat;save();SND.dress();
@@ -727,13 +749,13 @@ $('#hats').onclick=e=>{
 $('#fitting').onclick=()=>{
  Net.myId='fit';Net.code='SOLO';Net.players=[{id:'fit',name:myName(),hat:hatID(S.hat),ci:S.pcol}];showLobby()
 };
-function showLobby(){bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();const u=PAGES_URL.startsWith(location.origin)||location.protocol==='https:'?location.origin+location.pathname+'?room='+Net.code:PAGES_URL+'?room='+Net.code;$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
+function showLobby(){hatPage=Math.floor(hatID(S.hat)/6);bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();const u=PAGES_URL.startsWith(location.origin)||location.protocol==='https:'?location.origin+location.pathname+'?room='+Net.code:PAGES_URL+'?room='+Net.code;$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
 let lchatLog=[];
 function lchat(pl,text){const d=document.createElement('div');if(!pl){d.className='sys';d.textContent=text}else{d.innerHTML=`<b style="color:${colOf(pl.ci)}">${esc(pl.name)}</b>　${esc(text)}`}d.dataset.tip=(pl?pl.name+'：':'')+text;$('#lChat').append(d);$('#lChat').scrollTop=1e6;if(pl)SND.msg()}
 function renderLobby(){const host=MODE==='host';const me=Net.players.find(p=>p.id===Net.myId);
- $('#lobby').classList.toggle('guest',MODE==='client');$('#lPlayers').innerHTML=Net.players.map(p=>{const vc=p.id===Net.myId?'':(VC.calls[p.id]?VC.calls[p.id].st:'—');return`<div class="lp" data-id="${esc(p.id)}">${podSVG(colOf(p.ci))}<span class="nm">${esc(p.name)}${p.id===Net.myId?'（あなた）':''}</span><span class="tag">${p.host?'ホスト':p.wait?'待機中':''}</span><span class="mic" data-tip="マイク${p.mic?'オン':'オフ'}／音声接続：${esc(vc)}／通信 ${p.rtt||0}ms">${p.mic?'マイク':'—'}${vc==='失敗'?'✕':''}</span>${host&&!p.host?`<button class="kick" data-k="${esc(p.id)}" aria-label="退出させる" data-tip="この人を退出させる">✕</button>`:''}</div>`}).join('');
+ $('#lobby').classList.toggle('guest',MODE==='client');$('#lPlayers').innerHTML=Net.players.map(p=>{const vc=p.id===Net.myId?'':(VC.calls[p.id]?VC.calls[p.id].st:'—');return`<div class="lp" data-id="${esc(p.id)}">${podSVG(colOf(p.ci))}<span class="nm">${esc(p.name)}${p.id===Net.myId?'（あなた）':''}</span><span class="tag">${p.host?'ホスト':p.wait?'待機中':''}</span><span class="mic" data-tip="マイク${p.mic?'オン':'オフ'}／音声接続：${esc(vc)}／通信 ${p.rtt||0}ms">${p.mic?'マイク':'—'}${vc==='失敗'?'\ue105':''}</span>${host&&!p.host?`<button class="kick" data-k="${esc(p.id)}" aria-label="退出させる" data-tip="この人を退出させる">\ue105</button>`:''}</div>`}).join('');
  const humans=Net.players.filter(p=>!p.wait).length;$('#cpuN').max=Math.max(0,10-humans);$('#cpuN').value=Math.min(RU.cpu,10-humans);$('#cpuV').textContent=Math.min(RU.cpu,10-humans);$('#totV').textContent=humans+Math.min(RU.cpu,10-humans);$('#cpuN').disabled=!host;
- $('#hats').innerHTML=hats.map((h,i)=>'<button data-hat="'+i+'" aria-pressed="'+(i===hatID(me?.hat))+'">'+h+'</button>').join('');
+ dressRack();
  const used=new Set(Net.players.filter(p=>p.id!==Net.myId).map(p=>p.ci));$('#lcols').innerHTML=COLORS.map((c,i)=>`<button style="background:${c[1]}" class="${me&&me.ci===i?'on':''} ${used.has(i)?'taken':''}" data-i="${i}" aria-label="${c[0]}" data-tip="${c[0]}${used.has(i)?'（使用中）':''}"></button>`).join('');
  const tot=humans+Math.min(RU.cpu,10-humans);let why='';if(!host)why='ホストの開始を待っています';else if(tot<4)why='4人以上で開始できます（CPUを足せます）';
  $('#lStart').style.display=host?'':'none';$('#lStart').disabled=!!why&&host;$('#lWhy').textContent=why;$('#lRule').textContent=host?'ルール設定':'ルールを見る';VC.ui()}
@@ -742,7 +764,7 @@ $('#cpuN').oninput=e=>{if(MODE!=='host')return;RU.cpu=S.cpu=+e.target.value;save
 $('#lcols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.classList.contains('taken'))return;S.pcol=i;save();if(MODE==='solo'){Net.players[0].ci=i;renderLobby();SND.dress();return}if(MODE==='host'){const me=Net.players[0];me.ci=freeColor(i,me.id);pushLobby()}else csend({t:'setp',ci:i});SND.click()};
 function sendChat(){const i=$('#lIn'),t=i.value.trim().slice(0,60);if(!t)return;i.value='';if(MODE==='host'){const me=Net.players[0];bcast({t:'chat',name:me.name,ci:me.ci,text:t});lchat(me,t)}else csend({t:'chat',text:t})}
 $('#lSend').onclick=sendChat;$('#lIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}e.stopPropagation()});
-$('#lCopy').onclick=()=>{const u=$('#lUrl').textContent;try{navigator.clipboard.writeText(u).then(()=>toastL('招待URLをコピーしました'),()=>toastL('コピーできませんでした。URLを長押しでコピーしてください'))}catch(e){toastL('コピーできませんでした')}};
+$('#lCopy').onclick=()=>{const u=$('#lUrl').textContent;try{navigator.clipboard.writeText(u).then(()=>toastL('招待URLをコピーしました'),()=>toastL('コピーできませんでした。部屋コードを共有してください'))}catch(e){toastL('コピーできませんでした')}};
 function toastL(t){lchat(null,t)}
 $('#lLeave').onclick=()=>{leaveNet();hideOv($('#lobby'));toTitle()};$('#wLeave').onclick=()=>{leaveNet();hideOv($('#wait'));toTitle()};
 $('#lMic').onclick=()=>VC.enable();$('#lRule').onclick=openSet;
@@ -971,7 +993,7 @@ function showDead(k){
  <div class="cutword">SIGNAL LOST</div></div>
  <div class="after"><b>${esc(k.name)} に倒された</b>
  <p>幽霊になりました。壁を通り抜けて、残りのタスクを進めよう。</p>
- <button class="btn pri" id="dOk">幽霊で続ける　›</button></div>`;
+ <button class="btn pri" id="dOk">幽霊で続ける　\ue10f</button></div>`;
  unlock();showOv(d);
  d.querySelector('#dOk').onclick=()=>hideOv(d);
  d.dismiss=setTimeout(()=>hideOv(d),5500);
@@ -1052,9 +1074,13 @@ function toggleMenu(force){$('#consoleOpen').hidden=MODE!=='solo';if(isOn('#menu
 /* ===== 行動（自分） ===== */
 let NEAR={};const VIEW={cams:false};
 function scanNear(){const me=P(),o={};if(me.inVent!=null)return o;
- if(G.sab&&me.alive){const s=SABS[G.sab.kind];s.panels.forEach((p,i)=>{if(!G.sab.fixed[i]&&Math.hypot(me.x-p[0],me.z-p[1])<1.8)o.use={kind:'fix',i,label:'修理：'+s.name}})}
- if(!o.use){let best=null,bd=1.8;me.tasks.forEach((t,ti)=>{if(t.done)return;const l=stepLoc(t);const d=Math.hypot(me.x-l.x,me.z-l.z);if(d<bd){bd=d;best={t,ti,l}}});if(best)o.use={kind:'task',...best,label:(me.role==='traitor'?'（ふり）':'')+TD[best.t.d].name+'（'+best.l.room+'）'}}
- if(!o.use&&me.alive){if(Math.hypot(me.x-CAMCON[0],me.z-CAMCON[1])<1.8)o.use={kind:'cams',label:'監視カメラを見る'};else if(Math.hypot(me.x-ADMCON[0],me.z-ADMCON[1])<1.8)o.use={kind:'admin',label:'管理マップを見る'};else if(Math.hypot(me.x-BTN[0],me.z-BTN[1])<2.1)o.use={kind:'btn',label:'緊急会議ボタン'}}
+ if(G.sab&&me.alive){const s=SABS[G.sab.kind];s.panels.forEach((p,i)=>{if(!G.sab.fixed[i]&&Math.hypot(me.x-p[0],me.z-p[1])<1.8&&los(me.x,me.z,p[0],p[1]))o.use={kind:'fix',i,label:'修理：'+s.name}})}
+ if(!o.use){let best=null,bd=1.8;me.tasks.forEach((t,ti)=>{if(t.done)return;const l=stepLoc(t);const d=Math.hypot(me.x-l.x,me.z-l.z);if(d<bd&&(!me.alive||los(me.x,me.z,l.x,l.z))){bd=d;best={t,ti,l}}});if(best)o.use={kind:'task',...best,label:(me.role==='traitor'?'（ふり）':'')+TD[best.t.d].name+'（'+best.l.room+'）'}}
+ if(!o.use&&me.alive){
+  // A side service should not steal the action while walking past it.
+  const faces=([x,z])=>Math.hypot(x-me.x,z-me.z)<1.8&&
+   (x-me.x)*Math.sin(me.yaw)+(z-me.z)*Math.cos(me.yaw)>=-.15&&los(me.x,me.z,x,z);
+  if(faces(CAMCON))o.use={kind:'cams',label:'監視カメラを見る'};else if(faces(ADMCON))o.use={kind:'admin',label:'管理マップを見る'};else if(Math.hypot(me.x-BTN[0],me.z-BTN[1])<2.1)o.use={kind:'btn',label:'緊急会議ボタン'}}
  if(me.alive){let bb=null,bd=RU.reportDist;for(const b of G.bodies){const d=dist(me,b);if(d<bd&&los(me.x,me.z,b.x,b.z)){bd=d;bb=b}}if(bb)o.rep=bb}
  if(me.alive&&me.role==='traitor'){let t=null,td=RU.killDist;for(const e of G.ents){if(!e.alive||e.i===ME||G.mates.includes(e.i)||e.inVent!=null)continue;const d=dist(me,e);if(d<td&&los(me.x,me.z,e.x,e.z)){td=d;t=e}}o.kill=t;if(RU.vents){for(const v of VENTS)if(Math.hypot(me.x-v.x,me.z-v.z)<1.2)o.vent=v}}
  return o}
@@ -1101,7 +1127,7 @@ function buildMeet(){if(!VM)return;$('#meetDebug').hidden=MODE!=='solo';hideOv($
  sysMsg(VM.body?`${G.ents[VM.body.pid].name}が${roomAt(VM.body.x,VM.body.z)}で倒れていた`:`${G.ents[VM.caller].name}が緊急会議を開いた`);VM.others.forEach(pid=>sysMsg(`${G.ents[pid].name}も倒れているのが見つかった`));
  if(MODE!=='solo')sysMsg('会議中は生きている全員にボイスが聞こえます');
  const ph=[['sus','が怪しい'],['near','が死体の近くにいた'],['alibi','は白（一緒にいた）'],['kill','がキルしてた！'],['vent','がベントを使った！'],['skip','スキップしよう']];
- $('#mPh').innerHTML=ph.map(([k,t])=>`<button data-k="${k}" data-t="${t}">${k==='skip'?t:'○○'+t}</button>`).join('');
+ $('#mPh').innerHTML=ph.map(([k,t])=>`<button data-k="${k}" data-t="${t}">${k==='skip'?t:'\ue107\ue107'+t}</button>`).join('');
  $('#mPh').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;if(k==='skip'){req('say',{text:'スキップしよう。まだ情報が少ない'});return}const X=G.ents[VM.sel];req('say',{text:X.name+b.dataset.t,claim:{type:k,target:X.i}});b._lock=true;b.disabled=true;setTimeout(()=>{b._lock=false},2500)};
  showOv($('#meet'));renderCards();cascade($('#mCards'),'.card')}
 function renderCards(){if(!VM)return;const me=P();const order=[...G.ents].sort((a,b)=>(b.alive-a.alive)||(a.i-b.i));const tal=VM.votes?Object.fromEntries(order.map(e=>[e.i,[]])):null;let skipC=[];
@@ -1146,10 +1172,10 @@ function overView(d){G.over=true;unlock();closePanel();closeCams();VM=null;VMt.o
 let hudT=0;
 function updTaskList(){const oldBar=$('#tasks .tbar u'),oldWidth=oldBar?.style.width;
  const me=P();if(!me)return;const tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i)&&e.i!==ME);const pct=G.taskTotal?G.taskDone/G.taskTotal:0;
- const list=commsOut()&&me.alive?`<li class="s">通信妨害中：タスクが表示できない</li>`:me.tasks.map(t=>{const d=TD[t.d];let extra='';if(t.ins&&!t.done){const r=t.ins.end-now();extra=r>0?`（あと${Math.ceil(r)}秒）`:'（結果が出た）'}return`<li class="${t.done?'d':t.step>0||t.ins?'p':''}" data-tip="${esc(taskLabel(t)+extra+(tr?'（偽タスク・ふりをするだけ）':''))}">${esc(taskLabel(t))}${extra}</li>`}).join('');
+ const list=commsOut()&&me.alive?`<li class="s">通信妨害中：タスクが表示できない</li>`:me.tasks.map((t,i)=>{const d=TD[t.d];let extra='';if(t.ins&&!t.done){const r=t.ins.end-now();extra=r>0?`（あと${Math.ceil(r)}秒）`:'（結果が出た）'}return`<li data-task="${i}" class="${t.done?'d':t.step>0||t.ins?'p':''}" data-tip="${esc(taskLabel(t)+extra+(tr?'（偽タスク・ふりをするだけ）':''))}">${esc(taskLabel(t))}${extra}</li>`}).join('');
  $('#tasks').innerHTML=`<h3><span class="role ${tr?'t':''}">${tr?'裏切り者':'クルー'}${me.alive?'':'（幽霊）'}</span><span style="color:var(--dim);font-weight:500">全体　${commsOut()?"—":Math.round(pct*100)+"%"}</span></h3><div class="tbar" data-tip="全員のタスク ${Math.round(pct*100)}%（${G.taskDone}/${G.taskTotal}）"><u style="width:${commsOut()?0:pct*100}%"></u></div>
- <ul>${G.sab?`<li class="s" data-tip="${esc(SABS[G.sab.kind].how)}">修理：${esc(SABS[G.sab.kind].how)}</li>`:''}${list}</ul>${tr?`<div class="mate">${mates.length?'仲間：'+esc(mates.map(e=>e.name+(e.alive?'':'（✕）')).join('、')):'仲間はいない（ひとり）'}</div><div style="font-size:.8em;color:var(--dim)">タスクは偽物。ふりをして紛れよう</div>`:''}`;
- const bar=$('#tasks .tbar u');
+ <ul>${G.sab?`<li class="s" data-tip="${esc(SABS[G.sab.kind].how)}">修理：${esc(SABS[G.sab.kind].how)}</li>`:''}${list}</ul>${tr?`<div class="mate">${mates.length?'仲間：'+esc(mates.map(e=>e.name+(e.alive?'':'（\ue105）')).join('、')):'仲間はいない（ひとり）'}</div><div style="font-size:.8em;color:var(--dim)">タスクは偽物。ふりをして紛れよう</div>`:''}`;
+ delete $('#tasks').dataset.current;const bar=$('#tasks .tbar u');
  $('#tasks').dataset.score=G.taskDone+'/'+G.taskTotal;
  if(oldWidth&&bar.style.width!==oldWidth&&S.anim&&!motionPref.matches){
   bar.animate([{width:oldWidth},{width:bar.style.width}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
@@ -1165,14 +1191,43 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
  if(me.inVent!=null)ptxt='<kbd>V</kbd>ベントから出る ／ 数字キーで移動（ベント内の仲間と話せる）';
  else if(n.kill&&tr&&me.alive)ptxt=me.killCd>0?`<kbd>Q</kbd>キル：あと${Math.ceil(me.killCd)}秒`:`<kbd>Q</kbd>${esc(n.kill.name)}をキル`;
  else if(n.rep)ptxt=`<kbd>R</kbd>${esc(G.ents[n.rep.pid].name)}を通報`;
- else if(n.use){ptxt=`<kbd>E</kbd>${esc(n.use.label)}`;if(n.use.kind==='btn'){const w=emergWhy(me);ptxt=w?esc(w):ptxt+`（残り${me.emerg}回）`}}
+ else if(n.use){ptxt=`<kbd>${isTouch?'使う':'E'}</kbd>${esc(n.use.label)}`;if(n.use.kind==='btn'){const w=emergWhy(me);ptxt=w?esc(w):ptxt+`（残り${me.emerg}回）`}}
  else if(n.vent)ptxt='<kbd>V</kbd>ベントに入る';
- pr.classList.toggle('on',!!ptxt);pr.innerHTML=ptxt;
+ pr.classList.toggle('on',!!ptxt);if(pr._last!==ptxt){pr._last=ptxt;pr.innerHTML=ptxt}
  const sb=$('#sabBan');if(G.sab){const s=SABS[G.sab.kind];sb.classList.add('on');$('#sabT').textContent='警告：'+s.name+(s.crit?`　あと${Math.ceil(G.sab.t)}秒`:'');$('#sabS').textContent=s.how+(s.panels.length>1?`（${G.sab.fixed.filter(x=>x).length}/${s.panels.length}）`:'');$('#sabG').style.width=(s.crit?G.sab.t/G.sab.T:1)*100+'%';$('#vig').style.boxShadow=s.crit?`inset 0 0 120px 40px rgba(255,30,50,${.18+.12*Math.sin(now()*6)})`:lightsOut()?'inset 0 0 160px 80px rgba(0,0,0,.5)':'none'}else{sb.classList.remove('on');$('#vig').style.boxShadow='none'}
- const gd=$('#guide');let tgt=null,lab='';
- if(S.guide&&me.inVent==null&&!(commsOut()&&me.alive)){if(G.sab&&me.role==='crew'&&me.alive){const s=SABS[G.sab.kind];s.panels.forEach((p,i)=>{if(!G.sab.fixed[i]&&(!tgt||Math.hypot(me.x-p[0],me.z-p[1])<Math.hypot(me.x-tgt.x,me.z-tgt.z))){tgt={x:p[0],z:p[1]};lab='修理：'+s.name}})}
-  if(!tgt){let bd=1e9;for(const t of me.tasks){if(t.done)continue;if(t.ins&&t.ins.end>now())continue;const l=stepLoc(t);const d=Math.hypot(me.x-l.x,me.z-l.z);if(d<bd){bd=d;tgt=l;lab=TD[t.d].name}}}}
- if(tgt){const dx=tgt.x-me.x,dz=tgt.z-me.z,d=Math.hypot(dx,dz);if(d>2.2){const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw),rx=-Math.cos(me.yaw),rz=Math.sin(me.yaw);const a=Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz);gd.classList.add('on');gd.querySelector('.ar').style.transform=`rotate(${a}rad)`;$('#gl').textContent=`${lab} ${Math.round(d)}m`}else gd.classList.remove('on')}else gd.classList.remove('on');
+ const gd=$('#guide'),options=[];
+ const allow=S.guide&&me.inVent==null&&!VIEW.cams&&!VM&&!G.over&&!MG.cur;
+ if(allow&&G.sab&&me.role==='crew'&&me.alive){
+  const sab=SABS[G.sab.kind];
+  sab.panels.forEach(([x,z],i)=>{if(!G.sab.fixed[i])options.push({id:G.sab.kind+i,x,z,label:'修理 '+sab.name,fix:true})})
+ }
+ if(allow&&!options.length&&!(commsOut()&&me.alive)){
+  me.tasks.forEach((t,i)=>{
+   if(t.done||t.ins?.end>now())return;
+   const l=stepLoc(t);options.push({id:l.x+','+l.z,x:l.sx,z:l.sz,label:TD[t.d].name,index:i})
+  })
+ }
+ route.update(me,options,now(),S.anim&&!motionPref.matches);
+ const nav=route.state,goal=nav.target;
+ const actionable=!!(n.rep||n.kill&&me.killCd<=0||n.use?.kind==='task'||n.use?.kind==='fix');
+ if(actionable)route.marks.visible=false;
+ const secondary=!!goal&&!actionable&&!!n.use;
+ pr.classList.toggle('secondary',secondary);
+ AB.use.classList.toggle('secondary',secondary);
+ gd.classList.toggle('on',!!goal&&!actionable);
+ gd.classList.toggle('urgent',!!goal?.fix);
+ if(goal&&!actionable){
+  const point=nav.points[0],dx=point.x-me.x,dz=point.z-me.z;
+  const angle=Math.atan2(-dx*Math.cos(me.yaw)+dz*Math.sin(me.yaw),dx*Math.sin(me.yaw)+dz*Math.cos(me.yaw));
+  gd.querySelector('.ar').style.transform='rotate('+angle+'rad)';
+  const caption=roomAt(goal.x,goal.z)+'　'+Math.ceil(nav.distance)+'m';
+  if($('#gl').textContent!==caption)$('#gl').textContent=caption
+ }
+ const curTask=goal?.index??-1;
+ if($('#tasks').dataset.current!==String(curTask)){
+  $('#tasks').dataset.current=curTask;
+  $('#tasks').querySelectorAll('[data-task]').forEach(node=>node.classList.toggle('primary',Number(node.dataset.task)===curTask))
+ }
  if(hudT<=0){hudT=.25;
  if(MG.cur?.sab&&!MG.cur.fin&&G.sab?.fixed[MG.cur.ctx.i]){closePanel();toast('この端末は復旧済みです')}
  const sector=$('#sector'),room=roomAt(me.x,me.z);
@@ -1187,6 +1242,11 @@ function drawMap(c,big,admin){const me=P();if(!me)return;if(!mapBase)mapBase=mkM
  const pad=big?14:4,s=Math.min((w-pad*2)/W,(h-pad*2)/H),ox=(w-W*s)/2,oy=(h-H*s)/2;x.globalAlpha=big?1:.85;x.drawImage(mapBase,ox,oy,W*s,H*s);x.globalAlpha=1;const X=v=>ox+v*s,Z=v=>oy+v*s;
  if(big){x.font=`700 ${Math.max(10,s*1.3)}px ZenShip`;x.textAlign='center';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=4;ROOMS.forEach((r,i)=>{const c2=roomC(i);x.fillText(r[0],X(c2.x),Z(c2.z)-(admin?s*1.2:0))});x.shadowBlur=0}
  if(admin){const cnt={};for(const e of G.ents){if(!e.alive||e.inVent!=null)continue;const r=rid[Math.floor(e.z)*W+Math.floor(e.x)];if(r>=0)cnt[r]=(cnt[r]||0)+1}for(const r in cnt){const c2=roomC(+r);for(let k=0;k<cnt[r];k++){x.fillStyle='#e8eef8';x.beginPath();x.arc(X(c2.x)+(k-(cnt[r]-1)/2)*s*1.2,Z(c2.z)+s*.6,Math.max(4,s*.5),0,7);x.fill()}}return}
+ if(S.guide&&route.state.target){
+  x.save();x.beginPath();x.moveTo(X(me.x),Z(me.z));
+  for(const p of route.state.points)x.lineTo(X(p.x),Z(p.z));
+  x.strokeStyle=route.state.target.fix?'#ff8650':'#c2ff27';x.lineWidth=big?3:1.6;x.stroke();x.restore()
+ }
  x.fillStyle='#ff3344';x.beginPath();x.arc(X(BTN[0]),Z(BTN[1]),Math.max(2,s*.5),0,7);x.fill();
  if(!(commsOut()&&me.alive))for(const t of me.tasks){if(t.done)continue;const l=stepLoc(t);x.fillStyle=t.ins&&t.ins.end>now()?'#8a7a40':'#ffd23f';x.beginPath();x.arc(X(l.x),Z(l.z),Math.max(2.5,s*.6),0,7);x.fill()}
  if(G.sab)SABS[G.sab.kind].panels.forEach((p,i)=>{if(G.sab.fixed[i])return;if(now()*3%1<.6){x.fillStyle='#ff4d5e';x.beginPath();x.arc(X(p[0]),Z(p[1]),Math.max(3.5,s*.9),0,7);x.fill()}});
@@ -1194,7 +1254,7 @@ function drawMap(c,big,admin){const me=P();if(!me)return;if(!mapBase)mapBase=mkM
  x.save();x.translate(X(me.x),Z(me.z));x.rotate(-me.yaw);x.fillStyle=me.color;x.strokeStyle='#fff';x.lineWidth=1.5;const k=Math.max(5,s*1.1);x.beginPath();x.moveTo(0,k);x.lineTo(k*.7,-k*.7);x.lineTo(-k*.7,-k*.7);x.closePath();x.fill();x.stroke();x.restore()}
 
 /* ===== 監視カメラ ===== */
-function openCams(){VIEW.cams=true;unlock();$('#hud').style.visibility='hidden';req('cams',{on:1});$('#camGrid').innerHTML=CAMS.map(c=>`<div style="border:2px solid rgba(0,0,0,.8);position:relative"><span style="position:absolute;left:8px;top:6px;background:rgba(0,0,0,.6);padding:0 8px;border-radius:6px;font-size:12px">カメラ：${c[3]}</span><span class="rec" style="position:absolute;right:8px;top:6px;color:#ff4d5e;font-size:12px">● REC</span></div>`).join('');showOv($('#camsOv'))}
+function openCams(){VIEW.cams=true;unlock();$('#hud').style.visibility='hidden';req('cams',{on:1});$('#camGrid').innerHTML=CAMS.map(c=>`<div style="border:2px solid rgba(0,0,0,.8);position:relative"><span style="position:absolute;left:8px;top:6px;background:rgba(0,0,0,.6);padding:0 8px;border-radius:6px;font-size:12px">カメラ：${c[3]}</span><span class="rec" style="position:absolute;right:8px;top:6px;color:#ff4d5e;font-size:12px">\ue108 REC</span></div>`).join('');showOv($('#camsOv'))}
 function closeCams(){if(!VIEW.cams)return;VIEW.cams=false;$('#hud').style.visibility='';req('cams',{on:0});hideOv($('#camsOv'))}
 $('#camX').onclick=closeCams;
 
@@ -1231,17 +1291,25 @@ function syncMeshes(dt){const me=P();const t=now();
   ud.beam.visible=ud.ring.visible=!!e.scanning&&e.alive;if(e.scanning){ud.ring.position.y=.95+Math.sin(t*3)*.9;ud.beam.material.opacity=.15+.08*Math.sin(t*6)}
   e.lb.visible=!!S.names;e.lb.material.color.set(me.role==='traitor'&&G.mates.includes(e.i)?0xff6070:0xffffff)}
  for(const b of G.bodies)b.m.userData.mat.emissive.setHex(NEAR.rep===b&&S.hl?(Math.sin(t*6)>0?0x554400:0x221a00):0);
- const pulse=.5+.5*Math.sin(t*5);const cur={};if(!(commsOut()&&me.alive))me.tasks.forEach(tk=>{if(tk.done)return;const l=stepLoc(tk);cur[l.x+','+l.z]=tk.ins&&tk.ins.end>now()?2:1});
- for(const k in CON){const c=CON[k];const v=cur[k];let col=c.kind?0x2a4a6a:0x1e3a55;if(v===1)col=S.hl?(me.role==='traitor'?0x8a6a2a:COL.setRGB(.6+.4*pulse,.5+.35*pulse,.1).getHex()):0x3a6a90;else if(v===2)col=0x6a5a2a;c.scr.material.color.setHex(col)}
+ const pulse=motionPref.matches?.45:.5+.5*Math.sin(t*3);const cur={};if(!(commsOut()&&me.alive))me.tasks.forEach(tk=>{if(tk.done)return;const l=stepLoc(tk);cur[l.x+','+l.z]=tk.ins&&tk.ins.end>now()?2:1});
+ for(const k in CON){const c=CON[k];const v=cur[k];let col=c.kind?0x2a4a6a:0x1e3a55;if(v===1)col=S.hl?(me.role==='traitor'?0x8a6a2a:COL.setRGB(.6+.4*pulse,.5+.35*pulse,.1).getHex()):0x3a6a90;else if(v===2)col=0x6a5a2a;const selected=NEAR.use?.l?.x===c.x&&NEAR.use?.l?.z===c.z||c.kind&&NEAR.use?.kind===c.kind;
+  const guiding=route.state.target?.id===k;
+  const secondary=selected&&c.kind&&route.state.target;
+  const bright=secondary ? .13 : selected ? 1.25 : guiding ? .72+.18*pulse : v===1 ? .14 : 0;
+  c.base.material.userData.light(selected?0xc5ff3e:0xffca48,S.hl?bright:0);
+  c.scr.material.color.setHex(S.hl&&selected?(secondary?0x86a5c5:0xc2ff27):S.hl&&guiding?0xffcc39:col);
+  c.line.material.color.copy(c.scr.material.color)
+ }
  ventM.forEach((m,i)=>m.material.color.setHex(me.role==='traitor'&&me.alive&&RU.vents&&S.hl&&NEAR.vent&&NEAR.vent.i===i?0x8a3040:0x4a5268));
- const s=G.sab;Object.entries(panelM).forEach(([k,arr])=>arr.forEach((m,i)=>{const on=s&&s.kind===k&&!s.fixed[i];m.material.emissive.setHex(on&&(t*3%1<.5)?0xaa0010:0)}));
+ const s=G.sab;Object.entries(panelM).forEach(([k,arr])=>arr.forEach((m,i)=>{const on=s&&s.kind===k&&!s.fixed[i];m.material.userData.light(0xff572c,on&&S.hl?1+pulse:0);
+  m.material.emissive.setHex(on?0xf43810:0)}));
  camM.forEach(m=>m.material.color.setHex(G.camsOn&&(t*2%1<.5)?0xff2030:0x330000))}
 const drawTitle=titleStage(R),motionPref=matchMedia('(prefers-reduced-motion: reduce)');
 function render(dt){if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
  if(me&&(G.started||VM)){vis=visionOf(me);let cy=me.inVent!=null?.45:1.45;cy+=Math.sin(me.walk*9)*.035*S.bob*(me.inVent==null&&me.moving?1:0);
   cam.rotation.set(me.pitch,me.yaw+Math.PI,0);let cx=me.x,cz=me.z;
   if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
-  const s=G.shake*.12*S.shake;cam.position.set(cx+rnd(-s,s),cy+rnd(-s,s),cz+rnd(-s,s));syncMeshes(dt)}
+  const s=G.shake*.12*S.shake;cam.position.set(cx+rnd(-s,s),cy+rnd(-s,s),cz+rnd(-s,s));syncMeshes(dt);focusMarker(cam,route.state.target,route.state.points.length,me,vis,CON,los)}
  else{const t=now()/9;cam.position.set(BTN[0]+Math.sin(t)*5,1.7,BTN[1]+Math.cos(t)*3.2);cam.rotation.set(-.05,t*1.4+Math.PI,0);vis=18}
  updateObservatory(now(),lightsOut());decks.tick(cam.position,(!S.anim||motionPref.matches)?0:now(),lightsOut(),VIEW.cams);updParts(dt);
  if(VIEW.cams){scene.fog.near=12;scene.fog.far=30;const w=innerWidth,h=innerHeight;R.setScissorTest(true);CAMS.forEach((c,i)=>{const x=(i%2)*w/2,y=(i<2?h/2:0);R.setViewport(x,y,w/2,h/2);R.setScissor(x,y,w/2,h/2);cCam.aspect=w/h;cCam.updateProjectionMatrix();cCam.position.set(c[0],2.3,c[1]);cCam.rotation.set(-.28,c[2]+Math.PI,0);for(const e of G.ents)if(e.i===ME&&e.alive&&e.inVent==null)e.m.visible=true;R.render(scene,cCam)});R.setScissorTest(false);R.setViewport(0,0,w,h);return}

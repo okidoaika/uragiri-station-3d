@@ -13,9 +13,9 @@
 #hud .tasks .role{color:#101010;background:var(--cy);padding:1px 17px;border-radius:20px;transform:skew(-9deg)}
 #hud .tasks .role.t{background:#ff5367}
 #hud .tasks li{color:white;font-weight:700}
-#hud .tasks li:before{content:'◇';margin-right:6px;color:var(--cy)}
+#hud .tasks li:before{content:'\e109 ';margin-right:6px;color:var(--cy)}
 #hud .tasks li.d{opacity:.57}
-#hud .tasks li.d:before{content:'✓'}
+#hud .tasks li.d:before{content:'\e111 '}
 #hud .tasks li.s{color:#ff8090}
 #hud .tbar{background:#50505a;height:6px}
 #hud .tbar u{background:var(--cy)}
@@ -27,12 +27,12 @@
 #hud .ab:active,#hud .ib:active{scale:.9}
 #hud .ab{align-content:center;gap:2px}
 #hud .ab small{font:bold 10px monospace}
-#hud .ab:before{font:bold 19px/1 Arial;content:'✦'}
-#aMap:before{content:'◈'!important}
-#aRep:before{content:'⚠'!important}
-#aVent:before{content:'⇵'!important}
-#aKill:before{content:'✕'!important}
-#aSab:before{content:'⚡'!important}
+#hud .ab:before{font:bold 19px/1 Arial;content:'\e104 '}
+#aMap:before{content:'\e10a '!important}
+#aRep:before{content:'\e10b '!important}
+#aVent:before{content:'\e10d '!important}
+#aKill:before{content:'\e105 '!important}
+#aSab:before{content:'\e10c '!important}
 #sector{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%) skew(-7deg);background:#111217ee;border:2px solid #060607;box-shadow:0 2px #fff4;padding:4px 20px;border-radius:30px;font-weight:900;white-space:nowrap}
 #sector:before{content:'///';color:var(--cy);margin-right:9px;font-weight:1000}
 #sector:empty,#hud:has(#sabBan.on) #sector{display:none}
@@ -77,7 +77,7 @@ body:not(:has(#title.on)) #orbit{display:none}
 .play{width:88%;border-radius:80px;background:#17181d;color:white;border:3px solid #131418;display:flex;align-items:center;gap:5%;padding:0 6%;height:min(8.2vh,6vw);min-height:44px;font-size:clamp(16px,1.55vw,27px);font-weight:1000;box-shadow:0 4px #050507;transform:skew(-6deg);position:relative;overflow:hidden}
 .play svg{width:1.18em}
 .play small{margin-left:auto;font:normal .76em Anton;letter-spacing:.07em}
-.play small:after{content:'❯';display:inline-block;margin-left:12px}
+.play small:after{content:'\e10e ';display:inline-block;margin-left:12px}
 #bSolo{background:var(--cy);color:#101110;margin-bottom:4%}
 .serial{bottom:4%;font-size:10px;color:#222}
 .serial b{height:20px;background:repeating-linear-gradient(90deg,#19191d 0 2px,transparent 2px 4px,#19191d 4px 5px,transparent 5px 9px)}
