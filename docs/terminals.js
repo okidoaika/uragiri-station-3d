@@ -618,13 +618,14 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     find('.sequence b').textContent=value.padEnd(5,'_');sound.click()})
   },
   hand(el,c,ctx){
-   const {find,tell,progress}=mount(el,c,'DUAL / LOCK','別の端末と同時に1秒間長押し','<div class="syncPair"><b>自分</b><i></i><b>相手</b></div>'+buttons(['同期パッド'])+meter);
+   const {find,tell,progress,finish}=mount(el,c,'DUAL / LOCK','別の端末と同時に1秒間長押し','<div class="syncPair"><b>自分</b><i></i><b>相手</b></div>'+buttons(['同期パッド'])+meter);
    const held=hold(c,find('button'));let t=0,p=0;
    c.tick=dt=>{const s=state();if(!s)return;
     if((t-=dt)<=0&&held()){send('hold',{i:ctx.i});t=.15}
     const linked=s.linked[1-ctx.i];
     find('.syncPair b').classList.toggle('joined',held());find('.syncPair b:last-child').classList.toggle('joined',!!linked);
     p=linked&&held()?p+dt:0;progress(p);
+    if(p>=1&&ctx.autoPartner)return finish();
     tell((linked?'相手が接続中':'相手を待機中')+(held()?'　／　入力中':'　／　長押しで同期'))}
   }
  }

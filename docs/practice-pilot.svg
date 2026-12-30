@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+<defs>
+ <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="#0b0d15" opacity=".27"/></pattern>
+ <path id="flash" d="M0-23 5-5 21 0 5 4 0 23-6 5-21 0-5-5Z"/>
+</defs>
+<g transform="rotate(-9 250 120)">
+<path fill="#101217" d="M61 44h49l-59 73H0zm62 0h235l-25 28 88 3-91 88 112 3-39 29-64-2-73 64H27l29-38H8l43-51 64 1 55-51H63z"/>
+<path fill="#ff582c" d="M88 158 20 221l96-23 83-108-134 35-28 31z"/>
+<path fill="#fff8e5" d="m0 188 164-66-80 48zM306 48l140-33-83 32zm37 4 79-4-53 13z"/>
+<g stroke="#101217" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+ <!-- flight pack and collar -->
+ <path fill="#585e75" d="m151 96-43 7-26 70 76 62 94-24 1-104z"/>
+ <path fill="#fdfae8" d="m116 123-7 20 23 12 9-21z"/>
+ <path fill="#fd5b26" d="M153 139q-47 14-35 93l79 32 104-43 24-85-98-35Z"/>
+ <path fill="#ae2c23" d="M155 146q39 44 152 38l19-38z"/>
+ <!-- ear shells -->
+ <path fill="#f6f4e8" d="M150 92Q144 34 166 6l61 33q32-5 68 1l57-25q10 27-3 80l-10 41q-19 42-110 32-94-3-79-76Z"/>
+ <path fill="#aab1bc" stroke="none" d="m156 104 13-70 4 40 28-22 15 8-36 47 94 53q-117 8-118-56"/>
+ <path fill="#fe522c" d="m177 34 19 11-23 15zm164 1-19 10 17 9z" stroke-width="5"/>
+ <path fill="url(#dots)" stroke="none" d="m158 80 81-42-47 106 89 16-52 1-69-15Z"/>
+ <!-- smoked visor -->
+ <path fill="#252935" d="M201 85q15-31 70-27 84 3 88 41 2 53-68 60-94 4-100-38Z"/>
+ <path fill="#101217" stroke="none" d="M209 86q8 18 77 12l61-14q20 55-44 65-98 19-102-36z"/>
+ <path fill="#5c677a" stroke="none" d="m224 74 43-8-32 25-30 9zm49-6 14-1-29 21-12 1Z"/>
+ <path stroke="#c2ff27" stroke-width="12" d="m260 101-4 27m65-29-4 25"/>
+ <path stroke="#fffbe9" stroke-width="5" d="m309 72 13 3"/>
+ <path fill="#ff6437" d="M145 63q36-13 44 26l-3 24q-2 27-31 27l-20-8q-18-39 10-69Z"/>
+ <path fill="#343b4c" d="M155 76q17-1 17 22t-15 28q-14-6-14-24t12-26Z"/>
+ <path stroke="#fffde9" stroke-width="4" d="m152 103 9-11m-8 22 9-11"/>
+ <!-- gamepad -->
+ <path fill="#f5f5e9" d="M224 206q0-47 35-45l87 12q22-6 29 19l9 67-35-7-17-28-61-5-32 29-23-12Z"/>
+ <path fill="#818899" stroke-width="5" d="m233 219 28-22 85 8 18 33-36-18-57-3-19 16Z"/>
+ <path d="M261 178v23m-11-12h22" stroke-width="10"/>
+ <circle cx="337" cy="193" r="8" fill="#fc552d" stroke-width="5"/>
+ <circle cx="355" cy="184" r="7" fill="#c2ff27" stroke-width="5"/>
+ <path fill="#343b4c" d="M147 208q18-49 66-41l26 10 8 19-10 24 20 3-3 28-56 7-51-18Zm227-34q15 0 29 28l-2 47-24 6-16-39 17-7-11-22Z"/>
+ <path stroke="#929ab0" stroke-width="5" d="M171 203q13-25 39-24m-6 30 19 4m-20 13 19 4m157-7 13-4"/>
+</g>
+<g fill="#fffbe9" stroke="#11131a" stroke-width="5"><use href="#flash" x="85" y="69"/><use href="#flash" x="399" y="118"/></g>
+<use href="#flash" x="118" y="169" fill="#c2ff27"/>
+<path fill="#ff592e" stroke="#131519" stroke-width="4" d="m422 86 25-24 18 4-17 12 15 3-42 24 17-17z"/>
+</g></svg>

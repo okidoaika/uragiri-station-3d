@@ -382,3 +382,29 @@ button,button *{-webkit-tap-highlight-color:transparent}
 #cancelLink{font-size:13px;padding:8px 14px}
 #network:has(#linkState:not([hidden])) :is(#bHost,#fitting,.row:has(#jcode)){display:none}
 #netNote{line-height:1.5;min-height:24px}
+
+/* Title: keep all three routes inside the safe area. */
+#title #bPractice{margin-top:3.5%;background:#fcfcf3;color:#121317;text-decoration:none;animation-delay:.13s}
+#title .play{white-space:nowrap}
+#title #bPractice small{font-size:.77em}
+@media(min-aspect-ratio:1/1){
+ #launch h1{font-size:min(13.5vw,20vh)}
+ #launch .sub{margin:4% 0 5%}
+ #launch{top:52%}
+ #launch .play{font-size:clamp(14px,min(1.68vw,3vh),27px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #launch{top:54%;width:min(45vw,85vh)}
+ #launch .play{margin-bottom:0;margin-top:2.7%;height:11vh;min-height:36px}
+ #launch .sub{display:none}
+ #launch h1{font-size:min(12vw,17vh);margin-bottom:3%}
+}
+@media(max-aspect-ratio:1/1){
+ #launch{top:auto;bottom:max(4.5%,env(safe-area-inset-bottom))}
+ #launch .play{height:min(6.8vh,14vw)}
+ #launch .sub{margin:2% 0 4%}
+}
+@media(max-width:360px),(max-height:370px){
+ #launch .play{font-size:14px;gap:3%}
+ #launch .play small:after{margin-left:5px}
+}

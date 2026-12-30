@@ -1,78 +1,61 @@
 <!doctype html>
 <html lang="ja">
-<meta charset="utf-8"><link rel="preload" href="lib/orbit.woff" as="font" crossorigin>
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SPACE SPY / 端末トレーニング</title>
+<meta name="theme-color" content="#141518">
+<title>ミニゲーム練習 | SPACE SPY</title>
+<link rel="preload" href="lib/orbit.woff" as="font" crossorigin>
 <link rel="stylesheet" href="spy.css">
 <link rel="stylesheet" href="motion.css">
-<style>
-*{box-sizing:border-box;min-width:0}
-body{overflow-x:clip;margin:auto;max-width:850px;padding:14px;background:radial-gradient(#ffffff0c 1px,transparent 1px) 0 0/6px 6px,#101114;color:#f8f8ef;font:15px system-ui}
-nav,.controls,.thd{display:flex;align-items:center;gap:10px;margin:12px auto}
-nav a{font:italic 25px Anton;color:white;text-decoration:none;margin-right:auto}
-nav b,nav span{color:var(--cy)}
-select,button{font:inherit;color:inherit}
-select,.controls button{background:#292a30;border:1px solid #60626b;min-height:44px;border-radius:24px;padding:4px 15px;font-weight:800}
-button{cursor:pointer;border:0;background:none}
-select{flex:1}
-.controls button:last-child{background:var(--cy);color:#111}
-main{max-width:640px;margin:auto}
-.tbox{padding:12px;border-radius:20px;animation:tiltIn .235s var(--e)}
-.thd{justify-content:space-between;margin:2px 4px 14px}
-.thd small{font:bold 12px monospace;color:#c5c6d0}
-footer{font-size:13px;line-height:1.6;color:#c0c0c9}
-#task.ok .tbox:before{border-radius:16px}
-#task.ok .tbox:after{font-style:normal}
-#task.ok .tbox{overflow:hidden}
-#pass{font-weight:900;color:var(--cy)}
-@media(max-width:520px){.tbox{animation:cutIn .235s var(--e)}}
-@media(max-height:500px){nav{display:none}.controls{margin:0 0 6px}.controls button,select{min-height:34px}.thd{margin:0 0 6px}.tbox{padding:7px}body{padding:6px}}
-@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="practice.css">
+</head>
+<body>
+<header class="bar">
+ <a href="./" class="round" id="backHome" aria-label="タイトルに戻る">&#xe110;</a>
+ <h1>ミニゲーム練習</h1>
+ <div class="count"><span>クリア</span> <b id="count">0</b> / 24</div>
+ <button class="round" id="audio" aria-label="効果音" aria-pressed="true">
+  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12h5l7-6v20l-7-6H4z" fill="currentColor"/><path class="on" d="M21 11q5 5 0 10m4-14q9 9 0 18"/><path class="off" d="m21 13 7 7m0-7-7 7"/></svg>
+ </button>
+</header>
 <main>
-<nav><a href="./">SPACE <b>SPY</b></a>端末練習　<span id="count"></span></nav>
-<div class="controls"><select id="list" aria-label="練習する端末"></select><button id="reset">再試行</button><button id="next">次へ &#xe10f;</button></div>
-<section id="task"></section>
-<p id="pass" role="status"></p>
-<footer>試合とは独立した練習モードです。<button id="audio">効果音 ON</button>　通信はオフです。原子炉の同期相手は自動で応答します。<br><a href="./" style="color:inherit">ゲームへ戻る</a></footer>
+ <section id="hub">
+  <button id="run">
+   <span class="pitch"><small>SHUFFLE RUN</small><strong><i>5</i>連チャレンジ</strong><span>ランダムな5種目でタイムに挑戦</span></span>
+   <img src="practice-pilot.svg" alt="">
+   <b>スタート <i>&#xe10e;</i></b>
+  </button>
+  <div class="pick">
+   <h2>種目を選ぶ</h2>
+   <div id="filters" role="group" aria-label="種目を絞り込む">
+    <button data-filter="all">すべて</button><button data-filter="normal">通常</button><button data-filter="repair">妨害復旧</button><button data-filter="new">未クリア</button><button data-filter="review">復習</button>
+   </div>
+  </div>
+  <div id="rack"></div>
+  <p class="note" id="saveInfo">記録はこのブラウザに保存されます。練習中は通信・マイクともにオフです。</p>
+ </section>
+ <section id="play" hidden>
+  <div class="toolbar">
+   <button class="pill" id="list">&#xe110; 一覧</button>
+   <div id="stage"></div>
+   <button class="pill" id="reset">&#xe113; やり直す</button>
+  </div>
+  <div class="readings"><span id="tTitle"></span><b id="time">0.00</b><small>秒</small><span id="miss">ミス 0</span></div>
+  <section id="task"></section>
+  <div id="coach"><b>HINT</b><span></span></div>
+  <div id="result" hidden>
+   <p id="record" role="status"></p>
+   <div class="actions"><button id="again" class="pill">もう一度</button><button id="next" class="pill lime"></button></div>
+  </div>
+ </section>
+ <section id="summary" hidden>
+  <h2>5連チャレンジ完走</h2>
+  <div id="total"></div>
+  <div id="score"></div>
+  <div class="actions"><button id="end" class="pill">一覧へ</button><button class="pill lime" id="rerun">同じ5種で再挑戦</button></div>
+ </section>
 </main>
-<script src="se/index.js"></script><script src="se/play.js"></script><script src="controls.js"></script><script src="terminals.js"></script>
-<script>
-let ac,bus,audible=true;
-const sound=effects(()=>{
- if(!ac){ac=new AudioContext();bus=ac.createGain();bus.gain.value=.24;bus.connect(ac.destination)}
- if(ac.state==='suspended')ac.resume();return ac
-},()=>bus,()=>audible);
-document.querySelector('#audio').onclick=e=>{audible=!audible;bus.gain.value=audible?.24:0;e.target.textContent='効果音 '+(audible?'ON':'OFF');sound.click()};
-const names={wires:'配線を直す',swipe:'カード認証',simon:'原子炉を起動',numbers:'バルブ圧を調整',fill:'燃料を補給',pour:'燃料を注入',align:'エンジン出力',calib:'分配器を調整',chart:'航路を設定',steer:'操舵を安定',aster:'隕石を破壊',leaves:'フィルター掃除',divert:'電力を回す',accept:'受電を確認',trash:'ゴミを排出',inspect:'サンプルを検査',scan:'スキャン',shield:'シールド補強',download:'受信',upload:'送信',switches:'停電復旧',hand:'原子炉の同期',code:'酸素供給の復旧',dial:'通信を復旧'};
-const list=document.querySelector('#list'),task=document.querySelector('#task'),pass=document.querySelector('#pass'),count=document.querySelector('#count');
-const completed=new Set();
-let c,last=0;
-function done(panel){
- if(panel.fin||panel!==c)return;
- sound.done();panel.fin=true;panel.tick=null;completed.add(panel.type);
- task.classList.add('ok');count.textContent=completed.size+' / 24';
- pass.textContent='成功！　「次へ」で次の端末を練習できます。';
-}
-const consoles=terminals({
- done,send:kind=>{if(kind==='hold'&&(c.sync=(c.sync||0)+.15)>=1.05)done(c)},
- state:()=>({code:'76294',linked:[false,true]}),refresh(){},clock:()=>performance.now()/1000,
- sound,room:i=>['武器庫','通信室','ナビ','シールド','上部エンジン','酸素'][i],
- portrait:()=>'<svg class="pod" viewBox="0 0 60 60"><rect x="1" y="6" width="58" height="48" rx="24" fill="#ececd9"/><rect x="5" y="17" width="50" height="30" rx="13" fill="#121314"/><path stroke="#c2ff27" stroke-width="5" d="M21 26v12m18-12v12"/></svg>',
- shuffle:a=>{const copy=[...a];for(let n=a.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[copy[j],copy[n]]=[copy[n],copy[j]]}return copy}
-});
-Object.entries(names).forEach(([k,v],i)=>list.add(new Option(String(i+1).padStart(2,'0')+'　'+v,k)));
-if(Object.hasOwn(names,location.hash.slice(1)))list.value=location.hash.slice(1);
-function start(){
- c?.close?.();const type=list.value;
- c={ctx:{t:{loc:Math.floor(Math.random()*6)},i:0},type};
- task.className='';pass.textContent='';count.textContent=completed.size+' / 24';
- task.innerHTML='<div class="tbox"><div class="thd"><b id="tTitle">'+names[type]+'</b><small>TRAINING</small></div><div id="tbody"></div></div>';
- consoles[type](task.querySelector('#tbody'),c,c.ctx);
- history.replaceState(null,'','#'+type)
-}
-list.onchange=start;document.querySelector('#reset').onclick=start;
-document.querySelector('#next').onclick=()=>{list.selectedIndex=(list.selectedIndex+1)%list.length;start()};
-function tick(t){if(c.tick)c.tick(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(tick)}
-start();requestAnimationFrame(tick)
-</script></html>
+<script src="se/index.js"></script><script src="se/play.js"></script><script src="controls.js"></script>
+<script src="terminals.js"></script><script src="practice-icons.js"></script><script src="practice.js"></script>
+</body></html>
