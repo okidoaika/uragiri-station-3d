@@ -77,7 +77,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
    <div><span class="lbl">色</span><div class="cols" id="pcols"></div></div>
    <button class="btn pri" id="bHost" style="min-height:50px;font-size:17px">部屋を作る（オンライン）</button>
    <div class="row"><input id="jcode" class="tin" maxlength="4" placeholder="部屋コード（4文字）" style="flex:1;text-transform:uppercase;letter-spacing:.2em" autocomplete="off"><button class="btn" id="bJoin" style="flex:none;min-width:96px">入る</button></div>
-   <button class="btn" id="fitting">試着室へ（オフライン）</button><div id="netNote"></div>
+   <button class="btn" id="fitting">試着室へ（オフライン）</button><div id="netNote" role="status" aria-live="polite"></div>
+   <div id="linkState" hidden><div class="linkTrack"><i></i><i></i><i></i></div><button id="cancelLink" class="btn">接続を中止</button></div>
   </div></dialog>
 </div>
 
@@ -600,25 +601,89 @@ function speak(t){if(!S.tts||!window.speechSynthesis)return;try{const u=new Spee
 const PREFIX='urast3d-';
 const Net={peer:null,conns:{},hc:null,code:'',myId:'',players:[],inGame:false,rtt:0,pingT:0,posT:0,lobbyT:0};
 const netOK=()=>!!(window.Peer&&window.RTCPeerConnection)&&!/claude/.test(location.hostname);
-function peerOpts(){const q=new URLSearchParams(location.search);const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};if(q.get('ph')){o.host=q.get('ph');o.port=+(q.get('pp')||9000);o.path=q.get('pa')||'/';o.secure=q.get('ps')==='1'}return o}
+function peerOpts(){const q=new URLSearchParams(location.search);const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};if(q.get('ph')){o.host=q.get('ph');o.port=+(q.get('pp')||9000);o.path=q.get('pa')||'/';o.secure=q.get('ps')==='1'}
+ // A deployment may supply short-lived ICE credentials in memory before startup.
+ if(window.spaceSpyIce?.iceServers?.length)o.config=window.spaceSpyIce;
+ return o}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>a[ri(a.length)]).join('')}
 function myName(){return(S.pname||'').trim()||'プレイヤー'}
 function netStatus(t,bad){const n=$('#netNote');n.style.display=t?'block':'none';n.style.color=bad?'#ffb3bb':'var(--dim)';n.innerHTML=t}
-function hostRoom(){if(!netOK())return;au();netStatus('部屋を準備しています…');const code=genCode();const p=new Peer(PREFIX+code,peerOpts());Net.peer=p;Net.code=code;MODE='host';
- p.on('open',id=>{Net.myId=id;Net.players=[{id,name:myName(),ci:S.pcol,hat:hatID(S.hat),dock:{x:0,z:0},host:true,mic:false}];netStatus('');showLobby();VC.setup()});
- p.on('connection',c=>{c.on('data',d=>hRecv(c,d));c.on('close',()=>hDrop(c.peer));c.on('error',()=>{})});
- p.on('call',call=>VC.onCall(call));
- p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
- p.on('error',e=>{if(e.type==='unavailable-id'){p.destroy();hostRoom()}else if(e.type!=='peer-unavailable'){netStatus('通信エラー：'+esc(e.type)+'。ページを再読み込みしてください。',1)}})}
-function joinRoom(code){if(!netOK())return;code=(code||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){netStatus('部屋コードは4文字です',1);return}au();netStatus('部屋 '+code+' に接続しています…');
- const p=new Peer(undefined,peerOpts());Net.peer=p;Net.code=code;MODE='client';let ok=false;
- p.on('open',id=>{Net.myId=id;const c=p.connect(PREFIX+code,{serialization:'json',reliable:true});Net.hc=c;
-  c.on('open',()=>{ok=true;c.send({t:'hello',name:myName(),ci:S.pcol,hat:hatID(S.hat),v:VER})});c.on('data',cRecv);c.on('close',()=>lostHost());c.on('error',()=>{})});
- p.on('call',call=>VC.onCall(call));p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
- p.on('error',e=>{if(e.type==='peer-unavailable'){netStatus('部屋 '+code+' が見つかりません。コードを確認してください。',1);leaveNet(true)}else netStatus('通信エラー：'+esc(e.type),1)});
- setTimeout(()=>{if(!ok&&MODE==='client'&&Net.code===code&&!isOn('#lobby')){netStatus('接続できませんでした。通信環境を変えるか、もう一度お試しください。',1);leaveNet(true)}},15000)}
-function leaveNet(quiet){Net.hseen=0;VC.stopAll();try{Net.hc&&Net.hc.close()}catch(e){}try{Net.peer&&Net.peer.destroy()}catch(e){}Net.peer=null;Net.hc=null;Net.conns={};Net.players=[];Net.inGame=false;MODE='solo';if(!quiet)netStatus('')}
-function lostHost(){if(MODE!=='client')return;leaveNet(true);toTitle();netStatus('ホストとの接続が切れました。',1)}
+function linkPhase(stage,text){
+ const ui=$('#linkState');
+ ui.hidden=!stage;
+ ui.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('lit',i<stage));
+ for(const key of ['#bHost','#jcode','#bJoin','#fitting','#pname'])$(key).disabled=!!stage;
+ if(stage)netStatus(text);
+ else{clearTimeout(Net.timeout);Net.timeout=0}
+}
+function startPeer(code,host,attempt=0){
+ if(Net.peer||!netOK())return;
+ au();SND.click();
+ const p=new Peer(host?PREFIX+code:undefined,peerOpts());
+ Net.peer=p;Net.code=code;MODE=host?'host':'client';
+ const active=fn=>(...args)=>{if(Net.peer===p)return fn(...args)};
+ linkPhase(1,'通信サーバーに接続中…');
+ Net.timeout=setTimeout(active(()=>{
+  const message=!Net.myId?'通信サーバーに届きません。回線を確認して再試行してください。':
+   Net.hc?.open?'ホストからの応答がありません。部屋の状態を確認してください。':
+   '端末同士を接続できません。Wi-Fiなど別の回線で再試行してください。';
+  lostHost(message)
+ }),18000);
+ p.on('open',active(id=>{
+  if(!Net.timeout)return;
+  Net.myId=id;
+  if(host){
+   Net.players=[{id,name:myName(),ci:S.pcol,hat:hatID(S.hat),dock:{x:0,z:0},host:true,mic:false}];
+   netStatus('');showLobby();VC.setup();return
+  }
+  linkPhase(2,'部屋 '+code+' のホストに接続中…');
+  const c=Net.hc=p.connect(PREFIX+code,{serialization:'json',reliable:true});
+  if(!c){lostHost();return}
+  c.on('open',active(()=>{
+   linkPhase(3,'入室を確認中…');c.send({t:'hello',name:myName(),ci:S.pcol,hat:hatID(S.hat),v:VER})
+  }));
+  c.on('data',active(cRecv));
+  c.on('close',active(()=>lostHost()));
+  c.on('error',active(()=>lostHost('部屋との通信が途切れました。もう一度入ってください。')))
+ }));
+ if(host)p.on('connection',active(c=>{
+  c.on('data',active(d=>hRecv(c,d)));
+  const drop=active(()=>{if(Net.conns[c.peer]===c)hDrop(c.peer)});
+  c.on('close',drop);c.on('error',drop)
+ }));
+ p.on('call',active(call=>VC.onCall(call)));
+ p.on('disconnected',active(()=>{try{p.reconnect()}catch(e){}}));
+ p.on('error',active(e=>{
+  if(!Net.timeout)return;
+  if(host&&e.type==='unavailable-id'&&attempt<3){leaveNet(true);startPeer(genCode(),true,attempt+1);return}
+  lostHost(e.type==='peer-unavailable'?'部屋 '+code+' が見つかりません。コードを確認してください。':
+   '接続に失敗しました。通信環境を確認して再試行してください。')
+ }))
+}
+function hostRoom(){startPeer(genCode(),true)}
+function joinRoom(code){
+ code=(code||'').toUpperCase().replace(/[^A-Z]/g,'');
+ if(code.length!==4){netStatus('部屋コードは4文字です',1);return}
+ startPeer(code,false)
+}
+function leaveNet(quiet){
+ // Invalidate the attempt before close callbacks can run. A retry may use the same code.
+ const peer=Net.peer,hc=Net.hc;
+ Net.peer=null;Net.hc=null;Net.hseen=0;Net.myId='';Net.rtt=0;Net.code='';
+ MODE='solo';linkPhase(0);VC.stopAll();
+ try{hc?.close()}catch(e){}try{peer?.destroy()}catch(e){}
+ Net.conns={};Net.players=[];Net.inGame=false;
+ if(!quiet)netStatus('')
+}
+function lostHost(message='ホストとの接続が切れました。'){
+ if(!Net.peer)return;
+ const code=Net.code,guest=MODE==='client';
+ leaveNet(true);
+ if(!$('#network').open){toTitle();$('#network').showModal()}
+ if(guest)$('#jcode').value=code;
+ netStatus(esc(message),1);SND.wrong()
+}
+$('#cancelLink').onclick=()=>{leaveNet();SND.click();netStatus('接続を中止しました')};
 const csend=o=>{try{Net.hc&&Net.hc.open&&Net.hc.send(o)}catch(e){}};
 const hsend=(id,o)=>{const c=Net.conns[id];try{c&&c.open&&c.send(o)}catch(e){}};
 const bcast=o=>{for(const id in Net.conns)hsend(id,o)};
@@ -626,7 +691,7 @@ function lobbyMsg(){return{t:'lobby',players:Net.players.map(p=>({id:p.id,name:p
 function pushLobby(){if(MODE!=='host')return;bcast(lobbyMsg());renderLobby()}
 function freeColor(want,id){const used=new Set(Net.players.filter(p=>p.id!==id).map(p=>p.ci));if(!used.has(want))return want;for(let i=0;i<COLORS.length;i++)if(!used.has(i))return i;return want}
 function hRecv(c,d){if(!d||typeof d!=='object')return;const id=c.peer;const _p=Net.players.find(p=>p.id===id);if(_p)_p.seen=now();
- if(d.t==='hello'){if(d.v!==VER){c.send({t:'reject',why:'バージョンが違います。ページを再読み込みしてください。'});return}if(Net.players.length>=10){c.send({t:'reject',why:'部屋が満員です（10人）'});return}
+ if(d.t==='hello'){if(_p||Net.conns[id])return;if(d.v!==VER){c.send({t:'reject',why:'バージョンが違います。ページを再読み込みしてください。'});return}if(Net.players.length>=10){c.send({t:'reject',why:'部屋が満員です（10人）'});return}
   Net.conns[id]=c;const name=String(d.name||'プレイヤー').slice(0,8);Net.players.push({id,name,hat:hatID(d.hat),dock:spawnDock(),ci:freeColor(+d.ci||0,id),wait:Net.inGame,mic:false,seen:now()});c.send({t:'welcome',id});pushLobby();lchat(null,name+' が入室しました');bcast({t:'chat',sys:name+' が入室しました'});SND.join();VC.sync();return}
  const pl=Net.players.find(p=>p.id===id);if(!pl)return;
  if(d.t==='wave'&&!Net.inGame){wave(pl);return}
@@ -643,7 +708,7 @@ function cRecv(d){if(!d||typeof d!=='object')return;Net.hseen=now();
  if(d.t==='wave'&&!Net.inGame){const p=Net.players.find(p=>p.id===d.id);if(p)p.wave=now();return}
  if(d.t==='walk'&&!Net.inGame){const p=Net.players.find(p=>p.id===d.id);if(p&&p.id!==Net.myId)p.dock=dockPoint(d.x,d.z);return}
  if(d.t==='welcome'){Net.myId=d.id;netStatus('');showLobby();VC.setup();return}
- if(d.t==='reject'){netStatus(esc(d.why),1);leaveNet(true);return}
+ if(d.t==='reject'){lostHost(String(d.why));return}
  if(d.t==='lobby'){for(const p of d.players)p.wave=Net.players.find(o=>o.id===p.id)?.wave;Net.players=d.players;RU={...RDEF,...d.rules};Net.inGame=d.inGame;const me=Net.players.find(p=>p.id===Net.myId);if(me&&me.wait&&d.inGame&&!G.started){showOv($('#wait'))}else hideOv($('#wait'));if(!G.started||!Net.inGame)renderLobby();VC.sync();return}
  if(d.t==='chat'){lchat(d.sys?null:{name:d.name,ci:d.ci},d.sys||d.text);if(d.name&&G.started&&!G.meet)toast(d.name+'：'+d.text);return}
  if(d.t==='pong'){Net.rtt=Math.round((now()-d.ts)*1000);return}
@@ -683,8 +748,8 @@ if(!VC.ready)VC.setup();
  attach(id,s){const o=VC.calls[id];if(!o||o.src)return;const a=au();const el=new Audio();el.muted=true;el.srcObject=s;el.play&&el.play().catch(()=>{});
   const src=a.createMediaStreamSource(s),f=a.createBiquadFilter(),g=a.createGain(),pan=a.createStereoPanner?a.createStereoPanner():a.createGain(),an=a.createAnalyser();f.type='lowpass';f.frequency.value=20000;g.gain.value=0;an.fftSize=512;
   src.connect(f).connect(g).connect(pan).connect(vMaster);src.connect(an);Object.assign(o,{el,src,f,g,pan,an,st:'OK',lvl:0})},
- drop(id){const o=VC.calls[id];if(!o)return;try{o.call.close()}catch(e){}try{o.src&&o.src.disconnect();o.g&&o.g.disconnect()}catch(e){}if(o.el)o.el.srcObject=null;delete VC.calls[id]},
- stopAll(){VC.release();for(const id in VC.calls)VC.drop(id);if(VC.stream){VC.stream.getTracks().forEach(t=>t.stop());VC.stream=null}VC.mic=false;VC._sent=undefined;VC.ready=false},
+ drop(id){const o=VC.calls[id];if(!o)return;delete VC.calls[id];try{o.call.close()}catch(e){}try{o.src&&o.src.disconnect();o.g&&o.g.disconnect()}catch(e){}if(o.el)o.el.srcObject=null},
+ stopAll(){VC.release();for(const id in VC.calls)VC.drop(id);if(VC.stream){VC.stream.getTracks().forEach(t=>t.stop());VC.stream=null}VC.mic=false;VC.dest?.stream.getTracks().forEach(t=>t.stop());VC.micG?.disconnect();VC.dest=VC.micG=VC.an=null;VC._sent=undefined;VC.ready=false},
  level(an){if(!an)return 0;const b=new Uint8Array(an.fftSize);an.getByteTimeDomainData(b);let s=0;for(let i=0;i<b.length;i++){const v=(b[i]-128)/128;s+=v*v}return Math.sqrt(s/b.length)},
  vol(sp){/* sp: 話し手のエンティティ（ゲーム外ならnull） */const L=P();if(!G.started||!L||!sp)return[1,20000,0];
   if(sp.left)return[0,20000,0];
@@ -749,7 +814,7 @@ $('#hats').onclick=e=>{
 $('#fitting').onclick=()=>{
  Net.myId='fit';Net.code='SOLO';Net.players=[{id:'fit',name:myName(),hat:hatID(S.hat),ci:S.pcol}];showLobby()
 };
-function showLobby(){hatPage=Math.floor(hatID(S.hat)/6);bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();const u=PAGES_URL.startsWith(location.origin)||location.protocol==='https:'?location.origin+location.pathname+'?room='+Net.code:PAGES_URL+'?room='+Net.code;$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
+function showLobby(){linkPhase(0);hatPage=Math.floor(hatID(S.hat)/6);bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();const u=PAGES_URL.startsWith(location.origin)||location.protocol==='https:'?location.origin+location.pathname+'?room='+Net.code:PAGES_URL+'?room='+Net.code;$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
 let lchatLog=[];
 function lchat(pl,text){const d=document.createElement('div');if(!pl){d.className='sys';d.textContent=text}else{d.innerHTML=`<b style="color:${colOf(pl.ci)}">${esc(pl.name)}</b>　${esc(text)}`}d.dataset.tip=(pl?pl.name+'：':'')+text;$('#lChat').append(d);$('#lChat').scrollTop=1e6;if(pl)SND.msg()}
 function renderLobby(){const host=MODE==='host';const me=Net.players.find(p=>p.id===Net.myId);
@@ -1356,6 +1421,7 @@ $('#online').onclick=()=>{SND.click();$('#network').showModal()};
 const netDialog=$('#network');
 function closeNetwork(){
  if(!netDialog.open||netDialog.classList.contains('closing'))return;
+ if(Net.timeout)leaveNet();
  if(!S.anim||motionPref.matches){netDialog.close();return}
  netDialog.classList.add('closing');
  setTimeout(()=>{if(netDialog.classList.contains('closing')){netDialog.classList.remove('closing');netDialog.close()}},140)

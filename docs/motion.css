@@ -375,3 +375,10 @@ button,button *{-webkit-tap-highlight-color:transparent}
 #hud .ab.map,#hud .ab.ok.secondary{background:#212330ed;color:white;border-color:#aab2c3}
 #hud .ab.ok.secondary{animation:none}
 #hud #prompt.on.secondary kbd{background:#515a6c;color:white}
+#linkState:not([hidden]){display:flex;align-items:center;gap:18px}
+.linkTrack{flex:1;display:flex;gap:5px;transform:skewX(-14deg)}
+.linkTrack i{flex:1;height:7px;background:#45474c;transition:background .16s var(--e)}
+.linkTrack i.lit{background:var(--cy);box-shadow:0 0 9px #c2ff2740}
+#cancelLink{font-size:13px;padding:8px 14px}
+#network:has(#linkState:not([hidden])) :is(#bHost,#fitting,.row:has(#jcode)){display:none}
+#netNote{line-height:1.5;min-height:24px}

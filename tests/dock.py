@@ -1,6 +1,7 @@
 """Two tabs with simulated transport. Set RTC=1 for an independent loopback RTC check."""
 import os
-rtc=bool(os.getenv("RTC"))
+rtc=os.getenv('RTC')=='1'
+key=os.getenv('TURN_TEST_KEY') if rtc else None
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
@@ -17,7 +18,7 @@ def signal(ws):
  ws.on_message(relay)
  ws.send('{"type":"OPEN"}')
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  errors=[]
  ctx=b.new_context(has_touch=True)
  def page(name,w,h):
@@ -25,7 +26,10 @@ with sync_playwright() as pw:
   p.on('pageerror',lambda e:(print(e,flush=True),errors.append(e)))
   p.set_default_timeout(45000)
   p.on('console',lambda m:print(m.text[:170],flush=True) if m.type=='error' else None)
-  p.add_init_script("""const RTC=RTCPeerConnection;window.RTCPeerConnection=class extends RTC{constructor(opts){super({...opts,iceServers:[]})}}""")
+  config={'iceServers':[]}
+  if key:
+   config={'iceTransportPolicy':'relay','iceServers':[dict(urls='turn:127.0.0.1:3481?transport=tcp',username='loop',credential=key)]}
+  p.add_init_script('window.spaceSpyIce='+json.dumps(config))
   p.route('http://127.0.0.1:3000/**',lambda r:r.fulfill(path=Path('docs')/(urlsplit(r.request.url).path.strip('/') or 'index.html')))
   # Skip the animated title when testing under software rendering.
   html=Path('docs/index.html').read_text().replace('drawTitle(now(),motionPref.matches||!S.anim);','')
@@ -49,6 +53,19 @@ with sync_playwright() as pw:
  print('join status',c.locator('#netNote').text_content(),c.evaluate('__dbg.Net.players.length'))
  c.wait_for_function('__dbg.Net.players.length===2',timeout=15000)
  print('connected')
+ if rtc:
+  c.wait_for_function('Object.values(__dbg.VC.calls).some(c=>c.st==="OK")')
+  assert c.evaluate('__dbg.VC.stream===null && __dbg.Net.hc.peerConnection.connectionState==="connected"')
+  if key:
+   assert c.evaluate('''async()=>[...await __dbg.Net.hc.peerConnection.getStats()].some(([,s])=>s.type==="local-candidate"&&s.candidateType==="relay")''')
+  c.tap('#lMic')
+  c.wait_for_function('__dbg.VC.mic')
+  a.wait_for_function('__dbg.Net.players[1].mic')
+  c.evaluate('window.oldTrack=__dbg.VC.stream.getAudioTracks()[0]')
+  c.tap('#lMic')
+  assert c.evaluate('!__dbg.VC.stream && oldTrack.readyState==="ended"')
+  a.wait_for_function('!__dbg.Net.players[1].mic')
+  print('RTC data, audio track and fake microphone release PASS, relay =',bool(key))
  c.tap('.hatTurn:last-child');c.tap('[data-hat="11"]')
  a.wait_for_function('__dbg.Net.players[1].hat===11');print('hat ok')
  c.tap('#wave');a.wait_for_function('!!__dbg.Net.players[1].wave');print('wave ok')
@@ -59,6 +76,7 @@ with sync_playwright() as pw:
  a.wait_for_function("document.querySelector('#lChat').innerText.includes('準備できたよ')")
  print('gear/movement/chat PASS, RTC =',rtc,flush=True)
  for p,w in [(a,1180),(c,844)]:
+  Path('docs/review').mkdir(exist_ok=True)
   p.screenshot(path=f'docs/review/dock{w}.jpg')
  c.set_viewport_size(dict(width=390,height=844))
  c.wait_for_timeout(600)
