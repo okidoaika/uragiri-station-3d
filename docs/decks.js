@@ -17,7 +17,9 @@ function buildDecks(scene,rooms,cell){
  [59,17,0,0x64baff,'NAV','space'],
  [48,35,2,0xf489ff,'BARRIER','shield']
  ];
- const views=[],zones=buildInteriors(scene,rooms,layout,cell);
+ const gates=[],views=[],zones=buildInteriors(scene,rooms,layout,cell,gates);
+ const colors=layout.map(l=>'#'+(l?.[3]??0x6feafb).toString(16).padStart(6,'0'));
+ const signal=doorSignal(scene,gates);
  const geo={box:new THREE.BoxGeometry(),tube:new THREE.CylinderGeometry(.5,.5,1,16),orb:new THREE.SphereGeometry(.5,16,10),ring:new THREE.TorusGeometry(.5,.039,6,32),hex:new THREE.CylinderGeometry(.5,.5,1,6)};
  const paint=new Map(),ink=0x131620,metal=0x404859,white=0xe4eee8;
  function mat(color,lit){
@@ -216,7 +218,8 @@ function buildDecks(scene,rooms,cell){
    }
   }else signal(0,1.09,4.09,1.72,kind,0)
  }
- return {views,tick(camera,t,off,cams){
+ return {views,colors,signal,tick(camera,t,off,cams,me,route){
+  signal.update(me,route,t,cams);
   for(const {root,moving} of zones){
    root.visible=cams||root.position.distanceToSquared(camera)<340;
    if(root.visible)for(const update of moving)update(off?0:t)
@@ -226,7 +229,7 @@ function buildDecks(scene,rooms,cell){
 
 // Per-room batches share materials and geometry. Wall kits stay within the
 // player's collision margin. Open spans instead get a two-sided gateway.
-function buildInteriors(scene,rooms,layout,cell){
+function buildInteriors(scene,rooms,layout,cell,gates){
  const geo={box:new THREE.BoxGeometry(),tube:new THREE.CylinderGeometry(.5,.5,1,10),leaf:new THREE.OctahedronGeometry(.5)};
  const paint=[new THREE.MeshLambertMaterial(),new THREE.MeshBasicMaterial()];
  const dark=0x171d2b,iron=0x41495c,porcelain=0xcedde4;
@@ -252,6 +255,7 @@ function buildInteriors(scene,rooms,layout,cell){
   }
   const box=(...args)=>piece('box',...args),tube=(...args)=>piece('tube',...args);
   function portal(width){
+   gates.push({width,x,z,a,sin:Math.sin(a),cos:Math.cos(a)});
    box(0,2.33,0,width,.47,.35,dark);
    box(0,.016,0,width,.017,.35,dark);
    for(const b of [-1,1]){
@@ -386,4 +390,58 @@ function buildInteriors(scene,rooms,layout,cell){
   }
  });
  return zones
+}
+
+// Illuminate only the first doorway crossed by the actual route. This also
+// works for right-angle turns, even if the destination is behind a wall.
+function doorSignal(scene,gates){
+ const group=new THREE.Group(),metal=new THREE.MeshBasicMaterial({color:0x111419});
+ const glow=new THREE.MeshBasicMaterial(),unit=new THREE.BoxGeometry();
+ function slab(x,y,w,h,mat,roll=0){
+  const bar=new THREE.Mesh(unit,mat);bar.position.set(x,y,0);
+  bar.scale.set(w,h,mat===metal ? .50 : .53);bar.rotation.z=roll;group.add(bar);
+  return bar
+ }
+ const sides=[-1,1].map(side=>{
+  const post=slab(0,1.06,.195,2.1,metal);
+  const strip=slab(0,1.06,.095,2.06,glow);
+  const arrows=[];
+  for(let j=0;j<3;j++)arrows.push(slab(0,1.01+j*.2,.29,.094,glow,side*.57));
+  return {side,post,strip,arrows}
+ });
+ scene.add(group);
+ function crossing(me,path){
+  let from=me;
+  for(const p of path){
+   const dx=p.x-from.x,dz=p.z-from.z;
+   let nearest,along=2;
+   for(const gate of gates){
+    const {x,z,sin,cos,width}=gate,forward=dx*sin+dz*cos;
+    if(Math.abs(forward)<.00001)continue;
+    const v=((x-from.x)*sin+(z-from.z)*cos)/forward;
+    if(v<0||v>1||v>=along)continue;
+    const u=(from.x+v*dx-x)*cos-(from.z+v*dz-z)*sin;
+    if(Math.abs(u)>width*.5+.001)continue;
+    along=v;nearest=gate
+   }
+   if(nearest)return nearest;
+   from=p
+  }
+ }
+ function update(me,route,t,cams){
+  group.visible=false;
+  if(!me?.alive||cams||!route.marks.visible||!route.state.target)return;
+  const g=crossing(me,route.state.points);
+  if(!g||Math.hypot(g.x-me.x,g.z-me.z)>12)return;
+  group.visible=true;
+  group.rotation.y=g.a;group.position.set(g.x,0,g.z);
+  glow.color.setHex(route.state.target.fix?0xff793d:0xc2ff27);
+  glow.color.multiplyScalar(.84+.16*Math.cos(t*4.6));
+  for(const {side,post,strip,arrows} of sides){
+   post.position.x=strip.position.x=side*(g.width*.5-.074);
+   for(const bar of arrows)bar.position.x=side*(g.width*.5+.09)
+  }
+ }
+ group.visible=false;
+ return {group,update}
 }

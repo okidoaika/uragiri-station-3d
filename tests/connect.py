@@ -29,6 +29,7 @@ with sync_playwright() as pw:
  p.tap('#online');p.fill('#pname','テスト');p.fill('#jcode','ABCD')
  p.tap('#bJoin');p.evaluate("peers[0].emit('open','me')")
  assert p.is_visible('#cancelLink')
+ p.wait_for_timeout(420)
  p.screenshot(path='docs/review/connect.jpg')
  p.tap('#cancelLink');p.tap('#bJoin')
  p.evaluate("peers[0].pipe.emit('open');peers[0].pipe.emit('data',{t:'welcome'});peers[0].pipe.close()")

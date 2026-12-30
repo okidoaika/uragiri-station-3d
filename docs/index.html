@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="bSolo"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 6 0 0116 0v3Z"/></svg>ひとりで遊ぶ<small>SOLO</small></button>
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.4</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.5</footer>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -331,7 +331,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </style>
 <div id="reveal" class="ov"></div>
 <div id="dead" class="ov"></div>
-<div id="map" class="ov"><canvas id="bigmap"></canvas></div>
+<div id="map" class="ov" role="dialog" aria-label="船内マップ">
+ <section id="routeBoard">
+  <header><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="m3 11 15-8 15 8-15 8zM3 18l15 8 15-8M3 25l15 8 15-8"/></svg>
+   <h2>船内マップ</h2><small>STATION　/　07</small><div id="currentRoom"></div>
+   <button id="routeClose" aria-label="地図を閉じる">&#xe105;</button>
+  </header>
+  <div id="chartGrid"><canvas id="bigmap" aria-label="船内経路。リストからも目的地を選べます"></canvas></div>
+  <aside id="routeList">
+   <h3>行き先を選択<span id="routeMode" aria-live="polite"></span></h3>
+   <div id="destinations"></div><p>地図の番号かタスクを選んで案内を固定</p>
+   <footer><button id="routeAuto">自動案内</button><button id="routeGo">戻る</button></footer>
+  </aside>
+ </section>
+</div>
 <div id="wait" class="ov"><b style="font-size:20px">ゲーム進行中です</b><p style="color:var(--dim);margin:0">いまのゲームが終わると、次のゲームから参加できます。</p><button class="btn" id="wLeave">退出</button></div>
 <dialog id="consolePanel">
  <header><b>SOLO / DEBUG</b><button id="commandClose" aria-label="閉じる">&#xe106;</button></header>
@@ -382,8 +395,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="navigation.css">
 <script src="se/index.js"></script><script src="se/play.js"></script><script src="controls.js"></script><script src="terminals.js"></script>
-<script src="wayfinding.js"></script><script src="decks.js"></script>
+<script src="navigation.js"></script><script src="wayfinding.js"></script><script src="decks.js"></script>
 <script src="hangar.js"></script><script src="look.js"></script>
 <script>
 {
@@ -577,7 +591,7 @@ function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sa
 const P=()=>G.ents[ME];
 function mkEnt(i,name,ci,role,ctl,peer,hat=ci%3){const color=colOf(ci);hat=hatID(hat);const m=podModel(color,hat);scene.add(m);const lb=makeLabel(name,'#ffffff',1,true);lb.position.y=2.07;m.add(lb);
  return{i,name,ci,hat,color,role,ctl,peer:peer||null,alive:true,left:false,x:BTN[0],z:BTN[1],tx:BTN[0],tz:BTN[1],tyaw:0,yaw:0,pitch:0,m,lb,tasks:[],state:'idle',path:[],think:Math.random()*.3,killCd:0,emerg:RU.emerg,seen:[],lastSeen:{},susp:{},trust:{},clear:{},witness:null,ventSaw:null,walk:0,hist:[],histT:0,inVent:null,kills:0,stuckT:0,lx:0,lz:0,ghostT:0,scanning:false,moving:false,watching:false}}
-function clearWorld(){route.clear();for(const e of G.ents)scene.remove(e.m);for(const b of G.bodies)scene.remove(b.m)}
+function clearWorld(){pinned=-1;route.clear();for(const e of G.ents)scene.remove(e.m);for(const b of G.bodies)scene.remove(b.m)}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const lightsOut=()=>G.sab&&G.sab.kind==='lights';
 const commsOut=()=>G.sab&&G.sab.kind==='comms';
@@ -603,7 +617,7 @@ const Net={peer:null,conns:{},hc:null,code:'',myId:'',players:[],inGame:false,rt
 const netOK=()=>!!(window.Peer&&window.RTCPeerConnection)&&!/claude/.test(location.hostname);
 function peerOpts(){const q=new URLSearchParams(location.search);const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};if(q.get('ph')){o.host=q.get('ph');o.port=+(q.get('pp')||9000);o.path=q.get('pa')||'/';o.secure=q.get('ps')==='1'}
  // A deployment may supply short-lived ICE credentials in memory before startup.
- if(window.spaceSpyIce?.iceServers?.length)o.config=window.spaceSpyIce;
+ if(Array.isArray(window.spaceSpyIce?.iceServers))o.config=window.spaceSpyIce;
  return o}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>a[ri(a.length)]).join('')}
 function myName(){return(S.pname||'').trim()||'プレイヤー'}
@@ -1073,7 +1087,7 @@ addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
  const k=e.key.toLowerCase();
  if(k==='t'&&!e.repeat){VC.ptt=true;return}
- if(k==='tab'){e.preventDefault();if(G.started&&!VM&&!G.over)toggleMap();return}
+ if(k==='tab'&&!netDialog.open&&G.started&&!VM&&!G.over){e.preventDefault();if(!e.repeat)toggleMap();return}
  if(k==='escape'){e.preventDefault();if(isOn('#set'))return closeSet();if(isOn('#rules'))return hideOv($('#rules'));if(VIEW.cams)return closeCams();if(MG.cur)return closePanel();if(isOn('#map'))return toggleMap();if(isOn('#sabm'))return $('#sabm').classList.remove('on');if(G.started&&!G.over&&!VM)return toggleMenu();return}
  if(k==='m'){toggleMute();return}
  if(MG.cur){if((k===' '||k==='enter')&&MG.cur.key){e.preventDefault();MG.cur.key&&!e.repeat&&MG.cur.key(true)}return}
@@ -1122,7 +1136,19 @@ addEventListener('blur',()=>{lk=null;jend({pointerId:joy.id})});
 const AB={use:$('#aUse'),rep:$('#aRep'),kill:$('#aKill'),vent:$('#aVent'),sab:$('#aSab'),map:$('#aMap')};
 Object.entries(AB).forEach(([k,b])=>b.addEventListener('click',e=>{e.stopPropagation();au();if(k==='map'){if(G.started&&!VM)toggleMap();return}if(canControl())act(k)}));
 $('#mini').addEventListener('click',()=>{if(G.started&&!VM&&!G.over)toggleMap()});
-$('#map').addEventListener('click',()=>toggleMap());
+$('#map').addEventListener('click',e=>{if(e.target===$('#map'))toggleMap()});
+$('#routeGo').onclick=$('#routeClose').onclick=toggleMap;
+$('#routeAuto').onclick=()=>chooseTask(-1);
+$('#destinations').onclick=e=>{
+ const item=e.target.closest('[data-route]');
+ if(item)chooseTask(+item.dataset.route)
+};
+$('#tasks').onclick=e=>{
+ const row=e.target.closest('li[data-task]');
+ if(!row||!canControl())return;
+ const i=Number(row.dataset.task);
+ if(!P().tasks[i].done)chooseTask(i===pinned?-1:i)
+};
 $('#bMenu').onclick=()=>{if(G.started&&!G.over&&!VM)toggleMenu()};
 $('#bMute').onclick=toggleMute;
 /* マイクボタン：押して話す方式なら押している間だけ */
@@ -1133,7 +1159,58 @@ bm.addEventListener('pointercancel',()=>VC.ptt=false);
 const mm=$('#mMic');mm.addEventListener('pointerdown',e=>{au();if(!VC.stream){VC.enable();return}if(S.micMode==='ptt')VC.ptt=true;else{VC.release()}});
 mm.addEventListener('pointerup',()=>{if(S.micMode==='ptt')VC.ptt=false});mm.addEventListener('pointerleave',()=>{if(S.micMode==='ptt')VC.ptt=false});
 function toggleMute(){muted=!muted;au();$('#bMute').textContent=muted?'消音':'音';$('#bMute').style.color=muted?'var(--red)':'';$('#mMute2').textContent='効果音：'+(muted?'オフ':'オン')}
-function toggleMap(){const m=$('#map');if(isOn('#map'))hideOv(m);else{unlock();showOv(m);drawMap($('#bigmap'),true)}}
+let pinned=-1;
+const paintPlan=stationPlan($('#bigmap'),ROOMS,CORR,W,H,decks.colors,chooseTask);
+function chooseTask(index){
+ const me=P();
+ if(!me||!G.started||G.over||VM||me.inVent!=null)return;
+ if(index>=0){
+  const task=me.tasks[index];
+  if(!task||task.done||task.ins?.end>now()||commsOut()&&me.alive)return;
+ }
+ pinned=index;
+ route.clear();
+ SND.tick(index+1);
+ if(!S.guide){S.guide=1;save()}
+ updHUD(.26);
+ if(!isOn('#map'))toast(index<0?'自動案内に戻しました':'行き先を固定　'+stepLoc(me.tasks[index]).room)
+}
+function toggleMap(){
+ const m=$('#map');
+ if(isOn('#map')){hideOv(m);SND.back();return}
+ if(!canControl()||P().inVent!=null)return;
+ unlock();SND.click();showOv(m);$('#destinations').scrollTop=0;
+ updHUD(.26)
+}
+function refreshPlan(me){
+ const n=route.state.target,blocked=commsOut()&&me.alive;
+ const pins=[];
+ $('#currentRoom').textContent=roomAt(me.x,me.z);
+ $('#routeMode').textContent=n?.fix?'復旧優先':!S.guide?'案内オフ':pinned>=0?'固定中':'自動';
+ $('#routeGo').textContent=n?'案内　'+Math.ceil(route.state.distance)+'m':'戻る';
+ const panel=$('#destinations');
+ let rows='';
+ if(n?.fix){
+  const sab=SABS[G.sab.kind];
+  sab.panels.forEach(([x,z],i)=>{
+   if(!G.sab.fixed[i])pins.push({x,z,id:G.sab.kind+i,fix:true})
+  });
+  rows='<p>'+esc(sab.how)+'</p>'
+ }
+ if(blocked)rows+='<p>通信復旧までタスクは非表示です</p>';
+ else me.tasks.forEach((task,i)=>{
+  if(task.done)return;
+  const l=stepLoc(task),waiting=task.ins?.end>now(),d=TD[task.d];
+  if(!waiting)pins.push({x:l.x,z:l.z,index:i});
+  const selected=pinned>=0?i===pinned:i===n?.index;
+  const mark=waiting?'　分析中':d.st.length>1?'　'+(task.step+1)+' / '+d.st.length:'';
+  rows+='<button data-route="'+i+'" aria-pressed="'+selected+'" '+(waiting?'disabled':'')+'><i>'+(i+1)+'</i><div><b>'+esc(l.room+mark)+'</b>'+esc(d.name)+'</div></button>'
+ });
+ if(!rows)rows='<p>すべてのタスクを完了しました</p>';
+ if(panel._rows!==rows){panel._rows=rows;panel.innerHTML=rows}
+ paintPlan(me,route.state,pins,me.role==='traitor'&&RU.vents?VENTS:[],S.anim&&!motionPref.matches?now():0)
+}
+
 function toggleMenu(force){$('#consoleOpen').hidden=MODE!=='solo';if(isOn('#menu')&&!force){if(now()-(window._mT||0)<.4)return;hideOv($('#menu'));return}window._mT=now();unlock();$('#menuNote').textContent=MODE==='solo'?'ひとりで遊んでいる間は一時停止します。':'オンライン中はゲームは止まりません。';$('#mRe').style.display=MODE==='solo'?'':'none';showOv($('#menu'))}
 
 /* ===== 行動（自分） ===== */
@@ -1261,6 +1338,7 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
  pr.classList.toggle('on',!!ptxt);if(pr._last!==ptxt){pr._last=ptxt;pr.innerHTML=ptxt}
  const sb=$('#sabBan');if(G.sab){const s=SABS[G.sab.kind];sb.classList.add('on');$('#sabT').textContent='警告：'+s.name+(s.crit?`　あと${Math.ceil(G.sab.t)}秒`:'');$('#sabS').textContent=s.how+(s.panels.length>1?`（${G.sab.fixed.filter(x=>x).length}/${s.panels.length}）`:'');$('#sabG').style.width=(s.crit?G.sab.t/G.sab.T:1)*100+'%';$('#vig').style.boxShadow=s.crit?`inset 0 0 120px 40px rgba(255,30,50,${.18+.12*Math.sin(now()*6)})`:lightsOut()?'inset 0 0 160px 80px rgba(0,0,0,.5)':'none'}else{sb.classList.remove('on');$('#vig').style.boxShadow='none'}
  const gd=$('#guide'),options=[];
+ if(pinned>=0&&(!me.tasks[pinned]||me.tasks[pinned].done))pinned=-1;
  const allow=S.guide&&me.inVent==null&&!VIEW.cams&&!VM&&!G.over&&!MG.cur;
  if(allow&&G.sab&&me.role==='crew'&&me.alive){
   const sab=SABS[G.sab.kind];
@@ -1272,9 +1350,11 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
    const l=stepLoc(t);options.push({id:l.x+','+l.z,x:l.sx,z:l.sz,label:TD[t.d].name,index:i})
   })
  }
- route.update(me,options,now(),S.anim&&!motionPref.matches);
+ const forced=options.find(o=>o.index===pinned);
+ route.update(me,forced?[forced]:options,now(),S.anim&&!motionPref.matches);
  const nav=route.state,goal=nav.target;
- const actionable=!!(n.rep||n.kill&&me.killCd<=0||n.use?.kind==='task'||n.use?.kind==='fix');
+ const atTask=n.use?.kind==='task'&&(!goal||goal.index===n.use.ti);
+ const actionable=!!(n.rep||n.kill&&me.killCd<=0||atTask||n.use?.kind==='fix');
  if(actionable)route.marks.visible=false;
  const secondary=!!goal&&!actionable&&!!n.use;
  pr.classList.toggle('secondary',secondary);
@@ -1285,18 +1365,22 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
   const point=nav.points[0],dx=point.x-me.x,dz=point.z-me.z;
   const angle=Math.atan2(-dx*Math.cos(me.yaw)+dz*Math.sin(me.yaw),dx*Math.sin(me.yaw)+dz*Math.cos(me.yaw));
   gd.querySelector('.ar').style.transform='rotate('+angle+'rad)';
-  const caption=roomAt(goal.x,goal.z)+'　'+Math.ceil(nav.distance)+'m';
+  const caption=(pinned>=0&&!goal.fix?'固定　':'')+roomAt(goal.x,goal.z)+'　'+Math.ceil(nav.distance)+'m';
   if($('#gl').textContent!==caption)$('#gl').textContent=caption
  }
  const curTask=goal?.index??-1;
- if($('#tasks').dataset.current!==String(curTask)){
-  $('#tasks').dataset.current=curTask;
-  $('#tasks').querySelectorAll('[data-task]').forEach(node=>node.classList.toggle('primary',Number(node.dataset.task)===curTask))
+ const highlight=curTask+'/'+pinned;
+ if($('#tasks').dataset.current!==highlight){
+  $('#tasks').dataset.current=highlight;
+  $('#tasks').querySelectorAll('[data-task]').forEach(node=>{
+   node.classList.toggle('primary',Number(node.dataset.task)===curTask);
+   node.classList.toggle('pinned',Number(node.dataset.task)===pinned)
+  })
  }
  if(hudT<=0){hudT=.25;
  if(MG.cur?.sab&&!MG.cur.fin&&G.sab?.fixed[MG.cur.ctx.i]){closePanel();toast('この端末は復旧済みです')}
  const sector=$('#sector'),room=roomAt(me.x,me.z);
- if(sector.textContent!==room){sector.textContent=room;if(S.anim&&!motionPref.matches)sector.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],220)}if(S.minimap)drawMap($('#mini'),false);if(isOn('#map'))drawMap($('#bigmap'),true);if($('#tasks').dataset.score!==G.taskDone+'/'+G.taskTotal||me.tasks.some(t=>t.ins&&!t.done))updTaskList();
+ if(sector.textContent!==room){sector.textContent=room;if(S.anim&&!motionPref.matches)sector.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],220)}if(S.minimap)drawMap($('#mini'),false);if(isOn('#map'))refreshPlan(me);if($('#tasks').dataset.score!==G.taskDone+'/'+G.taskTotal||me.tasks.some(t=>t.ins&&!t.done))updTaskList();
   const net=$('#net');if(MODE==='client'){net.style.display='block';net.textContent=`通信 ${Net.rtt}ms`;net.style.color=Net.rtt>250?'#ffb3bb':''}else if(MODE==='host'){net.style.display='block';net.textContent='ホスト';}else net.style.display='none';
   const sp=[];if(MODE!=='solo'){if(VC.speaking(Net.myId))sp.push(me);for(const id in VC.calls){if(VC.speaking(id)){const e=G.ents.find(x=>x.peer===id);if(e)sp.push(e)}}}
   $('#spk').innerHTML=sp.slice(0,5).map(e=>`<div>${podSVG(e.color)}${esc(e.name)}</div>`).join('')}}
@@ -1359,7 +1443,7 @@ function syncMeshes(dt){const me=P();const t=now();
  const pulse=motionPref.matches?.45:.5+.5*Math.sin(t*3);const cur={};if(!(commsOut()&&me.alive))me.tasks.forEach(tk=>{if(tk.done)return;const l=stepLoc(tk);cur[l.x+','+l.z]=tk.ins&&tk.ins.end>now()?2:1});
  for(const k in CON){const c=CON[k];const v=cur[k];let col=c.kind?0x2a4a6a:0x1e3a55;if(v===1)col=S.hl?(me.role==='traitor'?0x8a6a2a:COL.setRGB(.6+.4*pulse,.5+.35*pulse,.1).getHex()):0x3a6a90;else if(v===2)col=0x6a5a2a;const selected=NEAR.use?.l?.x===c.x&&NEAR.use?.l?.z===c.z||c.kind&&NEAR.use?.kind===c.kind;
   const guiding=route.state.target?.id===k;
-  const secondary=selected&&c.kind&&route.state.target;
+  const secondary=selected&&route.state.target&&!guiding;
   const bright=secondary ? .13 : selected ? 1.25 : guiding ? .72+.18*pulse : v===1 ? .14 : 0;
   c.base.material.userData.light(selected?0xc5ff3e:0xffca48,S.hl?bright:0);
   c.scr.material.color.setHex(S.hl&&selected?(secondary?0x86a5c5:0xc2ff27):S.hl&&guiding?0xffcc39:col);
@@ -1376,7 +1460,7 @@ function render(dt){if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.an
   if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
   const s=G.shake*.12*S.shake;cam.position.set(cx+rnd(-s,s),cy+rnd(-s,s),cz+rnd(-s,s));syncMeshes(dt);focusMarker(cam,route.state.target,route.state.points.length,me,vis,CON,los)}
  else{const t=now()/9;cam.position.set(BTN[0]+Math.sin(t)*5,1.7,BTN[1]+Math.cos(t)*3.2);cam.rotation.set(-.05,t*1.4+Math.PI,0);vis=18}
- updateObservatory(now(),lightsOut());decks.tick(cam.position,(!S.anim||motionPref.matches)?0:now(),lightsOut(),VIEW.cams);updParts(dt);
+ updateObservatory(now(),lightsOut());decks.tick(cam.position,(!S.anim||motionPref.matches)?0:now(),lightsOut(),VIEW.cams,me,route);updParts(dt);
  if(VIEW.cams){scene.fog.near=12;scene.fog.far=30;const w=innerWidth,h=innerHeight;R.setScissorTest(true);CAMS.forEach((c,i)=>{const x=(i%2)*w/2,y=(i<2?h/2:0);R.setViewport(x,y,w/2,h/2);R.setScissor(x,y,w/2,h/2);cCam.aspect=w/h;cCam.updateProjectionMatrix();cCam.position.set(c[0],2.3,c[1]);cCam.rotation.set(-.28,c[2]+Math.PI,0);for(const e of G.ents)if(e.i===ME&&e.alive&&e.inVent==null)e.m.visible=true;R.render(scene,cCam)});R.setScissorTest(false);R.setViewport(0,0,w,h);return}
  scene.fog.near=vis*.42;scene.fog.far=vis;R.render(scene,cam)}
 function applyLights(){const lo=lightsOut();hemi.intensity=lo?.75:1.95;dl.intensity=lo?.15:1.05}
