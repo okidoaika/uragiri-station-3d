@@ -98,6 +98,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .lp .nm{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lp .tag{font-size:11px;color:var(--yel)}
 .lp .mic{font-size:11px;color:var(--dim)}
+#lobby #lMic[aria-pressed=true]{color:#111;background:#c2ff27}
+#lobby .lp.talk .mic{font-size:0}
+#lobby .lp.talk .mic:after{content:'発話中';font-size:12px;color:#8bffb2}
 .lp.talk{border-color:var(--grn);box-shadow:0 0 12px rgba(70,224,138,.35)}
 .lp .kick{width:32px;height:32px;border-radius:8px;background:rgba(255,77,94,.2);color:#ffb3bb;font-size:12px}
 .cpu{background:#111c33;border-radius:12px;padding:6px 10px}
@@ -122,7 +125,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
    </div>
   <div class="lcol"><div id="lChat"></div><div class="row"><input id="lIn" class="tin" maxlength="60" placeholder="チャット（Enterで送信）" style="flex:1"><button class="btn" id="lSend" style="flex:none">送信</button></div></div></section>
  </div>
- <footer><button class="btn" id="lMic">マイク：オフ</button><span class="meter"><u id="lMeter"></u></span><button class="btn" id="lRule">ルール設定</button><button class="btn pri" id="lStart">スタート</button><span id="lWhy"></span></footer>
+ <footer><button class="btn" id="lMic">ボイスに参加</button><span class="meter"><u id="lMeter"></u></span><button class="btn" id="lRule">ルール設定</button><button class="btn pri" id="lStart">スタート</button><span id="lWhy"></span></footer>
 </div></div>
 
 <style>
@@ -764,23 +767,29 @@ if(!VC.ready)VC.setup();
   VC.stream=s;s.getAudioTracks()[0].onended=()=>{if(VC.stream===s)VC.release()};const a=au();VC.micSrc=a.createMediaStreamSource(s);VC.micSrc.connect(VC.micG);VC.micSrc.connect(VC.an);VC.mic=true;VC.ui();toast(S.micMode==='ptt'?'長押しで通話・タップでオフ':'常時通話中・タップでオフ')}
   catch(e){if(ticket===VC.ticket){VC.release();toast('マイクを使えませんでした（ブラウザの許可を確認）')}}finally{if(ticket===VC.ticket)VC.ticket=null}},
  ui(){const t=VC.mic?(S.micMode==='ptt'?'長押し<br>通話':'マイク<br>オン'):'マイク<br>オフ';const b=$('#bMic');b.innerHTML=t;b.classList.toggle('on',VC.mic&&S.micMode==='open');b.classList.toggle('ptt',VC.mic&&S.micMode==='ptt');
-  $('#lMic').textContent='マイク：'+(VC.mic?(S.micMode==='ptt'?'長押しで通話':'常時通話'):'オフ');$('#mMic').textContent=VC.mic?(S.micMode==='ptt'?'長押しで通話':'マイク オン'):'マイク オフ';
+  const lobbyMic=$('#lMic');
+  lobbyMic.textContent=VC.mic?(S.micMode==='ptt'?'長押しで通話':'全員通話中'):'ボイスに参加';
+  lobbyMic.setAttribute('aria-pressed',String(VC.mic));
+  lobbyMic.dataset.tip=VC.mic?'タップでマイクをオフ':'ロビー全員に声を届ける';
+  $('#mMic').textContent=VC.mic?(S.micMode==='ptt'?'長押しで通話':'マイク オン'):'マイク オフ';
   b.dataset.tip=VC.mic&&S.micMode==='ptt'?'長押しで通話・タップでオフ':'マイクのオン・オフ';
   if(VC._sent!==VC.mic){VC._sent=VC.mic;if(MODE==='client')csend({t:'setp',mic:VC.mic});else if(MODE==='host'){const me=Net.players[0];if(me){me.mic=VC.mic;setTimeout(pushLobby,0)}}}},
  talking(){return VC.mic&&(S.micMode==='open'||VC.ptt)},
- sync(){if(!VC.ready||!Net.peer||!Net.myId)return;const ids=Net.players.map(p=>p.id).filter(id=>id&&id!==Net.myId);
+ sync(){if(!VC.ready||!Net.peer||!Net.myId)return;const ids=Net.players.filter(p=>!Net.inGame||!p.wait).map(p=>p.id).filter(id=>id&&id!==Net.myId);
+  if(Net.inGame&&Net.players.some(p=>p.id===Net.myId&&p.wait))ids.length=0;
   for(const id of ids){if(!VC.calls[id]&&Net.myId<id){try{const c=Net.peer.call(id,VC.dest.stream,{metadata:{v:VER}});if(c)VC.hook(c)}catch(e){}}}
   for(const id in VC.calls)if(!ids.includes(id))VC.drop(id)},
  onCall(call){if(!VC.ready)VC.setup();try{call.answer(VC.dest.stream);VC.hook(call)}catch(e){}},
  hook(call){const id=call.peer;if(VC.calls[id]&&VC.calls[id].call!==call){try{VC.calls[id].call.close()}catch(e){}}VC.calls[id]={call,st:'接続中'};
-  call.on('stream',s=>VC.attach(id,s));call.on('close',()=>{if(VC.calls[id]&&VC.calls[id].call===call)VC.drop(id)});call.on('error',()=>{if(VC.calls[id])VC.calls[id].st='失敗'})},
+  call.on('stream',s=>VC.attach(id,s));call.on('close',()=>{if(VC.calls[id]&&VC.calls[id].call===call)VC.drop(id)});call.on('error',()=>{if(VC.calls[id])VC.drop(id)})},
  attach(id,s){const o=VC.calls[id];if(!o||o.src)return;const a=au();const el=new Audio();el.muted=true;el.srcObject=s;el.play&&el.play().catch(()=>{});
   const src=a.createMediaStreamSource(s),f=a.createBiquadFilter(),g=a.createGain(),pan=a.createStereoPanner?a.createStereoPanner():a.createGain(),an=a.createAnalyser();f.type='lowpass';f.frequency.value=20000;g.gain.value=0;an.fftSize=512;
   src.connect(f).connect(g).connect(pan).connect(vMaster);src.connect(an);Object.assign(o,{el,src,f,g,pan,an,st:'OK',lvl:0})},
  drop(id){const o=VC.calls[id];if(!o)return;delete VC.calls[id];try{o.call.close()}catch(e){}try{o.src&&o.src.disconnect();o.g&&o.g.disconnect()}catch(e){}if(o.el)o.el.srcObject=null},
  stopAll(){VC.release();for(const id in VC.calls)VC.drop(id);if(VC.stream){VC.stream.getTracks().forEach(t=>t.stop());VC.stream=null}VC.mic=false;VC.dest?.stream.getTracks().forEach(t=>t.stop());VC.micG?.disconnect();VC.dest=VC.micG=VC.an=null;VC._sent=undefined;VC.ready=false},
  level(an){if(!an)return 0;const b=new Uint8Array(an.fftSize);an.getByteTimeDomainData(b);let s=0;for(let i=0;i<b.length;i++){const v=(b[i]-128)/128;s+=v*v}return Math.sqrt(s/b.length)},
- vol(sp){/* sp: 話し手のエンティティ（ゲーム外ならnull） */const L=P();if(!G.started||!L||!sp)return[1,20000,0];
+ vol(sp){/* sp: 話し手のエンティティ（ゲーム外ならnull） */const L=P();if(isOn('#lobby')&&!Net.inGame)return[1,20000,0];
+  if(!G.started||!L||!sp)return[0,20000,0];
   if(sp.left)return[0,20000,0];
   if(G.meet||VMt.on){if(!sp.alive&&L.alive)return[0,20000,0];return[1,20000,0]}
   if(!sp.alive)return[L.alive?0:1,20000,0];
@@ -843,7 +852,9 @@ $('#hats').onclick=e=>{
 $('#fitting').onclick=()=>{
  Net.myId='fit';Net.code='SOLO';Net.players=[{id:'fit',name:myName(),hat:hatID(S.hat),ci:S.pcol}];showLobby()
 };
-function showLobby(){linkPhase(0);hatPage=Math.floor(hatID(S.hat)/6);bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();const u=PAGES_URL.startsWith(location.origin)||location.protocol==='https:'?location.origin+location.pathname+'?room='+Net.code:PAGES_URL+'?room='+Net.code;$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
+function showLobby(){linkPhase(0);hatPage=Math.floor(hatID(S.hat)/6);bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();
+ if(MODE!=='solo')lchat(null,'ロビーは全員通話。ボイスに参加すると、離れていても話せます。');
+ const u=PAGES_URL.startsWith(location.origin)||location.protocol==='https:'?location.origin+location.pathname+'?room='+Net.code:PAGES_URL+'?room='+Net.code;$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
 let lchatLog=[];
 function lchat(pl,text){const d=document.createElement('div');if(!pl){d.className='sys';d.textContent=text}else{d.innerHTML=`<b style="color:${colOf(pl.ci)}">${esc(pl.name)}</b>　${esc(text)}`}d.dataset.tip=(pl?pl.name+'：':'')+text;$('#lChat').append(d);$('#lChat').scrollTop=1e6;if(pl)SND.msg()}
 function renderLobby(){const host=MODE==='host';const me=Net.players.find(p=>p.id===Net.myId);
@@ -1732,6 +1743,8 @@ if(Number.isInteger(drill)&&drill>=1&&drill<=5&&!netDialog.open)showSchool(drill
 
 /* ===== メインループ ===== */
 let last=performance.now(),lobT=0;
+// Re-establish a lost lobby audio channel without requesting a microphone.
+setInterval(()=>{if(isOn('#lobby')&&!Net.inGame&&VC.ready)VC.sync()},4000);
 function loop(nowMs){requestAnimationFrame(loop);const dt=Math.min(.05,(nowMs-last)/1000||0);last=nowMs;
  if(walking&&!canControl())cancelWalk();
  if(P()&&!G.over){

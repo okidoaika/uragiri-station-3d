@@ -61,6 +61,12 @@ with sync_playwright() as pw:
   c.tap('#lMic')
   c.wait_for_function('__dbg.VC.mic')
   a.wait_for_function('__dbg.Net.players[1].mic')
+  # Verify actual decoded signal in both directions before starting the match.
+  a.wait_for_function('Object.values(__dbg.VC.calls).some(o=>o.g?.gain.value>.95 && o.lvl>.005)')
+  a.tap('#lMic')
+  c.wait_for_function('Object.values(__dbg.VC.calls).some(o=>o.g?.gain.value>.95 && o.lvl>.005)')
+  print('PASS two-way lobby signal')
+  a.tap('#lMic')
   c.evaluate('window.oldTrack=__dbg.VC.stream.getAudioTracks()[0]')
   c.tap('#lMic')
   assert c.evaluate('!__dbg.VC.stream && oldTrack.readyState==="ended"')
