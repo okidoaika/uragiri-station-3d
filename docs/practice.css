@@ -156,3 +156,20 @@ h1,h2{font-size:clamp(19px,2.6vw,34px);font-weight:1000;transform:skew(-7deg);ma
  #play .device{padding:4px;gap:4px}
  #play .machine{gap:4px;padding:4px}
 }
+
+#fieldLink{margin:16px auto 0;display:flex;align-items:center;gap:14px;font:900 18px Flight,ZenShip;color:#fff;padding:11px 22px;border-radius:18px;background:repeating-linear-gradient(120deg,#ffffff08 0 2px,transparent 2px 6px),linear-gradient(112deg,#33424c,#1f262d 67%);border:2px solid #0b0c0f;box-shadow:0 4px #07080a,inset 0 2px #ffffff16}
+#fieldLink svg{width:31px;color:#78dfff;transform:rotate(-9deg);transition:transform .2s var(--e)}
+#fieldLink strong{font-size:21px;transform:skew(-6deg)}
+#fieldLink span{color:#ced3db;font-size:15px}
+#fieldLink b{margin-left:auto;background:#8be0ff;color:#10111a;border-radius:40px;padding:.3em 1em;font-size:15px}
+#fieldLink:is(:focus-visible,:hover){border-color:#8be0ff}
+#fieldLink:is(:focus-visible,:hover) svg{transform:rotate(4deg)}
+#fieldLink:active{translate:0 3px;box-shadow:none}
+@media(max-width:550px){
+ #fieldLink{gap:8px;padding:12px 10px;border-radius:14px}
+ #fieldLink svg{width:23px}
+ #fieldLink strong{font-size:16px}
+ #fieldLink b,#fieldLink span{font-size:12px}
+ #fieldLink b{padding:.35em .7em}
+}
+@media(max-width:355px){#fieldLink span{display:none}}

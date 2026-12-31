@@ -38,7 +38,7 @@ with sync_playwright() as pw:
   for pair in [(112,44),(210,150),(304,50)]:finger('Move',*pair)
   p.screenshot(path=f'docs/review/nav{w}.jpg')
   finger('Move',367,102);finger('End',0,0)
-  assert p.locator('#task.ok').is_visible()
+  p.wait_for_selector('#task.ok')
   p.tap('#list');p.tap('[data-type=hand]');p.wait_for_timeout(450)
   assert p.evaluate('''()=>[document.querySelector('output'),document.querySelector('.keys button')].every(el=>
     getComputedStyle(el).userSelect==='none'&&!el.dispatchEvent(new Event('selectstart',{bubbles:true,cancelable:true}))&&!el.dispatchEvent(new Event('contextmenu',{bubbles:true,cancelable:true})))''')

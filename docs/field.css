@@ -1,0 +1,103 @@
+#hud:not(.schoolRun) #aWalk,#hud.schoolRun :is(#aRep,#bMic,#hint),#courseNext[hidden]{display:none}
+#hud #aWalk{touch-action:none;border-color:#8cd6ff;color:#acf0ff}
+#hud #aWalk:before{content:'\e119\e119';letter-spacing:-.17em;padding-right:3px;font-family:Orbit}
+#hud #aWalk.following{background:#82dfff;border-color:white;color:#0b1420}
+#hud #aWalk.following:before{animation:navStep .6s ease-in-out infinite}
+@keyframes navStep{50%{translate:0 -3px}}
+#hud #guide.on:not(.locked):is([data-turn="左へ"],[data-turn="右へ"]) .gl:before{content:attr(data-turn);display:inline-block;transform:skew(-7deg);background:var(--cy);color:#101318;padding:0 8px;margin-right:6px;border-radius:15px;text-shadow:none;animation:skim .18s var(--e)}
+#hud #guide.on.urgent .gl:before{background:#ff9654!important}
+#school{isolation:isolate;z-index:80;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) max(3.5vw,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(3.5vw,env(safe-area-inset-left));background:radial-gradient(#ffffff0c 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(120deg,#24262c,#111218 64%);color:#faf8ed;touch-action:pan-y}
+#school.off{pointer-events:none}
+.schoolBoard{width:min(100%,1120px);margin:auto;display:grid;grid-template-columns:minmax(248px,30%) 1fr;gap:20px}
+.schoolBoard header,.schoolBoard footer,#courseTabs button,.manifest li,.schoolBoard header a{display:flex;align-items:center}
+.schoolBoard header,.schoolBoard footer{grid-column:1/-1;gap:16px}
+.schoolBoard header a{font:900 23px Orbit;justify-content:center;background:#292a30;border:2px solid #06080b;color:#fafaf2;border-radius:50%;box-shadow:0 3px #070809;text-decoration:none;width:46px;height:46px}
+.schoolBoard header h1,.manifest h2{font:900 clamp(24px,3vw,38px)/1.2 ZenShip;margin:0;transform:skew(-7deg);letter-spacing:-.05em}
+.schoolBoard header small,.schoolBoard small{font:900 17px Flight,ZenShip;letter-spacing:.08em;color:var(--paint)}
+.schoolBoard header span{margin-left:auto;color:#c7c9d1}
+#courseTotal{font:900 26px Flight;color:var(--cy)}
+#courseTabs{display:grid;gap:10px}
+#courseTabs button{padding:12px 6%;text-align:left;gap:16px;position:relative;isolation:isolate;border-radius:18px;background:linear-gradient(112deg,#383a43,#23252a);border:2px solid #0b0c10;box-shadow:0 4px #08090b,inset 0 2px #ffffff13;transition:background .16s var(--e)}
+#courseTabs button[aria-pressed=true]{background:var(--tone);color:#111216}
+#courseTabs button[aria-pressed=true]:after{content:'';position:absolute;right:-10px;top:calc(50% - 9px);width:18px;height:18px;transform:rotate(45deg);background:var(--tone)}
+#courseTabs button span{display:grid;place-items:center;background:var(--tone);border:3px solid #0d0e12;box-shadow:0 3px #11121a;border-radius:14px;width:clamp(44px,6vw,60px);aspect-ratio:1;rotate:-7deg;transition:rotate .2s var(--e)}
+#courseTabs button svg{width:82%}
+#courseTabs button[aria-pressed=true] span{background:#fefbe9;rotate:5deg}
+#courseTabs button small{display:block;color:var(--tone);font-size:14px}
+#courseTabs button[aria-pressed=true] small{color:#14161b}
+#courseTabs button strong{display:block;font-size:clamp(16px,1.65vw,20px);letter-spacing:-.04em;transform:skew(-6deg);white-space:nowrap}
+#courseTabs button b{position:absolute;top:4px;right:6px;font:900 16px/21px Orbit;background:#16191e;color:#c2ff27;width:21px;text-align:center;border-radius:50%}
+#coursePane{overflow:hidden;position:relative;border:3px solid #090a0c;border-radius:24px;box-shadow:0 5px #060709,inset 0 2px #ffffff18;background:#212328;display:grid;grid-template-rows:minmax(170px,1fr) auto}
+.blueprint{position:relative;isolation:isolate;background:linear-gradient(90deg,#ffffff07 1px,transparent 1px) 0 0/24px 24px,linear-gradient(#ffffff07 1px,transparent 1px) 0 0/24px 24px,#12141a;overflow:hidden}
+.blueprint:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(122deg,var(--paint) 0 16px,transparent 16px 26px);clip-path:polygon(0 0,24% 0,0 100%,73% 100%,100% 0,100% 100%,0 100%);opacity:.09}
+.blueprint svg{position:absolute;inset:5%;width:90%;height:90%;animation:fieldIn .27s var(--e)}
+.blueprint small{position:absolute;left:12px;top:10px;font-size:12px;writing-mode:vertical-rl;color:#9c9fa8}
+.sonar{animation:sonar 1.8s ease-out infinite}
+@keyframes sonar{0%{opacity:.9;scale:.4}80%,100%{opacity:0;scale:2.2}}
+@keyframes fieldIn{from{scale:.92;opacity:.5;filter:brightness(1.8)}}
+.manifest{padding:16px 5% 20px;border-top:3px solid var(--paint)}
+.manifest h2{margin:1px 0 14px;animation:skim .23s var(--e)}
+.manifest ol{list-style:none;padding:0;margin:0}
+.manifest li{gap:10px;padding:6px 0;font-size:clamp(14px,1.55vw,18px);font-weight:900}
+.manifest li+li{border-top:1px solid #ffffff16}
+.manifest li:before{content:'';width:9px;height:9px;rotate:45deg;background:var(--paint)}
+.manifest li span{margin-left:auto;color:#cdd1da;font-size:.86em}
+.schoolBoard footer p{margin:0 auto 0 3px;color:#d3d5de;font-size:15px;font-weight:700}
+.schoolBoard footer button{border-radius:40px;transform:skew(-6deg);flex-shrink:0;padding:10px 24px;font:900 19px ZenShip;box-shadow:0 4px #060708}
+#courseGo{background:var(--paint);color:#101115;border:2px solid #0a0a0d}
+#school :is(button,a):active{translate:0 3px;box-shadow:none;filter:brightness(.87)}
+#school.graduated .manifest small{background:var(--paint);border-radius:8px;color:#101115;padding:2px 10px;display:inline-block;animation:fieldIn .22s var(--e)}
+#school.graduated h2{margin-top:6px}
+@media(hover:hover){#courseTabs button:hover,.schoolBoard header a:hover{border-color:white}}
+@media(max-width:750px),(max-height:620px){
+ .schoolBoard{gap:12px}
+ .schoolBoard header,.schoolBoard footer{gap:10px}
+ .schoolBoard header a{width:40px;height:40px}
+ .schoolBoard header h1,#courseTotal{font-size:23px}
+ .schoolBoard footer p{font-size:13px}
+ .schoolBoard footer button{padding:6px 15px;font-size:15px}
+ .manifest{padding:9px 14px 11px}
+ .manifest h2{font-size:20px;margin:2px 0 6px}
+ .manifest li{padding:4px 0;gap:7px;font-size:14px}
+ .manifest li span{font-size:12px}
+ .manifest small{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ #school{padding-block:8px}
+ .schoolBoard{grid-template-columns:minmax(168px,27%) 1fr;gap:9px 14px}
+ #courseTabs{gap:6px}
+ #courseTabs button{padding:3px 8px;min-height:42px;gap:8px;border-radius:12px}
+ #courseTabs button span{width:31px;border-width:2px;border-radius:8px;box-shadow:0 1px #111}
+ #courseTabs button strong{font-size:14px}
+ #courseTabs button small,.blueprint small{display:none}
+ #courseTabs button b{font-size:11px;line-height:15px;width:15px;top:1px;right:1px}
+ #coursePane{grid-template-columns:42% 1fr;grid-template-rows:auto;align-items:stretch}
+ .manifest{border:0;border-left:2px solid var(--paint);align-self:center}
+ .manifest li{flex-wrap:wrap;gap:0 6px;line-height:1.25}
+ .manifest li span{width:100%;padding-left:16px}
+ .schoolBoard footer p{font-size:12px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #school{padding-inline:4%}
+ .schoolBoard{grid-template-columns:100%}
+ .schoolBoard header small,#courseTabs button div{display:none}
+ #courseTabs{grid-template-columns:repeat(5,1fr);gap:6px}
+ #courseTabs button{justify-content:center;padding:8px 0;border-radius:14px}
+ #courseTabs button span{width:min(10vw,44px);border-width:2px;border-radius:10px}
+ #courseTabs button[aria-pressed=true]:after{right:calc(50% - 6px);top:auto;bottom:-6px;width:12px;height:12px}
+ #coursePane{grid-template-rows:clamp(130px,30vh,310px) auto}
+ .schoolBoard footer{flex-wrap:wrap}
+ .schoolBoard footer p{width:100%;text-align:center}
+ .schoolBoard footer button{flex:1;white-space:nowrap;padding:9px 6px;font-size:14px}
+ .manifest li{font-size:clamp(12px,3.7vw,17px)}
+}
+@media(max-width:610px) and (orientation:landscape){
+ .schoolBoard header small{display:none}
+ .schoolBoard{gap:6px 12px}
+ #coursePane{grid-template-columns:36% 1fr}
+ #courseTabs button{min-height:38px}
+ .manifest{padding:5px}
+ .manifest li{font-size:12px}
+ .schoolBoard footer button{font-size:13px;padding:6px 11px}
+}
+@media(prefers-reduced-motion:reduce){#school *,#hud #aWalk:before,#hud #guide .gl:before{animation:none!important;transition:none!important}}

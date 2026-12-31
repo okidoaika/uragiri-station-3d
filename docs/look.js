@@ -181,10 +181,11 @@ function animateSuit(u,t,w,moving,op){
  for(const m of u.palette.values())m.opacity=op;
  for(const rotor of u.rotors)rotor.rotation.y=t*6;
  u.led.opacity=op;u.shadow.visible=op===1;
- u.head.rotation.z=.035*Math.sin(t*2.25);
- u.eyes.forEach(a=>a.scale.y=(t%4.8)<.12?.028:.173);
+ u.head.rotation.z=.038*Math.tanh(1.4*Math.sin(t*2.25-.35));
+ const blink=Math.max(0,1-Math.abs(t%4.8-.11)/.105);
+ u.eyes.forEach(a=>a.scale.y=.173-.145*blink*blink);
  u.arms.forEach((a,i)=>a.rotation.x=(i?1:-1)*(moving?.56*Math.sin(w):.07*Math.sin(t*2-.4)));
- u.body.scale.y=.84+.025*Math.sin(t*2);
+ u.body.scale.y=.835+.027*Math.tanh(1.45*Math.sin(t*2));
 }
 function buildObservatory(scene){
  const group=new THREE.Group();group.position.set(32,0,2);scene.add(group);
@@ -274,7 +275,11 @@ function titleStage(renderer){
    pivot.position.set(cx+size*(x+.023*Math.sin(phase*.73)),cy+size*(y+.06*Math.sin(phase)),i?-1:1);
    pivot.rotation.set([.08,.22,-.17][i]+.06*Math.cos(phase),[-.39,-.62,.49][i]+.14*Math.sin(phase*.56),[-.21,.38,.47][i]+.075*Math.sin(phase-.8));
    animateSuit(u,t+i*1.43,0,false,1);u.shadow.visible=false;
-   const wave=Math.pow(Math.max(0,Math.sin(phase*.66)),3);
+   const beat=(phase*.66)%(Math.PI*2);
+   const prep=Math.max(0,1-Math.abs(beat-.36)/.36);
+   const lift=Math.min(1,Math.max(0,(beat-.36)/.52));
+   const release=Math.min(1,Math.max(0,(beat-2.03)/.94));
+   const wave=lift*lift*(3-2*lift)*(1-release*release*(3-2*release))-.115*prep;
    u.head.rotation.y=.19*Math.sin(phase-.55)-(i?0:.36*hover);
    u.head.rotation.x=.08*Math.sin(phase-.82)+(i?0:.12*hover);
    u.head.position.y=1.3+.025*Math.sin(phase-.33);

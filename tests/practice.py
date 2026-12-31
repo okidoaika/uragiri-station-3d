@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         navigator.mediaDevices.getUserMedia=()=>{window.micCalls++;throw Error('unexpected mic')};""")
     p.set_default_timeout(30000)
     p.goto(base)
-    assert 'VER. 0.6' in p.inner_text('.serial')
+    assert p.is_visible('#bPractice')
     p.tap('#bPractice')
     p.wait_for_selector('#rack .unit')
     p.set_default_timeout(20000)
@@ -42,6 +42,7 @@ with sync_playwright() as pw:
     tap('[data-id="11"]')
     assert p.inner_text('#miss')=='ミス 1'
     enter_code()
+    p.wait_for_selector('#record')
     assert '復習に追加' in p.inner_text('#record')
     tap('#list'); p.wait_for_selector('#hub')
     p.reload()
@@ -76,14 +77,14 @@ with sync_playwright() as pw:
     enter_code()
     tap('#next')
     goal=int(p.inner_text('.sum').split('/')[1].split()[0])
-    combo=next(c for c in itertools.combinations(range(1,7),3) if sum(c)==goal)
+    combo=next(c for c in itertools.combinations(range(1,9),3) if sum(c)==goal)
     for n in combo:
         p.get_by_role('button',name='＋'+str(n)).tap()
     tap('#next')
     labels=p.locator('.keys button').all_text_contents()
-    for i in range(4):
+    for i in range(5):
         tap(f'[data-id="{i}"]')
-        tap(f'[data-id="{labels.index(labels[i],4)}"]')
+        tap(f'[data-id="{labels.index(labels[i],5)}"]')
     tap('#next')
     p.wait_for_timeout(350)
     r=p.locator('.panelPad').bounding_box()

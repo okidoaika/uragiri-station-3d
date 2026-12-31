@@ -117,7 +117,8 @@ function hangar(canvas,label,send){
    animateSuit(u,animate?t+i:1,row.walk,moving,1);
    const elapsed=t-p.wave;
    const hello=elapsed>=0&&elapsed<1.08;
-   const lift=hello?Math.min(1,elapsed*8,(1.08-elapsed)*7):0;
+   const ramp=hello?Math.min(1,Math.max(0,(elapsed-.07)*5),(1.08-elapsed)*3.7):0;
+   const lift=ramp*ramp*(3-2*ramp)-.08*Math.max(0,1-Math.abs(elapsed-.07)/.07);
    u.arms[1].rotation.z=lift*(2.45+(animate?.4*Math.sin(elapsed*19):0));
    u.head.rotation.x=-.19;
    if(hello&&!moving)m.rotation.y=0;

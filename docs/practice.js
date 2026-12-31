@@ -4,36 +4,36 @@ const names={wires:'配線を直す',swipe:'カード認証',simon:'原子炉を
 const tips={
  wires:'上の端子から、同じ形の下の端子へ。線が交差しても大丈夫。',
  swipe:'カードをつかみ、「いち」と数えながら右へスライド。',
- simon:'光った位置を順番に覚えよう。最初は3個、次は5個。',
+ simon:'光った位置を順番に覚えよう。最初は4個、次は6個。',
  numbers:'目標から選んだ数を引いてみよう。もう一度押すと閉じます。',
- fill:'一番下まで押したら上端まで戻そう。指を離さず続けて3往復。',
+ fill:'白い帯に重ねるたびに次の目標が現れます。途中の高さにも注目。',
  pour:'右への引き幅が小さいほどゆっくり注げます。',
  align:'軸の中心から少し離れた位置で円を描いてみよう。',
- calib:'3回成功で完了。迷ったら次に針が戻ってくるのを待とう。',
+ calib:'4回成功で完了。迷ったら次に針が戻ってくるのを待とう。',
  chart:'リングごとに指を離せます。星に当たったら直前のリングから再開。',
  steer:'短く噴射して微調整。中央の目盛りと平行になったら手を離そう。',
- aster:'移動する岩を6個狙おう。中央を飛ぶ衛星に注意。',
+ aster:'移動する岩を9個狙おう。中央を飛ぶ衛星に注意。',
  leaves:'網の端に残った葉も忘れずに。大きくジグザグにこすろう。',
  divert:'パネルを押すたびに90度回転。左の電源からつなげよう。',
  accept:'縦線の真下に受電器を先回りさせよう。だんだん加速します。',
  trash:'ゴミをつかんで投入口に向けて弾こう。速さより向きが大切。',
- inspect:'分析は12秒。終わったら中央のマークが違う検体を探そう。',
+ inspect:'分析は12秒。終わったら正常値から外れた2本を探そう。',
  scan:'顔の帯を別の段へドラッグすると入れ替わります。輪郭を手がかりに。',
- shield:'上下の段は独立しています。片方の段から順にそろえよう。',
+ shield:'左右から4枚をはめよう。白い影が置ける位置。置いた装甲はタップで戻せます。',
  download:'空いている場所から対角にドラッグ。青い印の中心を全部囲もう。',
  upload:'長い信号は、押しているキーが「長い」に変わってから離そう。',
- switches:'各レバーのつまみをつかみ、矢印の先へ動かそう。',
+ switches:'1番から順につまみをつかみ、矢印の先へ動かそう。',
  hand:'練習では相手が自動で応答します。途中で離したら最初から。',
  code:'5桁を左から入力。間違えたら「消去」で打ち直せます。',
- dial:'波形が重なるところで少し待とう。周波数は2回変わります。'
+ dial:'波形が重なるところで少し待とう。目標は3回変わります。'
 };
 const types=Object.keys(names),repair=types.slice(20);
-const key='space-spy.training.v1';
+const key='space-spy.training.v2';
 const stats={};
 let audible=true,ac,bus,filter='all',lastY=0;
 try{
  const data=JSON.parse(localStorage.getItem(key));
- audible=data?.audio!==false;
+ audible=(data?.audio??JSON.parse(localStorage.getItem('space-spy.training.v1'))?.audio)!==false;
  for(const id of types){
   const r=data?.stats?.[id];
   if(r)stats[id]={best:Number.isFinite(r.best)&&r.best>0?r.best:0,count:Math.max(0,Number(r.count)||0),review:!!r.review}
@@ -150,12 +150,14 @@ function done(c){
  save();updateCount();
  if(course)scores.push({type:c.type,ms,miss:c.miss});
  $('#time').textContent=fmt(ms);
- task.classList.add('ok');$('#tbody').inert=true;
- $('#coach').hidden=true;$('#result').hidden=false;
+ $('#reset').hidden=course;
+ cadence.clear(task,()=>current===c,()=>sound.done(),()=>{
+ $('#coach').hidden=true;
+ $('#result').hidden=false;
  $('#record').textContent=(improved?(r.count===1?'初クリア！':'自己ベスト更新！'):'BEST '+fmt(r.best)+' 秒')+'　'+(c.miss?'復習に追加':'ノーミス')+'　通算 '+r.count+' 回';
  $('#next').textContent=course&&scores.length===queue.length?'結果を見る　\ue10f':!course&&queue.length===1?'一覧へ　\ue10f':'次の種目　\ue10f';
- $('#again').hidden=course;$('#reset').hidden=course;
- sound.done()
+ $('#again').hidden=course
+ })
 }
 function start(type,retry=false){
  const carry=retry&&course?current:null;
@@ -184,10 +186,10 @@ $('#again').onclick=$('#reset').onclick=()=>{sound.click();start(current.type,tr
 $('#next').onclick=()=>{
  if(!course&&queue.length===1)return leave();
  if(course&&scores.length===queue.length){
-  stop();view('summary');sound.win();
+  stop();view('summary');cadence.cut(true);setTimeout(()=>{if(!$('#summary').hidden)sound.win()},190);
   const total=scores.reduce((sum,r)=>sum+r.ms,0);
   $('#total').textContent=fmt(total)+' 秒　／　ミス '+scores.reduce((sum,r)=>sum+r.miss,0);
-  $('#score').innerHTML=scores.map(r=>'<div>'+practiceIcon(r.type)+'<strong>'+names[r.type]+'</strong><span>ミス '+r.miss+'</span><b>'+fmt(r.ms)+' 秒</b></div>').join('');
+  $('#score').innerHTML=scores.map((r,i)=>'<div style="--i:'+i+'">'+practiceIcon(r.type)+'<strong>'+names[r.type]+'</strong><span>ミス '+r.miss+'</span><b>'+fmt(r.ms)+' 秒</b></div>').join('');
   return
  }
  const id=course?queue[scores.length]:queue[(queue.indexOf(current.type)+1)%queue.length];
