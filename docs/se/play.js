@@ -1,6 +1,11 @@
-// One decoded sound sprite. The voice stream never goes through this bus.
-function effects(context,output,enabled){
- const raw=fetch('se/kit.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+// One decoded effects bus. Voice keeps its own gain and is never ducked.
+const effectsUrl=new URL('kit.mp3?v=8',document.currentScript.src);
+function effects(context,output,enabled,preview=false){
+ const raw=fetch(effectsUrl).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+ const last=new Map();
+ const spacing={click:.04,tick:.042,vote:.09,msg:.08,wrong:.105,wipe:.093,jet:.07,lock:.4};
+ const foreground=new Set(['report','meeting','win','lose','done','stage','fix','strike','down','sab','trigger']);
+ const background=new Set(['soft','step','click','msg','alarm','vote','wipe']);
  let pending,buffer,duck=0;
  function unlock(){
   const a=context();if(!a)return;
@@ -12,20 +17,26 @@ function effects(context,output,enabled){
   if(!enabled())return;
   const a=unlock();if(!a)return;
   if(!buffer){const start=performance.now();pending.then(b=>{if(b&&performance.now()-start<220)play(id,n,pan)});return}
-  const [offset,duration]=cues[id],t=a.currentTime;
-  if(['report','win','lose','done','zap','sab'].includes(id))duck=t+.45;
-  let level=({step:.27,soft:.24,click:.65,tick:.62,msg:.52,alarm:.73})[id]??1;
-  if(['vent','zap'].includes(id))level*=n;
-  if(t<duck&&level<.7)level*=.36;
+  const [offset,duration,,gain]=cues[id],t=a.currentTime;
+  if(!preview&&t-last.get(id)<spacing[id])return;
+  last.set(id,t);
+  if(foreground.has(id))duck=Math.max(duck,t+Math.min(duration,.7));
+  let level=gain;
+  if(id==='vent'||id==='zap')level*=n;
+  if(id==='alarm'&&!n)level*=.67;
+  if(!preview&&t<duck&&background.has(id))level*=.32;
   const src=a.createBufferSource(),g=a.createGain(),filter=a.createBiquadFilter();
   src.buffer=buffer;
-  const rate=(.975+Math.random()*.05)*(id==='tick'?1+.023*(n%6):id==='tone'?.86+n*.09:1);
-  src.playbackRate.value=rate;filter.frequency.value=9000+Math.random()*4500;
-  g.gain.value=level*(.92+.08*Math.random());
+  // Memory pads keep a consistent pitch per symbol.
+  const variance=.984+Math.random()*.032;
+  const rate=id==='tone'?.87+n*.085:variance*(id==='tick'?1+.022*(n%6):1);
+  src.playbackRate.value=rate;filter.frequency.value=10300+Math.random()*2900;
+  g.gain.value=level*(.94+.06*Math.random());
   src.connect(filter).connect(g);
   if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;g.connect(p).connect(output())}
   else g.connect(output());
-  src.start(t,offset,duration)
+  src.start(t,offset,duration);
+  return src
  }
  return Object.fromEntries(Object.keys(cues).map(id=>[id,(...args)=>play(id,...args)]))
 }

@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.7</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.8</footer>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -249,7 +249,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #tbody{min-height:0;display:flex;flex-direction:column;gap:8px}
 .adminmap{position:relative;height:min(300px,62vh)}
 </style>
-<div id="task" class="ov"><div class="tbox"><div class="thd"><div><b id="tTitle"></b><br><small id="tSub"></small></div><button class="x" id="tX" data-tip="閉じる（Esc）">&#xe106;</button></div><div id="tbody"></div></div></div>
+<div id="task" class="ov"><div class="tbox"><div class="thd"><div><b id="tTitle"></b><br><small id="tSub"></small></div><button class="x" id="tX" aria-label="閉じる" data-tip="閉じる（Esc）">&#xe106;</button></div><div id="tbody"></div></div></div>
 
 <style>
 #splash{z-index:45;background:rgba(40,0,6,.6)}
@@ -404,11 +404,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="motion.css?v=8">
 <link rel="stylesheet" href="navigation.css">
-<script src="se/index.js"></script><script src="se/play.js"></script><script src="controls.js"></script><script src="terminals.js"></script>
-<link rel="stylesheet" href="field.css"><link rel="stylesheet" href="cadence.css">
-<script src="practice-icons.js"></script><script src="field.js"></script>
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><script src="terminals.js?v=8"></script>
+<link rel="stylesheet" href="field.css"><link rel="stylesheet" href="cadence.css?v=8">
+<script src="practice-icons.js?v=8"></script><script src="field.js"></script>
 <script src="navigation.js"></script><script src="wayfinding.js"></script><script src="decks.js"></script>
 <script src="hangar.js"></script><script src="look.js"></script>
 <script>
@@ -1048,15 +1048,15 @@ function onEv(y,d){const me=P();
   burst(d.x,.8,d.z,'#7ff4ff',30,3);burst(d.x,.8,d.z,'#ffd23f',16,2.4);
   if(d.v===ME){closePanel();VIEW.cams=false;hideOv($('#camsOv'));$('#ventui').classList.remove('on');G.shake=.55;G.hs=.12*S.hitstop;showDead(k);
   const cut=$('#dead .cut');
-  setTimeout(()=>{if(isOn('#dead')&&cut.isConnected){SND.zap(1.2);vib([60,40,90])}},motionPref.matches||!S.anim?0:470)}
-  else if(d.k===ME){me.x=d.x;me.z=d.z;G.hs=.1*S.hitstop;G.shake=.55;flash('#ff2040',.35);SND.zap(1);vib(50);G.st.kills++}
+  setTimeout(()=>{if(isOn('#dead')&&cut.isConnected){SND.down();vib([60,40,90])}},motionPref.matches||!S.anim?0:470)}
+  else if(d.k===ME){me.x=d.x;me.z=d.z;G.hs=.1*S.hitstop;G.shake=.55;flash('#ff2040',.35);SND.strike();vib(50);G.st.kills++}
   else{const dp=Math.hypot(me.x-d.x,me.z-d.z);if(dp<14)SND.zap(clamp(1-dp/14,.1,.6),spatialPan(me,d.x,d.z))}
   if(MODE==='client'){k.x=k.tx=d.x;k.z=k.tz=d.z}updTaskList();return}
  if(y==='vent'){const e=G.ents[d.i],v=VENTS[d.v];if(MODE==='client'){e.x=e.tx=v.x;e.z=e.tz=v.z;e.inVent=d.op==='out'?null:v.i}
   const dp=Math.hypot(me.x-v.x,me.z-v.z);if(d.op!=='mv'&&dp<12&&(me.alive?los(me.x,me.z,v.x,v.z):true)){SND.vent(clamp(1-dp/12,.15,1),spatialPan(me,v.x,v.z));burst(v.x,.2,v.z,'#9aa6c0',10,1.5)}
   if(d.i===ME){if(d.op==='out')$('#ventui').classList.remove('on');else{me.x=v.x;me.z=v.z;if(d.op==='mv'){const c=roomC(rid[Math.floor(v.z)*W+Math.floor(v.x)]);me.yaw=Math.atan2(c.x-v.x,c.z-v.z)}renderVentUI()}}return}
- if(y==='sab'){SND.sab();toast('警告：'+SABS[d.k].name);if(MODE!=='client'){}applyLights();updTaskList();return}
- if(y==='fixed'){if(!MG.cur?.sab)SND.fix();toast(SABS[d.k].name+'を直した');if(MODE==='client')G.sab=null;applyLights();updTaskList();if(MG.cur&&MG.cur.sab){const c=MG.cur;mgDone(c)}return}
+ if(y==='sab'){G.alarmT=1;d.by===ME?SND.trigger():SND.sab();toast('警告：'+SABS[d.k].name);if(MODE!=='client'){}applyLights();updTaskList();return}
+ if(y==='fixed'){if(!MG.cur?.sab){if(me.role==='traitor')SND.blocked();else SND.fix()}toast(SABS[d.k].name+'を直した');if(MODE==='client')G.sab=null;applyLights();updTaskList();if(MG.cur&&MG.cur.sab){const c=MG.cur;mgDone(c)}return}
  if(y==='disc'){const e=G.ents[d.i];e.left=true;e.alive=false;e.m.visible=false;toast(d.name+' が切断しました');if(VM)renderCards();return}
  if(y==='mstart'){meetStartView(d);return}
  if(y==='mphase'){if(!VM)return;VM.ph=d.ph;VM.t=VM.T=d.T;if(!isOn('#meet'))buildMeet();else updMeetHUD();if(d.ph==='vote'){SND.bell()}return}
@@ -1289,7 +1289,7 @@ function meetStartView(d){const me=P();closePanel();closeCams();$('#sabm').class
  const c=G.ents[d.caller];const sp=$('#splash');sp.innerHTML=`<div>${podSVG(c.color)}<b>${d.body?'倒れた仲間を発見！':'緊急会議！'}</b><small>${esc(c.name)}が${d.body?'通報':'招集'}した</small></div>`;showOv(sp);
  const intro=VM;
  setTimeout(()=>{if(VM!==intro||VM.ph!=='intro')return;
-  if(d.body){SND.report();vib([80,60,80])}else{SND.bell();vib(80)}
+  if(d.body){SND.report();vib([80,60,80])}else{SND.meeting();vib(80)}
  },cadence.still()?0:205)
  setTimeout(()=>{if(VM===intro&&VM.ph==='intro')buildMeet()},1800*Math.max(.5,1))}
 function buildMeet(){if(!VM)return;$('#meetDebug').hidden=MODE!=='solo';hideOv($('#splash'));$('#mLog').innerHTML='';$('#mTitle').textContent=VM.body?'通報会議':'緊急会議';
@@ -1323,7 +1323,7 @@ $('#meetDebug').onclick=openConsole;
 $('#mSend').onclick=meetSay;$('#mIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();meetSay()}e.stopPropagation()});
 function sysMsg(t){const d=document.createElement('div');d.className='msg sys';d.textContent=t;d.dataset.tip=t;$('#mLog').append(d);$('#mLog').scrollTop=1e6}
 function addMsg(e,text,ghost){const d=document.createElement('div');d.className='msg'+(ghost?' gh':'');d.innerHTML=`${podSVG(e.color,!e.alive)}<div><b style="color:${e.color}">${esc(e.name)}${ghost?'（幽霊）':''}</b>　${esc(text)}</div>`;d.dataset.tip=e.name+'：'+text;$('#mLog').append(d);$('#mLog').scrollTop=1e6;SND.msg()}
-function showEject(d){hideOv($('#meet'));const el=$('#eject');const e=d.out!=null?G.ents[d.out]:null;$('#ejPod').innerHTML=e?podSVG(e.color):'';$('#ejT').textContent='';$('#ejS').textContent='';showOv(el);const voting=VM;setTimeout(()=>{if(VM===voting&&isOn('#eject'))SND.eject()},cadence.still()?0:160);VM.ej={txt:d.txt,sub:d.sub,t:0}}
+function showEject(d){hideOv($('#meet'));const el=$('#eject');const e=d.out!=null?G.ents[d.out]:null;$('#ejPod').innerHTML=e?podSVG(e.color):'';$('#ejT').textContent='';$('#ejS').textContent='';showOv(el);const voting=VM;setTimeout(()=>{if(VM===voting&&isOn('#eject'))e?SND.eject():SND.skip()},cadence.still()?0:160);VM.ej={txt:d.txt,sub:d.sub,t:0}}
 function ejectAnim(dt){const j=VM&&VM.ej;if(!j)return;j.t+=dt;const p=$('#ejPod');const k=Math.min(1,j.t/1);const e5=1-Math.pow(1-k,5);p.style.left=`calc(${-15+e5*60}% + ${j.t*14}px)`;p.style.transform=`rotate(${j.t*70}deg)`;const n=Math.floor(Math.max(0,j.t-.6)*16);$('#ejT').textContent=j.txt.slice(0,n);if(n>=j.txt.length)$('#ejS').textContent=j.sub}
 function meetEndView(d){cadence.cut(true);$('#mIn').blur();hideOv($('#eject'));hideOv($('#meet'));hideOv($('#splash'));VM=null;VMt.on=false;
  for(const[i,x,z,yaw]of d.p){const e=G.ents[i];if(!e)continue;if(i===ME&&!e.alive){e.x=BTN[0];e.z=BTN[1]+3}else{e.x=e.tx=x;e.z=e.tz=z;e.yaw=e.tyaw=yaw}}
@@ -1444,7 +1444,10 @@ function closePanel(){const c=MG.cur;if(!c)return;MG.cur=null;c.close&&c.close()
 function mgDone(c){
  if(MG.cur!==c||c.fin)return;
  c.fin=true;c.tick=null;c.key=null;
- cadence.clear($('#task'),()=>MG.cur===c,()=>{SND.done();vib(30)});
+ const job=c.ctx.t;
+ const next=job&&job.step+1<TD[job.d]?.st.length;
+ const cue=c.sab?(G.sab&&c.type==='code'?'stage':'fix'):next?'stage':'done';
+ cadence.clear($('#task'),()=>MG.cur===c,()=>{SND[cue]();vib(30)});
  if(c.ctx.onStep)c.ctx.onStep();
  setTimeout(()=>{if(MG.cur===c)closePanel()},cadence.still()?320:1050)
 }

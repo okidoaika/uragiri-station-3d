@@ -1,134 +1,34 @@
 const cues={
- "click": [
-  0.1,
-  0.16,
-  "決定",
-  "click:2 switch:4 impactSoft_medium:1"
- ],
- "tick": [
-  0.36,
-  0.18,
-  "端子接続",
-  "tick:2 impactGlass_light:1 toggle:2"
- ],
- "wrong": [
-  0.64,
-  0.34,
-  "やり直し",
-  "impactSoft_heavy:1 error:3 glitch:2"
- ],
- "done": [
-  1.08,
-  0.64,
-  "端末完了",
-  "switch:5 impactGlass_light:3 impactBell_heavy:0"
- ],
- "step": [
-  1.82,
-  0.24,
-  "通路",
-  "footstep_concrete:2 footstep_concrete:1 impactSoft_medium:2"
- ],
- "soft": [
-  2.16,
-  0.2,
-  "居住区",
-  "footstep_carpet:1 footstep_carpet:2 impactSoft_medium:1"
- ],
- "zap": [
-  2.46,
-  0.56,
-  "襲撃",
-  "impactPunch_heavy:2 explosionCrunch:2 glitch:3"
- ],
- "report": [
-  3.12,
-  0.9,
-  "通報",
-  "impactPlate_heavy:2 forceField:2 glitch:2"
- ],
- "bell": [
-  4.12,
-  0.74,
-  "投票開始",
-  "switch:3 impactBell_heavy:2 glass:4"
- ],
- "vote": [
-  4.96,
-  0.27,
-  "投票確定",
-  "click:3 impactWood_light:2 select:2"
- ],
- "msg": [
-  5.33,
-  0.2,
-  "チャット",
-  "pluck:1 drop:2 glass:1"
- ],
- "eject": [
-  5.63,
-  1.1,
-  "追放",
-  "doorOpen:1 thrusterFire:2 spaceEngineSmall:1"
- ],
- "alarm": [
-  6.83,
-  0.46,
-  "警告",
-  "glitch:1 forceField:2 computerNoise:1"
- ],
- "vent": [
-  7.39,
-  0.45,
-  "ベント",
-  "impactMetal_light:3 doorClose:2 impactTin_medium:0"
- ],
- "fix": [
-  7.94,
-  0.62,
-  "復旧",
-  "toggle:3 maximize:3 forceField:1"
- ],
- "sab": [
-  8.66,
-  0.76,
-  "妨害",
-  "glitch:2 doorClose:0 computerNoise:2"
- ],
- "win": [
-  9.52,
-  1.2,
-  "勝利",
-  "impactPlate_medium:2 impactBell_heavy:3 glass:2"
- ],
- "lose": [
-  10.82,
-  1.1,
-  "敗北",
-  "impactMetal_heavy:1 minimize:4 spaceEngineLow:1"
- ],
- "join": [
-  12.02,
-  0.36,
-  "入室",
-  "toggle:2 open:1 drop:3"
- ],
- "back": [
-  12.48,
-  0.24,
-  "戻る",
-  "back:2 close:1 scratch:2"
- ],
- "dress": [
-  12.82,
-  0.3,
-  "着せ替え",
-  "scratch:4 switch:6 impactSoft_medium:2"
- ],
- "tone": [
-  13.22,
-  0.26,
-  "記憶パネル",
-  "pluck:2 glass:3 tick:1"
- ]
+ tick:[0.1, 0.21, "小さな正解", 0.5, 0.0],
+ stage:[0.41, 0.47, "次の端末へ", 0.82, 0.54],
+ done:[0.98, 0.89, "タスク完了", 1, 1.34],
+ fix:[1.97, 0.82, "妨害を復旧", 0.96, 2.56],
+ win:[2.89, 1.65, "勝利・コース達成", 1, 3.71],
+ wrong:[4.64, 0.34, "入力ミス", 0.72, 5.69],
+ lose:[5.08, 1.35, "敗北", 0.88, 6.36],
+ click:[6.53, 0.15, "操作・決定", 0.48, 8.04],
+ back:[6.78, 0.215, "キャンセル", 0.52, 8.52],
+ join:[7.095, 0.36, "仲間が入室", 0.65, 9.065],
+ dress:[7.555, 0.3, "着替え", 0.59, 9.755],
+ msg:[7.955, 0.23, "メッセージ", 0.49, 10.385],
+ wipe:[8.285, 0.21, "フィルターを拭く", 0.31, 10.945],
+ jet:[8.595, 0.26, "操舵の噴射", 0.45, 11.485],
+ lock:[8.955, 0.37, "水平を保持", 0.62, 12.075],
+ tone:[9.425, 0.37, "記憶パネル", 0.65, 12.775],
+ step:[9.895, 0.245, "足音・金属床", 0.24, 13.475],
+ soft:[10.24, 0.22, "足音・居住区", 0.21, 14.05],
+ vent:[10.56, 0.41, "ベント開閉", 0.66, 14.6],
+ trigger:[11.07, 0.49, "妨害を発動", 0.79, 15.34],
+ sab:[11.66, 0.76, "妨害発生", 0.9, 16.16],
+ alarm:[12.52, 0.45, "妨害継続中", 0.47, 17.25],
+ blocked:[13.07, 0.48, "妨害を解除された", 0.68, 18.03],
+ strike:[13.65, 0.53, "襲撃を決める", 0.94, 18.84],
+ down:[14.28, 0.98, "襲撃を受ける", 1, 19.7],
+ zap:[15.36, 0.53, "近くの襲撃", 0.84, 21.01],
+ report:[15.99, 0.77, "通報", 0.9, 21.87],
+ meeting:[16.86, 0.71, "緊急招集", 0.85, 22.97],
+ bell:[17.67, 0.62, "投票開始", 0.71, 24.01],
+ vote:[18.39, 0.22, "投票確定", 0.57, 24.96],
+ skip:[18.71, 0.44, "追放なし", 0.65, 25.51],
+ eject:[19.25, 1.1, "追放", 0.82, 26.28]
 };

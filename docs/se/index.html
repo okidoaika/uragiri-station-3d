@@ -1,35 +1,67 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPACE SPY / SE試聴</title>
 <style>
 @font-face{font-family:Flight;src:url(../lib/barlow.woff2)}
-body{background:#111215;color:#f2f3f7;font:15px system-ui;margin:32px auto;padding:0 5vw;max-width:920px}
-h1{font:italic clamp(40px,9vw,88px)/1 Flight;margin:20px 0}
+body{background:#131417;color:#f2f3f7;font:15px system-ui;margin:26px auto;padding:0 5vw 50px;max-width:920px}
+h1{font:italic clamp(42px,10vw,82px)/1 Flight;margin:26px 0 12px}
 a,b{color:#c2ff27}
-audio{width:100%}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:24px 0}
-button{font:900 17px system-ui;color:white;border:0;background:#24262c;border-radius:16px;padding:14px;text-align:left;cursor:pointer}
-button:hover,button:focus{background:#363940}
-small{font-size:12px;font-weight:500;display:block;color:#ccc;margin-top:5px}
+header{position:sticky;top:0;padding:10px 0 14px;background:#131417;z-index:1}
+audio{width:100%;display:block;margin-top:10px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr));gap:9px}
+h2{font-size:17px;margin:28px 0 12px}
+button{font:900 16px system-ui;color:white;border:2px solid #36373d;background:#24262c;border-radius:14px;padding:13px 12px;text-align:left;cursor:pointer;user-select:none;touch-action:manipulation;transition:background .14s}
+button:focus-visible{outline:2px solid white}
+button:active,button.on{background:#c2ff27;color:#101115;border-color:#c2ff27}
+button.on b,button:active b{color:inherit}
+button b{font:21px Flight;padding-right:7px}
+footer{font-size:13px;color:#a6a7aa;margin-top:36px}
 </style>
-<a href="../">SPACE SPY</a>　<a href="../practice.html">端末を練習</a>
+<a href="../">SPACE SPY</a>　<a href="../practice.html">ミニゲーム練習</a>
 <h1>SOUND <b>CHECK</b></h1>
-<p>22種類を順番に再生。個別のボタンではゲームと同じ音の速度変化を確認できます。</p>
-<audio controls preload="metadata" src="demo.mp3"></audio>
+<p>全32音を順番に再生。ボタンで気になる音を聴き比べられます。</p>
+<header>
+<b id="status">再生する音を選んでください</b>
+<audio controls preload="metadata" src="demo.mp3?v=8"></audio>
+</header>
 <main></main>
-<p>Kenney / CC0　<a href="interface.txt">Interface Sounds</a>　<a href="impact.txt">Impact Sounds</a>　<a href="sci-fi.txt">Sci-Fi Sounds</a></p>
-<script src="index.js"></script>
+<footer>Kenney / CC0　<a href="interface.txt">Interface Sounds</a>　<a href="impact.txt">Impact Sounds</a>　<a href="sci-fi.txt">Sci-Fi Sounds</a><p>ガラスやスイッチなどの音に、自作の共鳴音と摩擦音を重ねています。個別再生ではゲームと同じ音量バランスを使用します。</p></footer>
+<script src="index.js?v=8"></script>
+<script src="play.js?v=8"></script>
 <script>
-let ctx,buf;
-const raw=fetch('kit.mp3').then(r=>r.arrayBuffer());
-Object.entries(cues).forEach(([key,[start,duration,label,files]],i)=>{
+const audio=document.querySelector('audio'),label=document.querySelector('#status');
+const keys=Object.keys(cues),buttons=[];
+let ctx,bus,section,active;
+const fx=effects(()=>{
+ if(!ctx){
+  ctx=new AudioContext();bus=ctx.createGain();bus.gain.value=.65;bus.connect(ctx.destination)
+ }
+ if(ctx.state==='suspended')ctx.resume();
+ return ctx
+},()=>bus,()=>true,true);
+function mark(i){
+ buttons.forEach((el,j)=>el.classList.toggle('on',i===j));
+ label.textContent=i<0?'再生する音を選んでください':buttons[i].textContent
+}
+const groups={tick:'成功と失敗',click:'メニューとロビー',wipe:'端末の操作',step:'移動',trigger:'妨害と襲撃',report:'会議と投票'};
+keys.forEach((key,i)=>{
+ if(groups[key]){
+  const h=document.createElement('h2');h.textContent=groups[key];
+  section=document.createElement('section');document.querySelector('main').append(h,section)
+ }
  const button=document.createElement('button');
- button.innerHTML='<b>PLAY　'+String(i+1).padStart(2,'0')+'</b>　'+label+'<small>'+files.replaceAll(' ',' / ')+'</small>';
- button.onclick=async()=>{
-  document.querySelector('audio').pause();
-  ctx??=new AudioContext();await ctx.resume();
-  buf??=await ctx.decodeAudioData((await raw).slice(0));
-  const src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=.975+Math.random()*.05;
-  const gain=ctx.createGain();gain.gain.value=.44;src.connect(gain).connect(ctx.destination);src.start(ctx.currentTime,start,duration)
- };document.querySelector('main').append(button)
+ button.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b> '+cues[key][2];
+ button.onclick=()=>{
+  audio.pause();active?.stop();mark(i);
+  active=fx[key]();
+  if(active)active.onended=e=>{if(e.target===active)mark(-1)};
+ };
+ section.append(button);buttons.push(button)
 });
-</script></html>
+audio.onplay=()=>{active?.stop();active=null};
+audio.ontimeupdate=()=>{if(!audio.paused)mark(keys.findLastIndex(k=>cues[k][4]<=audio.currentTime))};
+audio.onended=()=>mark(-1);
+</script>
+</html>

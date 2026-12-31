@@ -30,7 +30,6 @@
 #task .machine .keys button:active{transition:none}
 .bio .slice{height:20%}
 .bio .slice svg{height:500%!important}
-.machine .networkGrid .keys button{height:clamp(44px,9vh,72px)}
 .machine[data-unit=inspect] .keys button:disabled.lit{box-shadow:0 0 0 3px var(--cy);color:white!important}
 .machine[data-unit=upload] .sequence,.machine[data-unit=simon] .sequence{font-size:clamp(17px,5vw,24px);word-spacing:3px}
 #school .schoolBoard{animation:softFocus .26s ease-out}

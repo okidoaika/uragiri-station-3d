@@ -71,7 +71,7 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 
 ## 表現と素材
 - 日本語は [Zen Kaku Gothic New](https://github.com/googlefonts/zen-kakugothic)、英字とカウンターは [Barlow Condensed](https://github.com/jpt/barlow)。日本語はゲーム内文字を収録したサブセットで、入力された人名などは端末標準フォントでも補います。SIL OFL 1.1 の文書を docs/lib に同梱。
-- [22音の試聴と構成](docs/se/index.html)。Kenney の [Interface Sounds](https://opengameart.org/content/interface-sounds)、[Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds)、[Impact Sounds](https://kenney.nl/assets/impact-sounds) を使用。Impact は[配布ミラー](https://github.com/mge372585-png/kenney-audio-packs)から取得。各パック同梱の CC0 表示を確認し docs/se に保存。ファイル名末尾の番号は3桁で、例として switch:4 は switch_004.ogg を指します。各音は3素材をトリミング、速度変更して合成。プレイ中は音量、再生速度、フィルターを微調整します。
+- [32音の試聴と構成](docs/se/index.html)。Kenney の [Interface Sounds](https://opengameart.org/content/interface-sounds)、[Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds)、[Impact Sounds](https://kenney.nl/assets/impact-sounds) を使用。Impact は[配布ミラー](https://github.com/mge372585-png/kenney-audio-packs)から取得。各パック同梱の CC0 表示を確認し docs/se に保存。ファイル名末尾の番号は3桁で、例として switch:4 は switch_004.ogg を指します。各音は素材をトリミングし、アタック、共鳴や摩擦音、短い反射音を重ねて合成。プレイ中は音量、再生速度、フィルターを微調整します。
 - 任天堂「開発者に訊きました」[第2回](https://www.nintendo.com/jp/interview/aqmxa/02.html) の進行方向と表情の読み取りやすさを待機室の歩行と正面への復帰に、[第3回](https://www.nintendo.com/jp/interview/aqmxa/03.html) の難易度の考え方を端末の再挑戦時の手掛かりに反映。UIと空間の参考画面は [公式資料一覧](REFERENCES.md) に記録。
 
 ### テストの範囲
@@ -126,7 +126,7 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 
 |コース|端末と調整|
 |---|---|
-|船内の歩き方|配線5本、カード0.65～1.1秒、フィルター36枚の清掃|
+|船内の歩き方|配線5本、カード0.65～1.1秒、フィルターのくもりを面で拭き取る|
 |航行訓練|隕石9個、航路の障害物追加、操舵の水平維持1.1秒|
 |船内メンテナンス|投入口が段階的に狭まるゴミ排出、正常範囲を外れる検体2本、画像5分割、データ受信3組・送信7符号|
 |動力と燃料|ポンプの8段階の折り返し、注入71～83%、軸合わせ3回、起動の記憶4個と6個、圧力弁8個から3個を選ぶ|
@@ -138,3 +138,13 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 演出の出典とタイミングは [MOTION-SOURCES.md](MOTION-SOURCES.md) に記載。テストは既存のローカル配信で `python tests/field.py` を追加しました。端末までの歩行と衝突を検査し、到着後の成功通知を模擬して全コースを進めます。端末の正誤判定は `python tests/terminals.py` で別途検査します。
 
 実機ではスマホ縦横でコース選択、途中停止、到着時の操作、装甲の置き直し、完了音と印の同期を確認します。対戦時はPCとスマホで別々に参加し、原子炉の同期、途中切断、ミュート時のマイク解放、投票から決着までを確認します。
+
+## v0.8　端末の視認性と効果音
+
+- [フィルター掃除](https://okidoaika.github.io/uragiri-station-3d/practice.html#leaves) は白い部分を拭きます。見える面の透明度から進捗を計算し、同じ場所の往復は重複加算しません。端のわずかな残りを許容し、96%で完了します。
+- [操舵を安定](https://okidoaika.github.io/uragiri-station-3d/practice.html#steer) は左右のボタンを押し、水平線と翼がそろう直前に離します。角度が±約5度以内で手を離すと水平を保ち、1.1秒で完了。端末の描画速度に合わせて慣性を計算します。
+- [電力を回す](https://okidoaika.github.io/uragiri-station-3d/practice.html#divert) は盤面の縦横比を固定し、入力と出力の記号を最上段の中心に合わせました。
+- [32音の試聴](https://okidoaika.github.io/uragiri-station-3d/se/) はゲーム内と同じ音源を使います。全音の順次再生は標準速度、個別ボタンではゲームと同様に再生速度に若干の変化がつきます。再構築には上記CC0素材3パックのOGGを1ディレクトリにまとめ、NumPy、SciPy、FFmpeg を用意し、リポジトリ直下から `python tools/soundbank.py 素材ディレクトリ` を実行してください。
+- `python tests/viewports.py` は練習・試合の24種を13サイズで開き、はみ出し、端末のスクロール、丸いバルブと配管の比率を検査します。`python tests/feedback.py` は音源のデコード、全32音の再生要求、掃除と操舵の判定とSEの順序を検査します。どちらも上記のローカル配信を使います。
+
+実機ではスマホ縦で清掃を始め、途中で横向きにして拭いた位置が保たれるか確認。続いて電力盤の四隅と中央のタッチ、操舵で手を離したときの慣性、音量を落としたときの正解・失敗・勝利音の区別を確認してください。

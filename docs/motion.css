@@ -145,8 +145,6 @@ body:has(#dead.on:not(.off)) #hud{visibility:hidden}
 .machine[data-unit=chart] button{width:46px;height:46px;min-height:0;position:relative;place-self:center;border-radius:50%;margin:9px}
 .machine[data-unit=chart] .keys button.lit{box-shadow:0 0 0 5px #c2ff272e}
 .machine[data-unit=aster] .keys button:not(:disabled){background:radial-gradient(#fc9d4826,transparent);border-radius:50%;border:1px dashed #c1936344;box-shadow:none}
-.machine[data-unit=leaves] .keys button{background:repeating-linear-gradient(0deg,#10292d 0 5px,#15383d 5px 8px)}
-.machine[data-unit=leaves] .keys button.lit{background:#77efc8}
 .machine[data-unit=shield] .keys button{clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);border-radius:0}
 .machine[data-unit=switches] .keys button:before{content:'\e11a ';margin-right:5px}
 .machine[data-unit=switches] .keys button.lit:before{content:'\e119 '}
@@ -164,7 +162,6 @@ body:has(#dead.on:not(.off)) #hud{visibility:hidden}
 #meetDebug[hidden],#consoleOpen[hidden]{display:none}
 #meetDebug{flex:none;padding:0 12px}
 .flight{font:900 18px monospace;letter-spacing:.06em;text-align:center;color:var(--cy)}
-.machine[data-unit=leaves] .keys .target{color:#ffe97f;font-size:22px}
 .machine[data-unit=aster] .keys .target{color:#ff875b;animation:driftRock 1.4s infinite alternate ease-in-out}
 @keyframes driftRock{to{translate:0 -4px;rotate:12deg}}
 .machine[data-unit=aster] .keys button:not(.target,.lit){color:#93d9ff}
@@ -241,11 +238,10 @@ html body{font-weight:700}
 }
 @media(max-width:660px){
  #lobby .lbody{grid-template-columns:1fr;grid-template-rows:minmax(300px,1.2fr) minmax(238px,1fr)}
- #lobby.fit .lbody{grid-template-rows:1fr}
+ #lobby.fit .lbody{grid-template-rows:minmax(0,1fr)}
  #hats{grid-template-columns:repeat(3,1fr)}
  #lobby.fit #floor{max-height:75vw}
- #lobby.fit .lb{height:auto}
- #lobby.fit .lbody{grid-template-rows:calc(75vw + 120px)}
+ #lobby.fit .lb{height:min(100%,calc(75vw + 180px))}
  #lobby .cpu{font-size:12px}
 }
 .machine{isolation:isolate;position:relative;background:#101114;border-radius:16px}
@@ -318,13 +314,14 @@ button,button *{-webkit-tap-highlight-color:transparent}
 .machine .panelPad{width:100%;max-width:min(100%,65vh);height:auto;display:block;justify-self:center;border-radius:12px;touch-action:none;cursor:crosshair}
 .machine .device:has(.panelPad){padding:5px;background:#252c3b}
 .machine .sum{font:900 23px Flight;text-align:center;color:var(--accent)}
-.machine[data-unit=numbers] .keys button{border-radius:50%;width:clamp(44px,9vh,70px);aspect-ratio:1;justify-self:center;background:#284656;color:white;border:4px solid #5baedc}
+.machine[data-unit=numbers] .keys button{border-radius:50%;min-height:0;width:clamp(44px,9vh,70px);aspect-ratio:1;justify-self:center;background:#284656;color:white;border:4px solid #5baedc}
 .machine[data-unit=numbers] .keys button.lit{background:var(--accent);border-color:#fff}
-.networkGrid{display:grid;grid-template-columns:30px 1fr 30px;align-items:start;text-align:center;color:var(--accent)}
-.networkGrid b{font-size:22px;padding-top:12px}
-.networkGrid .keys{gap:4px}
-.networkGrid .keys button{height:clamp(52px,10vh,76px);padding:0;display:grid;place-items:stretch;color:#8c99b0}
-.networkGrid svg{width:100%;height:100%;stroke:currentColor;stroke-width:9;fill:currentColor;stroke-linecap:round}
+/* Bound the whole board by both axes. The source and destination sit on row 1. */
+.networkGrid{--board:clamp(140px,100dvh - 206px,266px);width:min(100%,calc(var(--board) + 60px));margin:auto;display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:start;text-align:center;color:var(--accent)}
+.networkGrid b{font-size:22px;display:grid;align-items:center;height:calc((100% - 8px)/3)}
+.networkGrid .keys{gap:4px;aspect-ratio:1;grid-template-rows:repeat(3,minmax(0,1fr))}
+.networkGrid .keys button{min-height:0;padding:0;display:grid;place-items:stretch;color:#8c99b0;overflow:hidden}
+.networkGrid svg{width:100%;height:100%;min-height:0;stroke:currentColor;stroke-width:9;fill:currentColor;stroke-linecap:round}
 .networkGrid .keys button.livePort{color:var(--cy);background:#263720;border-color:#93b855}
 .machine[data-unit=upload] .sequence{white-space:nowrap}
 .machine .wire-gap{pointer-events:none}
@@ -342,9 +339,6 @@ button,button *{-webkit-tap-highlight-color:transparent}
 .bio.reading:after{content:'';position:absolute;left:0;top:0;width:100%;height:4px;box-shadow:0 0 16px #baff28;background:var(--cy);animation:scanline .8s ease-in-out 2 alternate}
 .machine[data-unit=inspect] .keys:has(button:nth-child(2)) button{background:linear-gradient(to bottom,#c1e9f944 40%,#18c9ad88 40%);border:3px solid #92c4dc;border-top:9px solid #f6d387;border-radius:4px 4px 24px 24px;height:clamp(70px,16vh,120px);color:white}
 .machine[data-unit=numbers] .keys button{white-space:nowrap;padding:0;line-height:1;font-size:clamp(16px,3vh,24px)}
-.machine .networkGrid{width:min(100%,330px);margin:auto}
-.machine .networkGrid .keys button{height:clamp(54px,12vh,85px)}
-.machine .networkGrid .keys button.livePort{color:var(--cy);background:#263720;border-color:#93b855}
 .syncPair{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0}
 .syncPair b{width:60px;aspect-ratio:1;border:4px double #808594;border-radius:50%;display:grid;place-items:center}
 .syncPair i{width:24%;height:6px;background:repeating-linear-gradient(90deg,#606876 0 6px,transparent 6px 12px)}
@@ -407,4 +401,18 @@ button,button *{-webkit-tap-highlight-color:transparent}
 @media(max-width:360px),(max-height:370px){
  #launch .play{font-size:14px;gap:3%}
  #launch .play small:after{margin-left:5px}
+}
+
+/* Keep all terminal controls in view on short landscape screens. */
+#tX{display:grid;place-items:center;font-family:Orbit;color:#fff}
+@media(orientation:landscape) and (max-height:390px){
+ #task.ov .tbox{padding:4px 8px;gap:3px}
+ #task.ov .thd>div{display:flex;align-items:baseline;gap:10px}
+ #task.ov .thd br{display:none}
+ #task.ov .machine,#task.ov .device{padding:4px;gap:4px}
+ #task.ov .machine output{display:grid;place-content:center;min-height:3.4em;padding:3px;font-size:12px}
+ #task.ov .machine .panelPad{max-width:min(100%,max(234px,calc(200dvh - 388px)))}
+ #task.ov .machine .bio{height:clamp(118px,100dvh - 195px,154px)}
+ #task.ov .machine .scope svg{height:46px}
+ #task.ov .machine .networkGrid{--board:clamp(140px,100dvh - 193px,194px)}
 }

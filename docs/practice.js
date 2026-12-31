@@ -11,9 +11,9 @@ const tips={
  align:'軸の中心から少し離れた位置で円を描いてみよう。',
  calib:'4回成功で完了。迷ったら次に針が戻ってくるのを待とう。',
  chart:'リングごとに指を離せます。星に当たったら直前のリングから再開。',
- steer:'短く噴射して微調整。中央の目盛りと平行になったら手を離そう。',
+ steer:'短く噴射して微調整。水平に近づいたら手を離して1.1秒キープ。',
  aster:'移動する岩を9個狙おう。中央を飛ぶ衛星に注意。',
- leaves:'網の端に残った葉も忘れずに。大きくジグザグにこすろう。',
+ leaves:'白いところを大きくジグザグになぞろう。',
  divert:'パネルを押すたびに90度回転。左の電源からつなげよう。',
  accept:'縦線の真下に受電器を先回りさせよう。だんだん加速します。',
  trash:'ゴミをつかんで投入口に向けて弾こう。速さより向きが大切。',
@@ -151,7 +151,7 @@ function done(c){
  if(course)scores.push({type:c.type,ms,miss:c.miss});
  $('#time').textContent=fmt(ms);
  $('#reset').hidden=course;
- cadence.clear(task,()=>current===c,()=>sound.done(),()=>{
+ cadence.clear(task,()=>current===c,()=>['switches','hand','code','dial'].includes(c.type)?sound.fix():sound.done(),()=>{
  $('#coach').hidden=true;
  $('#result').hidden=false;
  $('#record').textContent=(improved?(r.count===1?'初クリア！':'自己ベスト更新！'):'BEST '+fmt(r.best)+' 秒')+'　'+(c.miss?'復習に追加':'ノーミス')+'　通算 '+r.count+' 回';
