@@ -419,7 +419,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>
 {
 const VER=4;
-const PAGES_URL='https://okidoaika.github.io/uragiri-station-3d/';
+const PAGES_URL='https://space-spy.largemap33.chatgpt.site/';
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -854,7 +854,7 @@ $('#fitting').onclick=()=>{
 };
 function showLobby(){linkPhase(0);hatPage=Math.floor(hatID(S.hat)/6);bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();
  if(MODE!=='solo')lchat(null,'ロビーは全員通話。ボイスに参加すると、離れていても話せます。');
- const u=PAGES_URL.startsWith(location.origin)||location.protocol==='https:'?location.origin+location.pathname+'?room='+Net.code:PAGES_URL+'?room='+Net.code;$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
+ const u=PAGES_URL+'?room='+encodeURIComponent(Net.code);$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
 let lchatLog=[];
 function lchat(pl,text){const d=document.createElement('div');if(!pl){d.className='sys';d.textContent=text}else{d.innerHTML=`<b style="color:${colOf(pl.ci)}">${esc(pl.name)}</b>　${esc(text)}`}d.dataset.tip=(pl?pl.name+'：':'')+text;$('#lChat').append(d);$('#lChat').scrollTop=1e6;if(pl)SND.msg()}
 function renderLobby(){const host=MODE==='host';const me=Net.players.find(p=>p.id===Net.myId);
