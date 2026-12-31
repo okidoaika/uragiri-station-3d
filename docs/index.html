@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.9</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.10</footer>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -454,7 +454,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="hangar.js"></script><script src="look.js?v=10"></script>
 <script>
 {
-const VER=4;
+const VER=5;
 const PAGES_URL='https://space-spy.largemap33.chatgpt.site/';
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
@@ -640,7 +640,7 @@ const podSVG=(c,dead,cls='')=>`<svg style="--phase:-${(parseInt(c.slice(-2),16)|
 const colOf=c=>COLORS[c%COLORS.length][1];
 let MODE='solo',ME=0;
 let G=blankG();
-function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sab:null,time:0,hs:0,shake:0,taskDone:0,reportedDone:0,taskTotal:0,emergT:0,sabCd:0,st:{kills:0,tasks:0,votes:0,goodVotes:0,meetings:0},camsOn:0}}
+function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sab:null,time:0,hs:0,shake:0,taskDone:0,reportedDone:0,reportedTotal:0,ballotId:0,taskTotal:0,emergT:0,sabCd:0,st:{kills:0,tasks:0,choices:[],votes:0,goodVotes:0,meetings:0},camsOn:0}}
 const P=()=>G.ents[ME];
 function mkEnt(i,name,ci,role,ctl,peer,hat=ci%3){const color=colOf(ci);hat=hatID(hat);const m=podModel(color,hat);scene.add(m);const lb=makeLabel(name,'#ffffff',1,true);lb.position.y=2.07;m.add(lb);
  return{i,name,ci,hat,color,role,ctl,peer:peer||null,alive:true,left:false,x:BTN[0],z:BTN[1],tx:BTN[0],tz:BTN[1],tyaw:0,yaw:0,pitch:0,m,lb,tasks:[],state:'idle',path:[],think:Math.random()*.3,killCd:0,emerg:RU.emerg,seen:[],lastSeen:{},susp:{},trust:{},witness:null,ventSaw:null,walk:0,hist:[],histT:0,inVent:null,kills:0,stuckT:0,lx:0,lz:0,ghostT:0,moving:false,watching:false}}
@@ -770,7 +770,9 @@ function hRecv(c,d){if(!d||typeof d!=='object')return;const id=c.peer;const _p=N
  if(d.t==='pos'){if(G.meet||e.inVent!=null)return;const x=+d.x,z=+d.z;if(!isFinite(x)||!isFinite(z))return;if(!e.alive||canStand(x,z,.25)){e.x=x;e.z=z}e.yaw=+d.yaw||0;e.moving=!!d.mv;return}
  if(d.t==='act')hAct(e,d.k,d)}
 function hDrop(id){const pl=Net.players.find(p=>p.id===id);delete Net.conns[id];VC.drop(id);if(!pl)return;Net.players=Net.players.filter(p=>p!==pl);lchat(null,pl.name+' が退出しました');bcast({t:'chat',sys:pl.name+' が退出しました'});pushLobby();
- if(Net.inGame){const e=G.ents.find(x=>x.peer===id);if(e&&!e.left){e.left=true;if(e.role==='crew'){const u=e.tasks.filter(t=>!t.done).length;G.taskTotal-=u}if(e.alive){e.alive=false;e.m.visible=false}emitEv('disc',{i:e.i,name:e.name});if(G.meet){delete G.meet.votes[e.i]}hCheckWin()}}}
+ if(Net.inGame){const e=G.ents.find(x=>x.peer===id);if(e&&!e.left){e.left=true;if(e.role==='crew'){const u=e.tasks.filter(t=>!t.done).length;G.taskTotal-=u}const restart=e.alive&&G.meet?.phase==='vote';
+ e.alive=false;e.m.visible=false;emitEv('disc',{i:e.i,name:e.name});hCheckWin();
+ if(restart&&!G.over)beginVote(true)}}}
 function cRecv(d){if(!d||typeof d!=='object')return;Net.hseen=now();
  if(d.t==='wave'&&!Net.inGame){const p=Net.players.find(p=>p.id===d.id);if(p)p.wave=now();return}
  if(d.t==='walk'&&!Net.inGame){const p=Net.players.find(p=>p.id===d.id);if(p&&p.id!==Net.myId)p.dock=dockPoint(d.x,d.z);return}
@@ -925,6 +927,7 @@ function hNewGame(humans,bots,soloRole){clearWorld();closePanel();
  while(ti.length<tn)ti.push(pool.shift());ti.forEach(i=>roles[i]='traitor');
  for(let i=0;i<n;i++){const h=humans[i];const e=h?mkEnt(i,h.name,h.ci,roles[i],i===0?'local':'remote',h.id,h.hat):mkEnt(i,names[i]||'CPU'+i,freeC[i-humans.length]??i,roles[i],'bot');
   const a=i/n*Math.PI*2+Math.PI;e.x=e.tx=BTN[0]+Math.sin(a)*2.4;e.z=e.tz=BTN[1]+Math.cos(a)*2.4;e.yaw=a;e.killCd=Math.min(15,RU.killCd);e.tasks=assignTasks(RU.tasks);if(e.role==='crew')G.taskTotal+=e.tasks.length;G.ents.push(e)}
+ G.reportedTotal=G.taskTotal;
  const meta=G.ents.map(e=>[e.name,e.ci,e.peer,e.hat]);
  G.ents.forEach(e=>{if(e.ctl!=='remote')return;const mates=e.role==='traitor'?G.ents.filter(o=>o.role==='traitor').map(o=>o.i):[];hsend(e.peer,{t:'start',me:e.i,meta,role:e.role,mates,tasks:e.tasks.map(t=>[t.d,t.loc]),rules:RU,pos:G.ents.map(o=>[o.x,o.z,o.yaw])})});
  ME=0;G.mates=G.ents.filter(o=>o.role==='traitor').map(o=>o.i);afterStart()}
@@ -941,13 +944,13 @@ function hUpdate(dt){
  G.camsOn=G.ents.some(e=>e.watching&&e.alive)?1:0;
  if(MODE==='host'){Net.snapT=(Net.snapT||0)-dt;if(Net.snapT<=0){Net.snapT=1/12;for(const e of G.ents)if(e.ctl==='remote'&&!e.left)hsend(e.peer,snapFor(e))}}}
 function snapFor(e){return{t:'snap',tm:G.time,e:G.ents.map(o=>[o.i,+o.x.toFixed(2),+o.z.toFixed(2),+o.yaw.toFixed(2),(o.alive?1:0)|(o.inVent!=null?2:0)|(o.moving||o.path&&o.path.length&&o.state!=='doing'?8:0)|(o.left?16:0)]),
- b:G.bodies.map(b=>[b.pid,b.x,b.z,b.ry]),s:G.sab?{k:G.sab.kind,t:G.sab.t,T:G.sab.T,f:G.sab.fixed,c:G.sab.code,h:G.sab.h.map(x=>G.time-x<.5)}:null,td:G.reportedDone,tt:G.taskTotal,et:G.emergT,sc:G.sabCd,me:{kc:e.killCd,em:e.emerg,iv:e.inVent,al:e.alive},cam:G.camsOn}}
+ b:G.bodies.map(b=>[b.pid,b.x,b.z,b.ry]),s:G.sab?{k:G.sab.kind,t:G.sab.t,T:G.sab.T,f:G.sab.fixed,c:G.sab.code,h:G.sab.h.map(x=>G.time-x<.5)}:null,td:G.reportedDone,tt:G.reportedTotal,et:G.emergT,sc:G.sabCd,me:{kc:e.killCd,em:e.emerg,iv:e.inVent,al:e.alive},cam:G.camsOn}}
 function applySnap(s){if(!G.started&&!isOn('#reveal'))return;G.time=s.tm;
  for(const[i,x,z,yaw,f]of s.e){const o=G.ents[i];if(!o)continue;o.alive=!!(f&1);o.left=!!(f&16);if(i!==ME)o.inVent=(f&2)?(o.inVent??-1):null;if(i!==ME){o.tx=x;o.tz=z;o.tyaw=yaw;o.moving=!!(f&8);if(Math.hypot(o.x-x,o.z-z)>6){o.x=x;o.z=z}}}
  const me=P();me.killCd=s.me.kc;me.emerg=s.me.em;me.alive=s.me.al;if(s.me.iv==null&&me.inVent!=null){me.inVent=null;$('#ventui').classList.remove('on')}else if(s.me.iv!=null)me.inVent=s.me.iv;
  const key=s.b.map(b=>b[0]).join(',');if(key!==G.bkey){G.bkey=key;for(const b of G.bodies)scene.remove(b.m);G.bodies=s.b.map(([pid,x,z,ry])=>mkBodyMesh(pid,x,z,ry))}
  const wasL=lightsOut(),wasC=commsOut();G.sab=s.s?{kind:s.s.k,t:s.s.t,T:s.s.T,fixed:s.s.f,code:s.s.c,hh:s.s.h}:null;if(wasL!==lightsOut())applyLights();if(wasC!==commsOut())updTaskList();
- G.reportedDone=G.taskDone=s.td;G.taskTotal=s.tt;G.emergT=s.et;G.sabCd=s.sc;G.camsOn=s.cam}
+ G.reportedDone=G.taskDone=s.td;G.reportedTotal=G.taskTotal=s.tt;G.emergT=s.et;G.sabCd=s.sc;G.camsOn=s.cam}
 function mkBodyMesh(pid,x,z,ry){const v=G.ents[pid];const m=podModel(v.color,v.hat);const ud=m.userData;m.rotation.set(0,ry,Math.PI/2);m.position.set(x,.33,z);ud.shadow.visible=false;ud.head.position.set(.1,1.5,.25);ud.head.rotation.z=.8;scene.add(m);return{pid,x,z,ry,m,t:G.time}}
 function hKill(k,v){if(!v.alive||!k.alive)return;
  v.alive=false;v.state='dead';v.watching=false;k.x=v.x;k.z=v.z;k.killCd=RU.killCd;k.kills++;
@@ -958,7 +961,7 @@ function hKill(k,v){if(!v.alive||!k.alive)return;
  emitEv('kill',{k:k.i,v:v.i,x:v.x,z:v.z});hCheckWin()}
 function emergWhy(e){if(G.sab)return '妨害中は緊急ボタンを押せない';if(e.emerg<=0)return '緊急会議の回数を使い切った';if(G.emergT>0)return `緊急ボタンはあと${Math.ceil(G.emergT)}秒で使える`;return ''}
 function hAct(e,k,d){if(G.over||!G.started&&k!=='say')return;
- if(G.meet){if(k==='vote')hVote(e,d.tg);else if(k==='say')hSay(e,String(d.text||'').slice(0,60),d.claim);return}
+ if(G.meet){if(k==='vote'&&(e.ctl!=='remote'||d.ballotId===G.ballotId))hVote(e,d.tg);else if(k==='say')hSay(e,String(d.text||'').slice(0,60),d.claim);return}
  if(k==='kill'){const t=G.ents[d.tg];if(!t||e.role!=='traitor'||!e.alive||e.inVent!=null||e.killCd>0||!t.alive||t.role==='traitor'||t.inVent!=null||dist(e,t)>RU.killDist+.9)return;hKill(e,t);return}
  if(k==='rep'){const b=G.bodies.find(x=>x.pid===d.pid);if(!b||!e.alive||dist(e,b)>RU.reportDist+1.2)return;hStartMeeting(e,b);return}
  if(k==='btn'){if(!e.alive||Math.hypot(e.x-BTN[0],e.z-BTN[1])>2.8||emergWhy(e))return;hStartMeeting(e,null);return}
@@ -1027,9 +1030,9 @@ function traitorThink(b,vis,B){
 const W8={kill:70,vent:65,near:22,sus:14,alibi:-30};
 function hStartMeeting(caller,body){if(G.meet||G.over)return;
  for(const e of G.ents){if(e.inVent!=null)e.inVent=null;e.watching=false}
- G.reportedDone=G.taskDone;if(!body)caller.emerg--;G.sab=null;
+ G.reportedDone=G.taskDone;G.reportedTotal=G.taskTotal;if(!body)caller.emerg--;G.sab=null;
  G.meet={caller:caller.i,body,claims:[],votes:{},phase:'intro',t:1.8,T:1.8,sched:[],reacted:new Set()};
- emitEv('mstart',{caller:caller.i,body:body?{pid:body.pid,x:body.x,z:body.z}:null,others:G.bodies.filter(b=>b!==body).map(b=>b.pid)})}
+ emitEv('mstart',{td:G.reportedDone,tt:G.reportedTotal,caller:caller.i,body:body?{pid:body.pid,x:body.x,z:body.z}:null,others:G.bodies.filter(b=>b!==body).map(b=>b.pid)})}
 function hMeetTick(dt){const M=G.meet;M.t-=dt;
  for(let i=M.sched.length-1;i>=0;i--){const s=M.sched[i];s.at-=dt;if(s.at<=0){M.sched.splice(i,1);s.fn()}}
  if(M.phase==='intro'&&M.t<=0){genTalk();if(RU.discuss>0)setPh('discuss',RU.discuss);else beginVote()}
@@ -1037,7 +1040,7 @@ function hMeetTick(dt){const M=G.meet;M.t-=dt;
  else if(M.phase==='vote'){const al=alive();if(al.every(e=>M.votes[e.i]!==undefined)&&!M.allV){M.allV=true;M.t=Math.min(M.t,1.2)}if(M.t<=0)hReveal()}
  else if(M.phase==='reveal'&&M.t<=0)hEject();
  else if(M.phase==='eject'&&M.t<=0)hEndMeeting()}
-function setPh(ph,T){const M=G.meet;M.phase=ph;M.t=M.T=T;emitEv('mphase',{ph,T})}
+function setPh(ph,T){const M=G.meet;M.phase=ph;M.t=M.T=T;emitEv('mphase',{ph,T,ballotId:G.ballotId})}
 function later(at,fn){G.meet&&G.meet.sched.push({at,fn})}
 function post(e,text,claim){const M=G.meet;if(!M)return;emitEv('msg',{i:e.i,text,g:!e.alive});if(claim&&e.alive){claim.from=e.i;M.claims.push(claim);react(claim)}}
 function hSay(e,text,claim){if(!text)return;if(claim&&(typeof claim!=='object'||!G.ents[claim.target]||!W8[claim.type]&&claim.type!=='sus'))claim=null;if(!claim)claim=parseClaim(text,e);post(e,text,claim?{type:claim.type,target:claim.target}:null)}
@@ -1070,9 +1073,13 @@ function react(c){const M=G.meet,X=G.ents[c.target],S2=G.ents[c.from];if(!X||!S2
  if(c.type!=='alibi'&&M.body){const wit=alive().filter(b=>b.ctl==='bot'&&b.role==='crew'&&b!==X&&b!==S2&&bodyWin(b,M.body).some(s=>s.id===X.i&&Math.hypot(s.x-M.body.x,s.z-M.body.z)>12));
   if(wit.length&&Math.random()<.7){const w=wit[0];if(c.type==='kill'||c.type==='vent')w.trust[S2.i]=Math.min(w.trust[S2.i]??.7,.2);later(rnd(2,3.4),()=>{if(w.alive)post(w,`${X.name}はそのとき${roomWhen(w,M.body.t)}で一緒だったよ`,{type:'alibi',target:X.i})})}}
 }
-function beginVote(){setPh('vote',RU.vote);emitEv('msg',{sys:'投票の時間です'});
- for(const b of alive().filter(e=>e.ctl==='bot')){later(rnd(1.5,Math.max(2,Math.min(RU.vote*.6,14))),()=>{if(!G.meet||G.meet.phase!=='vote')return;const t=decide(b);if(t!=='skip'&&Math.random()<RU.talk/250)post(b,`${G.ents[t].name}に入れる`);hVote(b,t)})}}
-function hVote(e,t){const M=G.meet;if(!M||M.phase!=='vote'||M.votes[e.i]!==undefined||!e.alive)return;if(t!=='skip'&&(!G.ents[t]||!G.ents[t].alive))return;M.votes[e.i]=t;emitEv('voted',{i:e.i})}
+function beginVote(restart=false){
+ const M=G.meet,id=++G.ballotId;
+ M.votes={};M.allV=false;
+ setPh('vote',restart?Math.max(15,M.t):RU.vote);
+ emitEv('msg',{sys:restart?'退出者が出たため再投票です。もう一度選んでください':'投票の時間です'});
+ for(const b of alive().filter(e=>e.ctl==='bot')){later(rnd(1.5,Math.max(2,Math.min(RU.vote*.6,14))),()=>{if(G.meet!==M||M.phase!=='vote'||G.ballotId!==id||!b.alive)return;const t=decide(b);if(!RU.anon&&t!=='skip'&&Math.random()<RU.talk/250)post(b,`${G.ents[t].name}に入れる`);hVote(b,t)})}}
+function hVote(e,t){const M=G.meet;if(!M||M.phase!=='vote'||M.votes[e.i]!==undefined||!e.alive)return;if(t!=='skip'&&(!Number.isInteger(t)||t===e.i||!G.ents[t]?.alive))return;M.votes[e.i]=t;emitEv('voted',{i:e.i})}
 function decide(b){const M=G.meet,B=BOT();const cands=alive().filter(e=>e!==b);
  if(b.role==='traitor'){let best=null,bs=-1e9;for(const x of cands){if(x.role==='traitor')continue;let s=0;for(const c of M.claims)if(c.target===x.i)s+=W8[c.type]*.7;s+=rnd(-B.noise,B.noise);if(s>bs){bs=s;best=x}}return best&&bs>B.thr*.75?best.i:'skip'}
  let best=null,bs=-1e9;for(const x of cands){let s=b.susp[x.i]||0;for(const c of M.claims){if(c.target!==x.i||c.from===b.i)continue;const tr=b.trust[c.from]??(G.ents[c.from].ctl==='bot'?.7:.6);s+=W8[c.type]*tr}s+=rnd(-B.noise,B.noise);if(s>bs){bs=s;best=x}}
@@ -1110,14 +1117,20 @@ function onEv(y,d){const me=P();
   if(d.i===ME){if(d.op==='out')$('#ventui').classList.remove('on');else{me.x=v.x;me.z=v.z;if(d.op==='mv'){const c=roomC(rid[Math.floor(v.z)*W+Math.floor(v.x)]);me.yaw=Math.atan2(c.x-v.x,c.z-v.z)}renderVentUI()}}return}
  if(y==='sab'){G.alarmT=1;d.by===ME?SND.trigger():SND.sab();toast('警告：'+SABS[d.k].name);if(MODE!=='client'){}applyLights();updTaskList();return}
  if(y==='fixed'){if(!MG.cur?.sab){if(me.role==='traitor')SND.blocked();else SND.fix()}toast(SABS[d.k].name+'を直した');if(MODE==='client')G.sab=null;applyLights();updTaskList();if(MG.cur&&MG.cur.sab){const c=MG.cur;mgDone(c)}return}
- if(y==='disc'){const e=G.ents[d.i];e.left=true;e.alive=false;e.m.visible=false;toast(d.name+' が切断しました');if(VM)renderCards();return}
- if(y==='mstart'){meetStartView(d);return}
- if(y==='mphase'){if(!VM)return;VM.ph=d.ph;VM.t=VM.T=d.T;if(!isOn('#meet'))buildMeet();else updMeetHUD();if(d.ph==='vote'){SND.bell()}return}
+ if(y==='disc'){const e=G.ents[d.i];e.left=true;e.alive=false;e.m.visible=false;toast(d.name+' が切断しました');if(VM){if(VM.sel===d.i)VM.sel=null;renderCards()}return}
+ if(y==='mstart'){G.reportedDone=d.td;G.reportedTotal=d.tt;meetStartView(d);return}
+ if(y==='mphase'){if(!VM)return;
+  if(d.ph==='vote'){
+   VM.restart=VM.ph==='vote';VM.ballotId=d.ballotId;VM.voted.clear();VM.myVote=null;
+   if(VM.restart){VM.sel=null;renderCards();toast('退出者が出たため再投票です')}
+  }
+  VM.ph=d.ph;VM.t=VM.T=d.T;if(!isOn('#meet'))buildMeet();else updMeetHUD();if(d.ph==='vote'){SND.bell()}return}
  if(y==='msg'){if(!VM)return;if(d.sys)return sysMsg(d.sys);if(d.g&&me.alive)return;const e=G.ents[d.i];addMsg(e,d.text,d.g);if(e.ctl==='bot')speak(d.text);return}
- if(y==='voted'){if(!VM)return;VM.voted.add(d.i);SND.vote();if(d.i===ME&&VM.myVote!=null&&VM.myVote!=='skip'&&G.ents[VM.myVote].role==='traitor')G.st.goodVotes++;
+ if(y==='voted'){if(!VM)return;VM.voted.add(d.i);SND.vote();
   const flag=$('#mCards [data-i="'+d.i+'"] .vd');if(flag)flag.textContent='投票済み';
   updMeetHUD();return}
- if(y==='reveal'){if(!VM)return;VM.ph='reveal';VM.votes=d.votes;VM.missed=new Set(d.missed||[]);VM.out=d.out;VM.tie=d.tie;renderCards();sysMsg('開票！');SND.vote();return}
+ if(y==='reveal'){if(!VM)return;if(VM.voted.has(ME)&&Number.isInteger(VM.myVote))G.st.choices.push(VM.myVote);
+  VM.ph='reveal';VM.votes=d.votes;VM.missed=new Set(d.missed||[]);VM.out=d.out;VM.tie=d.tie;renderCards();sysMsg('開票！');SND.vote();return}
  if(y==='eject'){if(!VM)return;VM.ph='eject';if(d.out!=null){const e=G.ents[d.out];e.alive=false;e.m.visible=false}showEject(d);return}
  if(y==='mend'){meetEndView(d);return}
  if(y==='over'){overView(d);return}}
@@ -1407,15 +1420,19 @@ function updMeetHUD(){if(!VM)return;const me=P();
  const progress=$('#mProgress');
  if(progress&&VM.ph==='vote'){
   const voters=alive(),count=voters.filter(e=>VM.voted.has(e.i)).length;
-  const txt='投票済み '+count+' / '+voters.length;
+  const txt=(VM.restart?'再投票　':'')+'投票済み '+count+' / '+voters.length;
   progress.hidden=false;if(progress.textContent!==txt)progress.textContent=txt
  }
- const voted=VM.voted.has(ME);const canVote=me.alive&&VM.ph==='vote'&&!voted;
+ const voted=VM.voted.has(ME);const canVote=me.alive&&VM.ph==='vote'&&!voted&&VM.myVote==null;
  $('#mVote').disabled=!canVote||!hasSel;$('#mSkip').disabled=!canVote;$('#mVote').textContent=hasSel?G.ents[VM.sel].name+'に投票':'投票する';
- let why='';if(!me.alive)why='幽霊は投票できない（見守ろう）';else if(VM.ph==='discuss')why=`投票まであと${Math.ceil(VM.t)}秒。カードを選んで発言できる`;else if(VM.ph==='vote'&&voted)why=VM.myVote==='skip'?'スキップに投票済み':(G.ents[VM.myVote]?.name||'')+' に投票済み';else if(VM.ph==='vote'&&!hasSel)why='カードを選んで投票、またはスキップ';$('#mWhy').textContent=why;
+ let why='';if(!me.alive)why='幽霊は投票できない（見守ろう）';else if(VM.ph==='discuss')why=`投票まであと${Math.ceil(VM.t)}秒。カードを選んで発言できる`;else if(VM.ph==='vote'&&voted)why=VM.myVote==='skip'?'スキップに投票済み':(G.ents[VM.myVote]?.name||'')+' に投票済み';else if(VM.ph==='vote'&&VM.myVote!=null)why='投票を送信中';else if(VM.ph==='vote'&&!hasSel)why='カードを選んで投票、またはスキップ';$('#mWhy').textContent=why;
  document.querySelectorAll('#mCards .card').forEach(c=>{const p=c.dataset.p;c.classList.toggle('talk',!!p&&VC.speaking(p))})}
-$('#mVote').onclick=()=>{if(!VM||VM.sel==null)return;VM.myVote=VM.sel;req('vote',{tg:VM.sel});G.st.votes++};
-$('#mSkip').onclick=()=>{if(VM){VM.myVote='skip';req('vote',{tg:'skip'})}};
+function submitVote(tg){
+ if(!VM||VM.ph!=='vote'||VM.myVote!=null||!P().alive||tg==null)return;
+ VM.myVote=tg;updMeetHUD();req('vote',{tg,ballotId:VM.ballotId})
+}
+$('#mVote').onclick=()=>submitVote(VM?.sel);
+$('#mSkip').onclick=()=>submitVote('skip');
 function meetSay(){const i=$('#mIn'),t=i.value.trim().slice(0,60);if(!t||!VM)return;i.value='';if(t.startsWith('/')){const error=runCommand(t);if(error)toast(error);return}req('say',{text:t})}
 $('#mSend').insertAdjacentHTML('afterend','<button class="btn" id="meetDebug" aria-label="デバッグ">/</button>');
 $('#meetDebug').onclick=openConsole;
@@ -1428,7 +1445,10 @@ function meetEndView(d){cadence.cut(true);$('#mIn').blur();hideOv($('#eject'));h
  for(const[i,x,z,yaw]of d.p){const e=G.ents[i];if(!e)continue;if(i===ME&&!e.alive){e.x=BTN[0];e.z=BTN[1]+3}else{e.x=e.tx=x;e.z=e.tz=z;e.yaw=e.tyaw=yaw}}
  const me=P();me.pitch=0;if(MODE==='client'){for(const b of G.bodies)scene.remove(b.m);G.bodies=[];G.bkey=''}
  updTaskList();if(!isTouch)$('#hint').classList.add('on')}
-function overView(d){const ended=G,finishing=!!MG.cur?.fin;G.over=true;unlock();if(!finishing)closePanel();closeCams();VM=null;VMt.on=false;d.roles.forEach((r,i)=>{if(G.ents[i])G.ents[i].role=r});const me=P(),win=me.role===d.team;
+function overView(d){
+ G.st.votes=G.st.choices.length;
+ G.st.goodVotes=G.st.choices.filter(i=>d.roles[i]==='traitor').length;
+ const ended=G,finishing=!!MG.cur?.fin;G.over=true;unlock();if(!finishing)closePanel();closeCams();VM=null;VMt.on=false;d.roles.forEach((r,i)=>{if(G.ents[i])G.ents[i].role=r});const me=P(),win=me.role===d.team;
  setTimeout(()=>{if(G!==ended)return;closePanel();['#meet','#eject','#splash','#dead'].forEach(s=>hideOv($(s)));setTimeout(()=>{if(G===ended&&isOn('#result'))win?SND.win():SND.lose()},cadence.still()?0:205);const tm=Math.floor(now()-(G.st.t0||now()));const el=$('#result');const myDone=me.tasks.filter(t=>t.done).length;
  el.innerHTML=`<div class="mb"><p style="margin:0;color:var(--dim)">${esc(d.why)}</p><h2 style="color:${d.team==='crew'?'var(--cy)':'var(--red)'}">${d.team==='crew'?'クルーの勝利':'裏切り者の勝利'}</h2><p style="font-size:18px;margin:2px 0 6px"><b>${win?'あなたの勝ち！':'あなたの負け…'}</b>（${me.role==='traitor'?'裏切り者':'クルー'}）</p>
  <div class="stats"><div><small>プレイ時間</small><b>${Math.floor(tm/60)}分${tm%60}秒</b></div><div><small>${me.role==='traitor'?'キル数':'自分のタスク'}</small><b>${me.role==='traitor'?G.st.kills:myDone+' / '+me.tasks.length}</b></div><div><small>全体タスク</small><b>${d.td} / ${d.tt}</b></div><div><small>会議の回数</small><b>${G.st.meetings}</b></div><div><small>${me.role==='traitor'?'投票した回数':'裏切り者に投票'}</small><b>${me.role==='traitor'?G.st.votes:G.st.goodVotes+' / '+G.st.votes}</b></div><div><small>生存</small><b>${me.alive?'生き残った':'倒された'}</b></div></div>
@@ -1439,12 +1459,12 @@ function overView(d){const ended=G,finishing=!!MG.cur?.fin;G.over=true;unlock();
 /* ===== HUD ===== */
 let hudT=0;
 function updTaskList(){const oldBar=$('#tasks .tbar u'),oldWidth=oldBar?.style.width;
- const me=P();if(!me)return;const tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i)&&e.i!==ME);const done=G.field?G.taskDone:G.reportedDone;const pct=G.taskTotal?done/G.taskTotal:0;
+ const me=P();if(!me)return;const tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i)&&e.i!==ME);const done=G.field?G.taskDone:G.reportedDone;const total=G.field?G.taskTotal:G.reportedTotal;const pct=total?done/total:0;
  const list=commsOut()&&me.alive?`<li class="s">通信妨害中：タスクが表示できない</li>`:me.tasks.map((t,i)=>{const d=TD[t.d];let extra='';if(t.ins&&!t.done){const r=t.ins.end-now();extra=r>0?`（あと${Math.ceil(r)}秒）`:'（結果が出た）'}return`<li data-task="${i}" class="${t.done?'d':t.step>0||t.ins?'p':''}" data-tip="${esc(taskLabel(t)+extra+(tr?'（偽タスク・ふりをするだけ）':''))}">${esc(taskLabel(t))}${extra}</li>`}).join('');
- $('#tasks').innerHTML=`<h3><span class="role ${tr?'t':''}">${G.field?'船内実習':tr?'裏切り者':'クルー'}${me.alive?'':'（幽霊）'}</span><span style="color:var(--dim);font-weight:500">${G.field?G.taskDone+'/'+G.taskTotal:'会議時'}　${commsOut()?"—":Math.round(pct*100)+"%"}</span></h3><div class="tbar" data-tip="全員のタスク ${Math.round(pct*100)}%（${done}/${G.taskTotal}）"><u style="width:${commsOut()?0:pct*100}%"></u></div>
+ $('#tasks').innerHTML=`<h3><span class="role ${tr?'t':''}">${G.field?'船内実習':tr?'裏切り者':'クルー'}${me.alive?'':'（幽霊）'}</span><span style="color:var(--dim);font-weight:500">${G.field?G.taskDone+'/'+G.taskTotal:'会議時'}　${commsOut()?"—":Math.round(pct*100)+"%"}</span></h3><div class="tbar" data-tip="全員のタスク ${Math.round(pct*100)}%（${done}/${total}）"><u style="width:${commsOut()?0:pct*100}%"></u></div>
  <ul>${G.sab?`<li class="s" data-tip="${esc(SABS[G.sab.kind].how)}">修理：${esc(SABS[G.sab.kind].how)}</li>`:''}${list}</ul>${tr?`<div class="mate">${mates.length?'仲間：'+esc(mates.map(e=>e.name+(e.alive?'':'（\ue105）')).join('、')):'仲間はいない（ひとり）'}</div><div style="font-size:.8em;color:var(--dim)">タスクは偽物。ふりをして紛れよう</div>`:''}`;
  delete $('#tasks').dataset.current;const bar=$('#tasks .tbar u');
- $('#tasks').dataset.score=done+'/'+G.taskTotal;
+ $('#tasks').dataset.score=done+'/'+total;
  if(oldWidth&&bar.style.width!==oldWidth&&S.anim&&!motionPref.matches){
   bar.animate([{width:oldWidth},{width:bar.style.width}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
  }
@@ -1508,7 +1528,7 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
  if(hudT<=0){hudT=.25;
  if(MG.cur?.sab&&!MG.cur.fin&&G.sab?.fixed[MG.cur.ctx.i]){closePanel();toast('この端末は復旧済みです')}
  const sector=$('#sector'),room=roomAt(me.x,me.z);
- if(sector.textContent!==room){sector.textContent=room;if(S.anim&&!motionPref.matches)sector.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],220)}if(S.minimap)drawMap($('#mini'),false);if(isOn('#map'))refreshPlan(me);if($('#tasks').dataset.score!==(G.field?G.taskDone:G.reportedDone)+'/'+G.taskTotal||me.tasks.some(t=>t.ins&&!t.done))updTaskList();
+ if(sector.textContent!==room){sector.textContent=room;if(S.anim&&!motionPref.matches)sector.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],220)}if(S.minimap)drawMap($('#mini'),false);if(isOn('#map'))refreshPlan(me);if($('#tasks').dataset.score!==(G.field?G.taskDone:G.reportedDone)+'/'+(G.field?G.taskTotal:G.reportedTotal)||me.tasks.some(t=>t.ins&&!t.done))updTaskList();
   const net=$('#net');if(MODE==='client'){net.style.display='block';net.textContent=`通信 ${Net.rtt}ms`;net.style.color=Net.rtt>250?'#ffb3bb':''}else if(MODE==='host'){net.style.display='block';net.textContent='ホスト';}else net.style.display='none';
   const sp=[];if(MODE!=='solo'){if(VC.speaking(Net.myId))sp.push(me);for(const id in VC.calls){if(VC.speaking(id)){const e=G.ents.find(x=>x.peer===id);if(e)sp.push(e)}}}
   $('#spk').innerHTML=sp.slice(0,5).map(e=>`<div>${podSVG(e.color)}${esc(e.name)}</div>`).join('')}}

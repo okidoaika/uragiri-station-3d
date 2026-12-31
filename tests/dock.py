@@ -33,6 +33,7 @@ with sync_playwright() as pw:
   p.route('http://127.0.0.1:3000/**',lambda r:r.fulfill(path=Path('docs')/(urlsplit(r.request.url).path.strip('/') or 'index.html')))
   # Skip the animated title when testing under software rendering.
   html=Path('docs/index.html').read_text().replace('drawTitle(now(),motionPref.matches||!S.anim);','')
+  if os.getenv('BALLOT'):html=html.replace("if(!isOn('#lobby'))render(dt)",'')
   p.route('http://127.0.0.1:3000/?**',lambda r:r.fulfill(body=html,content_type='text/html'))
   p.route_web_socket('ws://127.0.0.1:9089/**',signal)
   p.route('http://127.0.0.1:9089/**',lambda r:r.fulfill(body='guest',headers={'Access-Control-Allow-Origin':'http://127.0.0.1:3000'}))
@@ -53,6 +54,59 @@ with sync_playwright() as pw:
  print('join status',c.locator('#netNote').text_content(),c.evaluate('__dbg.Net.players.length'))
  c.wait_for_function('__dbg.Net.players.length===2',timeout=15000)
  print('connected')
+ if os.getenv('BALLOT'):
+  # Use the two connected pages and a third participant who exits during voting.
+  a.evaluate("""()=>{
+    const n=__dbg.Net;
+    n.players.push({...n.players[1],name:'ソラ',ci:7,id:'third',seen:performance.now()/1000});
+    __dbg.RU().anon=1;__dbg.RU().traitors=1;
+    document.querySelector('#lStart').click()
+  }""")
+  for p in (a,c):
+   p.wait_for_function('__G().ents.length>=4')
+   p.evaluate("document.querySelector('#reveal').click()")
+   p.wait_for_function('__G().started')
+  a.evaluate("""()=>{
+    const d=__dbg,g=__G(),e=g.ents;
+    if(e[2].role==='traitor'){e[2].role='crew';e[4].role='traitor'}
+    d.hAct(e.find(o=>o.role==='crew'),'task',{ti:0});
+    d.hStartMeeting(e[0],null);
+    while(g.meet.phase!=='vote')d.hMeetTick(.1);
+    g.meet.sched=[];
+  }""")
+  c.wait_for_function("__dbg.VM()?.ph==='vote'")
+  assert c.evaluate('__G().reportedDone')==1
+  c.evaluate("""()=>{
+    window.oldId=__dbg.VM().ballotId;
+    document.querySelector('[data-i="2"].card').click();
+    document.querySelector('#mVote').click();
+    document.querySelector('#mSkip').click()
+  }""")
+  a.wait_for_function('__G().meet.votes[1]===2')
+  a.evaluate("""()=>{
+    __G().meet.t=4;__dbg.Net.players.find(p=>p.id==='third').seen=-1e6
+  }""")
+  c.wait_for_function('__dbg.VM()?.restart===true')
+  assert c.evaluate('__dbg.VM().T>=15&&__dbg.VM().sel===null&&__dbg.VM().myVote===null')
+  c.evaluate("""()=>{
+    __dbg.req('vote',{tg:2,ballotId:oldId});
+    __dbg.req('vote',{tg:0,ballotId:oldId});
+    document.querySelector('#mSkip').click()
+  }""")
+  a.wait_for_function("__G().meet.votes[1]==='skip'")
+  a.evaluate("""()=>{
+    const d=__dbg,g=__G();g.meet.sched=[];
+    for(const e of g.ents)if(e.alive&&e.i!==1)d.hAct(e,'vote',{tg:'skip'});
+    d.hMeetTick(70)
+  }""")
+  c.wait_for_function("__dbg.VM()?.ph==='reveal'")
+  for p in (a,c):
+   assert p.inner_text('.pass strong')=='5票'
+   assert p.evaluate('__dbg.VM().votes.every(([i])=>i<0)&&!__G().st.choices.length')
+  assert not errors,errors
+  print('PASS WebRTC ballot restart, stale votes, anonymous tally, progress, RTC =',rtc)
+  b.close()
+  raise SystemExit
  if rtc:
   c.wait_for_function('Object.values(__dbg.VC.calls).some(c=>c.st==="OK")')
   assert c.evaluate('__dbg.VC.stream===null && __dbg.Net.hc.peerConnection.connectionState==="connected"')
