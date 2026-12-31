@@ -1,3 +1,12 @@
+// Glass deck tiles replace the floor finish only. Navigation remains continuous.
+// room index -> centre X, centre Z, width, depth, in metres
+const deckWindows={3:[4,21,4,4],8:[32.5,30,3,6],11:[48.5,17.5,3,3],12:[59.5,21.5,5,5]};
+function solidFloor(tile){
+ const bounds=deckWindows[tile.r];
+ if(!bounds)return true;
+ const [x,z,w,d]=bounds;
+ return Math.abs(tile.x-x)>=w/2||Math.abs(tile.z-z)>=d/2
+}
 // Local coordinates: +Z faces the aisle, Y is elevation in metres.
 // Scenic hardware is mounted along the solid perimeter, clear of traversable cells.
 function buildDecks(scene,rooms,cell){
@@ -515,6 +524,171 @@ function buildInteriors(scene,rooms,layout,cell,gates){
    moving.push(t=>halo.rotation.y=t*.16);
    x=cx;z=cz;a=0;
    for(const y of [.08,.58,.69])tube(0,y,0,2.11,.074,2.11,y===.58?0xff5147:dark,y===.58)
+  }
+  // Window frames, equipment and lights share the existing room batches.
+  const well=deckWindows[id];
+  if(well){
+   const [X,Z,w,d]=well;
+   x=X;z=Z;a=0;
+   box(0,-3.08,0,w,.16,d,dark);
+   for(const s of [-1,1]){
+    box(s*w/2,-1.5,0,.08,3,d,dark);
+    box(0,-1.5,s*d/2,w,3,.08,dark);
+    for(const h of [-.16,-.85,-1.63,-2.47]){
+     box(s*(w/2-.06),h,0,.08,.085,d,accent,true);
+     box(0,h,s*(d/2-.06),w,.085,.08,accent,true)
+    }
+    box(s*w/2,.012,0,.18,.04,d+.18,iron);
+    box(0,.012,s*d/2,w,.04,.18,iron);
+    for(let i=0;i<w;i++){
+     box(i-w/2+.5,.036,s*d/2,.68,.01,.038,accent,true)
+    }
+   }
+   // Reinforced glass seams sit below the luminous route markings.
+   for(let j=1;j<d;j++){
+    box(0,.002,j-d/2,w,.004,.024,iron);
+    for(const s of [-1,1])box(s*(w/2-.17),.009,j-d/2,.29,.022,.09,dark)
+   }
+   for(let j=1;j<w;j++)box(j-w/2,.002,0,.018,.005,d,iron);
+   const pane=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({
+    color:accent,transparent:true,opacity:.092,depthWrite:false
+   }));
+   pane.position.set(X-cx,0,Z-cz);pane.rotation.x=-Math.PI/2;root.add(pane);
+   const local=(shape,u,y,v,material)=>{
+    const m=new THREE.Mesh(shape,material);
+    m.position.set(X-cx+u,y,Z-cz+v);root.add(m);return m
+   };
+   const bright=c=>new THREE.MeshBasicMaterial({color:c});
+   if(kind==='core'){
+    // A rotor turns inside a stationary stack of induction coils.
+    for(let i=0;i<6;i++){
+     tube(0,-2.83+i*.43,0,3.42,.19,3.42,iron);
+     tube(0,-2.72+i*.43,0,3.34,.054,3.34,accent,true)
+    }
+    tube(0,-.49,0,2.98,.15,2.98,dark);
+    const rotor=new THREE.InstancedMesh(geo.box,paint[0],16);
+    for(let i=0;i<16;i++){
+     const r=i*Math.PI/8;
+     temp.position.set(.97*Math.sin(r),0,.97*Math.cos(r));
+     temp.rotation.set(.19,r+.32,.24,'YXZ');temp.scale.set(.29,.09,.99);temp.updateMatrix();
+     rotor.setMatrixAt(i,temp.matrix);rotor.setColorAt(i,color.setHex(i%4?0x5e839a:porcelain))
+    }
+    root.add(rotor);rotor.position.set(X-cx,-.29,Z-cz);
+    tube(0,-.28,0,1.18,.23,1.18,iron);
+    tube(0,-.152,0,.92,.045,.92,accent,true);
+    tube(0,-.12,0,.74,.04,.74,dark);
+    const cap=local(new THREE.SphereGeometry(.25,16,10),0,-.23,0,bright(0xbbfffe));
+    moving.push(t=>{rotor.rotation.y=-.83*t;cap.scale.y=.71+.14*Math.sin(t*3)});
+    for(let i=0;i<12;i++){
+     a=i*Math.PI/6;
+     box(0,2.36,1.67,.83,.23,.36,iron);
+     box(0,2.23,1.67,.69,.03,.13,accent,true)
+    }
+   }else if(kind==='cargo'){
+    for(let i=0;i<14;i++){
+     const v=-2.78+i*.43;
+     piece('tube',0,-1.25,v,.34,2.56,.34,iron,false,Math.PI/2);
+     box(0,-1.04,v,2.68,.055,.39,0x242b37)
+    }
+    // Recycle packages only under the opaque end covers.
+    const freight=new THREE.InstancedMesh(geo.box,paint[0],21);
+    root.add(freight);freight.position.set(X-cx,0,Z-cz);
+    freight.frustumCulled=false;
+    moving.push(t=>{
+     let i=0;
+     function slab(u,y,v,W,H,D,tint){
+      temp.position.set(u,y,v);temp.rotation.set(0,0,0);temp.scale.set(W,H,D);temp.updateMatrix();
+      freight.setMatrixAt(i,temp.matrix);if(!freight.userData.painted)freight.setColorAt(i,color.setHex(tint));i++
+     }
+     for(let k=0;k<3;k++){
+      const v=(t*.74+k*3)%9-4.5;
+      slab(0,-.69,v,1.86,.62,1.46,[0xeb6419,0x4285a0,0xe1a139][k]);
+      for(const s of [-1,1]){
+       slab(.56*s,-.68,v,.132,.66,1.5,dark);
+       slab(0,-.68,v+.72*s,1.92,.68,.065,iron)
+      }
+      slab(.08,-.37,v,.54,.03,.38,porcelain);
+      slab(.08,-.35,v,.39,.02,.12,dark)
+     }
+     freight.userData.painted=true;freight.instanceMatrix.needsUpdate=true
+    });
+    for(const s of [-1,1]){
+     box(s*1.28,.014,0,.12,.04,d,dark);
+     for(let i=-5;i<=5;i++)box(s*1.28,.038,i*.5,.065,.01,.26,accent,true);
+     box(s*1.28,2.41,0,.18,.24,d,iron);
+     box(s*1.28,2.28,0,.075,.03,d,accent,true)
+    }
+   }else if(kind==='plants'){
+    for(let i=0;i<9;i++){
+     const u=i%3-1,v=Math.floor(i/3)-1;
+     tube(u,-1.64,v,.79,2,.79,iron);
+     tube(u,-.66,v,.81,.085,.81,accent,true);
+     for(let j=0;j<6;j++){
+      const r=j*Math.PI/3+i;
+      piece('leaf',u+.21*Math.sin(r),-.48,v+.21*Math.cos(r),.35,.7,.32,
+       [0x25bc83,0x4cd973,0x0c927a][j%3],false,-Math.sin(r),Math.cos(r))
+     }
+     tube(u,-.28,v,.14,.31,.14,i%3===1?0xff9061:0xffec86,true)
+    }
+    for(const s of [-1,1])for(let j=-2;j<=2;j++){
+     box(j,2.42,s*1.2,.95,.24,.42,iron);
+     piece('leaf',j,2.31,s*.97,.76,.43,.51,0x34b87c,false,j*.19);
+     box(j,2.28,s*.94,.82,.05,.07,accent,true)
+    }
+    const motes=new THREE.InstancedMesh(geo.leaf,bright(0xcaff94),28);
+    root.add(motes);motes.position.set(X-cx,0,Z-cz);motes.frustumCulled=false;
+    moving.push(t=>{
+     for(let i=0;i<28;i++){
+      const f=(t*.29+i*.618)%1;
+      temp.position.set(1.24*Math.cos(i*17)+.12*Math.sin(t+i),-.84+.82*f,1.28*Math.sin(i*21));
+      temp.rotation.set(0,0,.25);temp.scale.setScalar(.056*Math.sin(Math.PI*f));temp.updateMatrix();
+      motes.setMatrixAt(i,temp.matrix)
+     }
+     motes.instanceMatrix.needsUpdate=true
+    })
+   }else if(kind==='space'){
+    const sky=new THREE.BufferGeometry(),stars=[];
+    for(let i=0;i<275;i++)stars.push(2.36*Math.sin(134*i),-2.97+Math.sin(i)*.04,2.36*Math.sin(i*37.34));
+    sky.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));
+    const field=new THREE.Points(sky,new THREE.PointsMaterial({color:0xbfdfff,size:.029}));
+    field.position.set(X-cx,0,Z-cz);root.add(field);
+    const world=local(new THREE.SphereGeometry(1.08,36,22),0,-1.39,0,new THREE.ShaderMaterial({
+     fog:true,uniforms:THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+     vertexShader:`
+      #include <fog_pars_vertex>
+      varying vec3 n,v;
+      varying float latitude;
+      void main(){
+       n=normalMatrix*normal;
+       latitude=dot(normal,normalize(vec3(.28,1.,-.23)));
+       vec4 mvPosition=modelViewMatrix*vec4(position,1.);
+       v=-mvPosition.xyz;
+       gl_Position=projectionMatrix*mvPosition;
+       #include <fog_vertex>
+      }`,
+     fragmentShader:`
+      #include <fog_pars_fragment>
+      varying vec3 n,v;
+      varying float latitude;
+      void main(){
+       vec3 N=normalize(n);
+       float rim=pow(1.-clamp(dot(N,normalize(v)),0.,1.),2.);
+       float light=smoothstep(-.08,.12,dot(N,normalize(vec3(-.8,.7,.25))));
+       float stripe=smoothstep(.35,.47,sin(24.*latitude+sin(latitude*11.)));
+       vec3 day=mix(vec3(.11,.39,.88),vec3(.18,.56,1.),stripe);
+       gl_FragColor=vec4(mix(vec3(.06,.08,.23),day,light)+rim*vec3(.62,.91,1.),1.);
+       #include <fog_fragment>
+      }`
+    }));
+    const orbit=local(new THREE.RingGeometry(1.32,1.61,64),0,-1.39,0,bright(0xffc684));
+    orbit.rotation.x=-1.23;orbit.material.side=THREE.DoubleSide;
+    const moon=local(new THREE.SphereGeometry(.15,16,8),0,-1,0,bright(porcelain));
+    moving.push(t=>{
+     moon.position.x=world.position.x+1.87*Math.cos(t*.48);
+     moon.position.z=world.position.z+1.87*Math.sin(t*.48);
+     moon.position.y=-1.39-.66*Math.sin(t*.48)
+    })
+   }
   }
   for(const {mesh,lit,items} of batches.values()){
    const m=new THREE.InstancedMesh(geo[mesh],mesh==='shade'?shadowMaterial:paint[Number(lit)],items.length);
