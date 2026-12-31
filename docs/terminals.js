@@ -789,7 +789,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     [tiles[source],tiles[dest]]=[tiles[dest],tiles[source]];
     sound.tick(1);clear();show();
     if(!tiles.every((v,i)=>i===v))return tell('緑の印は正しい位置。残りの帯を交換');
-    locked=true;send('scan',{on:1});c.close=()=>send('scan',{on:0});
+    locked=true;
     board.classList.add('reading');tell('画像復元！ 生体を照合中…');
     let elapsed=0;c.tick=dt=>{elapsed+=dt;progress(.8+elapsed/8);if(elapsed>=1.6)finish()}
    }

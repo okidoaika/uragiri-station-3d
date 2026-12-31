@@ -73,7 +73,7 @@ with sync_playwright() as pw:
       assert(type==='hand'||c.fin,type+' failed');c.close?.()
     }
     assert(events.filter(a=>a[0]==='fix').length===3,'fix count');
-    assert(events.filter(a=>a[0]==='scan').length===2,'scan cleanup');
+    assert(!events.some(a=>a[0]==='scan'),'private scan');
     return completed.concat('hand')
     }""")
     assert not errors,errors

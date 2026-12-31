@@ -173,9 +173,7 @@ function podModel(color,variant){
    plate(red,0,.686,0,.335,.06,.322);ball(0xff7925,0,.79,.18,.073,.071,.114);break
  }
  const shadow=part(g,'round',new THREE.MeshBasicMaterial({color:0x040611,transparent:true,opacity:.54,depthWrite:false}),0,.012,0,.99,.019,.72);
- const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.9,24,1,true),new THREE.MeshBasicMaterial({color:0x46e08a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=.95;beam.visible=false;g.add(beam);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,6,28),new THREE.MeshBasicMaterial({color:0x9dffbf}));ring.rotation.x=Math.PI/2;ring.visible=false;g.add(ring);
- g.userData={palette,rotors,mat,dark,head,fl:feet[0],fr:feet[1],body,beam,ring,shadow,led,eyes,arms};return g
+ g.userData={palette,rotors,mat,dark,head,fl:feet[0],fr:feet[1],body,shadow,led,eyes,arms};return g
 }
 function animateSuit(u,t,w,moving,op){
  for(const m of u.palette.values())m.opacity=op;
