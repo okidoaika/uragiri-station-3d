@@ -122,8 +122,7 @@ function hangar(canvas,label,send){
    u.arms[1].rotation.z=lift*(2.45+(animate?.4*Math.sin(elapsed*19):0));
    u.head.rotation.x=-.19;
    if(hello&&!moving)m.rotation.y=0;
-   const stride=moving?.16*Math.sin(row.walk):0;u.fl.position.z=.045+stride;u.fr.position.z=.045-stride;
-   a.y=animate?.20*Math.max(0,1-(t-row.born)*4)+Math.abs(stride)*.47:0
+   a.y=animate?.20*Math.max(0,1-(t-row.born)*4):0
   });
   renderer.render(world,camera)
  }}

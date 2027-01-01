@@ -15,6 +15,19 @@ function suitPaint(color){
  return mat;
 }
 const suitParts=new Map();
+// Shared contact falloff. A soft footprint avoids a hard disk on patterned floors.
+function bootShadow(){
+ if(!suitParts.has('footprint')){
+  const c=document.createElement('canvas');c.width=c.height=96;
+  const ctx=c.getContext('2d'),fade=ctx.createRadialGradient(48,48,0,48,48,48);
+  fade.addColorStop(0,'#05091bf0');fade.addColorStop(.45,'#05091baf');fade.addColorStop(1,'#05091b00');
+  ctx.fillStyle=fade;ctx.fillRect(0,0,96,96);
+  suitParts.set('footprint',new THREE.PlaneGeometry(1.4,1.03));
+  suitParts.set('falloff',new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}))
+ }
+ const mesh=new THREE.Mesh(suitParts.get('footprint'),suitParts.get('falloff'));
+ mesh.rotation.x=-Math.PI/2;mesh.position.y=.017;mesh.renderOrder=-1;return mesh
+}
 function podModel(color,variant){
  const g=new THREE.Group(),head=new THREE.Group(),mat=suitPaint(color),dark=suitPaint(0x232637);
  const led=new THREE.MeshBasicMaterial({color:0xccff46,transparent:true});
@@ -55,12 +68,21 @@ function podModel(color,variant){
  shell(head,'helmet',mat,0,.012,0,.969,.872,.87,[[-.5,0,0],[-.47,.57,.61],[-.39,.83,.86],[-.22,.966,.95],[.035,1,1],[.23,.95,.94],[.39,.77,.77],[.485,.44,.45],[.5,0,0]]);
  shell(head,'visor',dark,0,-.034,.292,.935,.615,.412,visor);
  shell(head,'visor',lens,0,-.026,.34,.886,.548,.363,visor);
- const eyes=[],feet=[],arms=[];
+ const eyes=[],feet=[],arms=[],legs=[],elbows=[];
+ // Offset radio latch and raised seams on the flight harness.
+ const brass=new THREE.MeshPhongMaterial({color:0xff912d,shininess:26,transparent:true});
+ shell(g,'cuff',dark,-.175,.556,.29,.182,.171,.085,visor);
+ part(g,'box',brass,-.175,.588,.336,.13,.042,.016);
+ part(g,'box',dark,.16,.58,.287,.15,.085,.045);
+ for(let k=0;k<3;k++)part(g,'box',metal,.12+k*.04,.583,.314,.014,.043,.01).rotation.z=-.35;
+ shell(g,'cuff',dark,0,.67,-.52,.32,.29,.056,visor);
+ for(let k=-1;k<=1;k++)part(g,'box',k?metal:brass,0,.67+k*.059,-.55,.21,.026,.015);
  for(const s of [-1,1]){
   const eye=part(head,'round',led,s*.149,-.034,.521,.077,.173,.029);
   eye.rotation.z=-s*.18;eyes.push(eye);
   const pod=(m,x,w,h)=>shell(head,'cuff',m,s*x,0,-.022,w,h,h*.91,visor);
   pod(dark,.472,.174,.421);pod(metal,.53,.097,.343);pod(mat,.569,.055,.267);
+  part(head,'box',brass,s*.553,-.103,.105,.055,.049,.074).rotation.x=.5;
   part(head,'box',dark,s*.602,0,0,.024,.113,.067);
   part(head,'box',led,s*.616,0,0,.01,.069,.023);
   part(head,'box',metal,s*.293,-.123,.502,.069,.014,.009).rotation.y=s*.38;
@@ -71,16 +93,21 @@ function podModel(color,variant){
   part(g,'box',dark,.194*s,.709,.248,.082,.394,.073).rotation.z=-s*.24;
   part(g,'box',metal,.198*s,.712,.291,.091,.062,.02).rotation.z=-s*.24;
   const arm=new THREE.Group();arm.position.set(.397*s,.835,0);g.add(arm);arms.push(arm);
-  shell(arm,'cuff',mat,0,-.112,0,.284,.369,.343,visor);
-  shell(arm,'cuff',metal,0,-.198,0,.287,.068,.351,visor);
-  shell(arm,'cuff',dark,0,-.349,.046,.264,.25,.295,visor);
-  part(arm,'round',dark,-s*.088,-.34,.145,.108,.154,.116);
-  part(arm,'box',led,0,-.304,.193,.092,.031,.014);
-  shell(g,'cuff',dark,.169*s,.283,0,.263,.381,.287,visor);
+  shell(arm,'sleeve',mat,0,-.071,0,.313,.29,.354,[[-.5,.8,.85],[-.36,.98,1],[.13,1,1],[.38,.83,.84],[.5,0,0]]);
+  shell(arm,'cuff',dark,0,-.206,0,.265,.12,.303,visor);
+  const joint=new THREE.Group();joint.position.y=-.208;arm.add(joint);elbows.push(joint);
+  shell(joint,'cuff',metal,0,-.033,.007,.29,.088,.326,visor);
+  shell(joint,'cuff',dark,0,-.164,.022,.257,.241,.289,visor);
+  part(joint,'round',dark,-s*.091,-.153,.123,.113,.15,.119);
+  part(joint,'box',led,0,-.114,.165,.092,.031,.014);
+  part(arm,'box',s<0?brass:dark,.14*s,-.085,0,.03,.107,.17).rotation.z=.14*s;
+  const leg=shell(g,'cuff',dark,.169*s,.283,0,.263,.381,.287,visor);legs.push(leg);
   const boot=new THREE.Group();boot.position.set(.181*s,.13,.04);g.add(boot);feet.push(boot);
   shell(boot,'boot',mat,0,.014,.03,.327,.238,.46,[[-.5,.94,.94],[-.34,1,1],[.03,.998,.96],[.21,.92,.84,-.04],[.42,.84,.61,-.12],[.49,0,0,-.11]]);
   shell(boot,'cuff',dark,0,-.084,.035,.343,.094,.479,visor);
-  part(boot,'box',metal,0,.034,.211,.165,.043,.024)
+  shell(boot,'toe',dark,0,-.032,.175,.327,.115,.204,[[-.5,.95,.92],[-.18,1,1],[.25,.91,.92],[.48,.67,.69],[.5,0,0]]);
+  part(boot,'box',metal,0,.055,.178,.155,.037,.041).rotation.x=-.54;
+  part(boot,'box',brass,s*.148,.003,-.041,.037,.06,.091)
  }
  part(head,'round',metal,-.211,.144,.484,.153,.029,.027).rotation.z=.18;
  part(g,'box',led,.097,.787,.29,.104,.041,.021);
@@ -112,7 +139,7 @@ function podModel(color,variant){
  // Each accessory is attached to the head joint. Share primitives between suits.
  const gear=new THREE.Group();head.add(gear);
  const gold=0xffb035,ivory=0xfff2ce,red=0xff404e,mint=0x52dc80,sky=0x58ceff,pink=0xff759d;
- const palette=new Map([["metal",metal],["lens",lens]]),rotors=[];
+ const palette=new Map([["brass",brass],["metal",metal],["lens",lens]]),rotors=[];
  function add(kind,col,x,y,z,w,h,d,rz=0,parent=gear){
   if(typeof col==='number'){
    if(!palette.has(col))palette.set(col,new THREE.MeshLambertMaterial({color:col,transparent:true}));
@@ -205,8 +232,8 @@ function podModel(color,variant){
    ball(ivory,0,.568,0,.441,.376,.427);ball(ivory,0,.808,0,.335,.331,.334);eyesOn(.843,.135);
    plate(red,0,.686,0,.335,.06,.322);ball(0xff7925,0,.79,.18,.073,.071,.114);break
  }
- const shadow=part(g,'round',new THREE.MeshBasicMaterial({color:0x040611,transparent:true,opacity:.54,depthWrite:false}),0,.012,0,.99,.019,.72);
- g.userData={palette,rotors,mat,dark,head,fl:feet[0],fr:feet[1],body,shadow,led,eyes,arms};return g
+ const shadow=bootShadow();g.add(shadow);
+ g.userData={legs,elbows,palette,rotors,mat,dark,head,fl:feet[0],fr:feet[1],body,shadow,led,eyes,arms};return g
 }
 function animateSuit(u,t,w,moving,op){
  for(const m of u.palette.values())m.opacity=op;
@@ -216,6 +243,17 @@ function animateSuit(u,t,w,moving,op){
  const blink=Math.max(0,1-Math.abs(t%4.8-.11)/.105);
  u.eyes.forEach(a=>a.scale.y=.173-.145*blink*blink);
  u.arms.forEach((a,i)=>a.rotation.x=(i?1:-1)*(moving?.56*Math.sin(w):.07*Math.sin(t*2-.4)));
+ for(let i=0;i<2;i++){
+  const phase=w+i*Math.PI,swing=moving?Math.sin(phase):0;
+  const foot=i?u.fr:u.fl,leg=u.legs[i];
+  // Lift only on the forward pass. The other sole stays planted.
+  const lift=moving?Math.max(0,Math.cos(phase)):0;
+  foot.position.set(i?.181:-.181,.13+.075*lift,.04+.157*swing);
+  foot.rotation.x=lift*(.24-.38*swing);
+  leg.position.z=.073*swing;leg.rotation.x=-.43*swing;
+  leg.scale.y=.381-.061*lift+.031*swing*swing;
+  u.elbows[i].rotation.x=moving?-.32+.23*swing:-.19-.06*Math.sin(t*2-.8)
+ }
  u.body.scale.y=.835+.027*Math.tanh(1.45*Math.sin(t*2));
 }
 function buildObservatory(scene,stage){
@@ -342,6 +380,8 @@ function titleStage(renderer){
    });
    [u.fl,u.fr].forEach((foot,j)=>{
     foot.position.z=.12+.17*Math.sin(phase-1.2+j*Math.PI);
+    u.legs[j].position.z=foot.position.z*.47;
+    u.legs[j].rotation.x=-foot.position.z*1.9;
     foot.position.y=.14+.09*Math.sin(phase-1.2+j*Math.PI);
     foot.rotation.x=.31*Math.sin(phase+j*Math.PI);
    });

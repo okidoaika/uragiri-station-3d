@@ -121,6 +121,19 @@ function buildDecks(scene,rooms,cell,offsets,stage){
    }
   });
   pad.rotation.x=-Math.PI/2;pad.material.opacity=.58;
+  // Project a soft wash from the sign, with a tight occlusion strip at the wall.
+  const pool=panel(0,.013,1.34,4.85,2.34,(c,w,h)=>{
+   const edge=c.createLinearGradient(0,0,0,h);
+   edge.addColorStop(0,'#070c1fef');edge.addColorStop(.13,'#070c1f77');edge.addColorStop(.32,'#070c1f00');
+   c.fillStyle=edge;c.fillRect(0,0,w,h);
+   c.scale(1,.54);
+   for(const u of [.26,.74]){
+    const g=c.createRadialGradient(w*u,126,0,w*u,126,182);
+    g.addColorStop(0,tint+'72');g.addColorStop(1,tint+'00');
+    c.fillStyle=g;c.fillRect(0,0,w,h*2)
+   }
+  });
+  pool.rotation.x=-Math.PI/2;pool.material.depthWrite=false;
   // Overhead utility runs leave head height and travel paths unobstructed.
   const industrial=['jets','fan','core','cargo','grid','rack'].includes(kind);
   const sides=industrial?[-1.61,1.61]:[-1.88,1.88];
@@ -232,21 +245,81 @@ function buildDecks(scene,rooms,cell,offsets,stage){
     box(cx,.29,.27,.44,.22,.26,ink)
    }
   }else if(kind==='cargo'){
-   for(let j=0;j<4;j++)for(let k=0;k<[2,3,1,2][j];k++){
-    const cx=j*1.04-1.56,y=k*.62+.44;
-    box(cx,y,.27,1,.59,.18,[0xd97735,0x487692,0xcaaf63][(j+k)%3]);
-    for(let s of [-1,1])box(cx+s*.33,y,.37,.062,.59,.03,ink);
-    box(cx,y,.38,.36,.15,.02,white)
+   // Ribbed freight cases. Print the fasteners, manifests and straps in one pass.
+   const loads=[[-1.45,.5,1.29,.67],[-1.53,1.136,1.13,.57],[-.29,.74,.96,1.15],
+    [-.37,1.594,.78,.54],[.78,.423,1.14,.51],[.69,.955,.96,.526],[1.78,.773,.8,1.22]];
+   for(const [n,[x,y,w,h]] of loads.entries()){
+    const z=.327+.024*(n%3);
+    box(x,y,z,w,h,.258,ink);
+    const lid=panel(x,y,z+.131,w-.03,h-.03,(c,W,H)=>{
+     c.scale(W/360,H/300);
+     c.fillStyle=['#ad5424','#ec9745','#335673','#617785','#d79e57','#e2732c','#264864'][n];
+     c.fillRect(0,0,360,300);
+     for(let k=0;k<6;k++){
+      c.fillStyle='#00052144';c.fillRect(22+k*55,28,38,244);
+      c.fillStyle='#fff7db55';c.fillRect(22+k*55,268,38,5)
+     }
+     for(const v of [0,278]){
+      c.fillStyle='#182336';c.fillRect(0,v,360,22);
+      c.fillStyle='#9eb2c1';c.fillRect(0,v+2,360,3)
+     }
+     for(const u of [34,295]){
+      c.fillStyle='#141921';c.fillRect(u,0,31,300);
+      c.fillStyle='#596172';c.fillRect(u+5,0,5,300);
+      for(const v of [32,225]){
+       c.fillStyle='#192535';c.fillRect(u-10,v,51,42);
+       c.fillStyle='#c1cbd0';c.fillRect(u-4,v+4,39,13);
+       c.fillStyle='#ffb639';c.fillRect(u+4,v+23,22,8)
+      }
+     }
+     c.fillStyle='#fff2cd';c.fillRect(84,51,137,92);
+     c.fillStyle='#172036';c.font='900 43px sans-serif';c.fillText('S–0'+(n+1),91,98);
+     for(let j=0;j<24;j++)c.fillRect(94+j*5,106,1+(j*n+3*j)%4,26);
+     c.fillStyle='#ffe5af';c.font='bold 28px sans-serif';c.fillText(n%2?'DRY':'LIFT',195,246)
+    });
+    lid.material.transparent=false
    }
   }else if(kind==='plants'){
-   for(let j=-3;j<=3;j++){
-    const cx=j*.57;
-    part('tube',cx,.34,.28,.51,.48,.32,white);
-    for(let k=-1;k<=1;k++){
-     const leaf=part('orb',cx+k*.144,.98+.1*Math.cos(j),.32,.28,1.16+.36*Math.sin(j+k),.15,k===0?0x69e784:0x269e68);
-     moving.push(t=>leaf.rotation.z=-k*.35+.08*Math.sin(t+j+k))
+   // Fold a tapered blade along its midrib. Bend the tip forward as it opens.
+   const blade=new THREE.BufferGeometry(),vertices=[],faces=[],tones=[];
+   for(let k=0;k<=10;k++){
+    const t=k/10,r=Math.pow(Math.sin(t*Math.PI),.74)*(.19-.07*t);
+    for(const side of [-1,0,1]){
+     vertices.push(side*r+.08*t*t,t-.15*t**5,.21*t*t-.38*r*Math.abs(side));
+     const v=(.65+.65*t)*(side===1?.72:1);tones.push(v,v,v)
+    }
+    for(let j=k*3;j<k*3+2&&k<10;j++)faces.push(j,j+1,j+3,j+1,j+4,j+3)
+   }
+   blade.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+   blade.setAttribute('color',new THREE.Float32BufferAttribute(tones,3));
+   blade.setIndex(faces);blade.computeVertexNormals();
+   const canopy=new THREE.InstancedMesh(blade,new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x073521,side:THREE.DoubleSide}),45);
+   const sprout=new THREE.Object3D(),pigment=new THREE.Color();
+   root.add(canopy);canopy.frustumCulled=false;
+   const stems=[];
+   box(0,.36,.32,4.03,.41,.38,ink);
+   for(let j=0;j<5;j++){
+    const x=(j-2)*.79;
+    box(x,.375,.44,.759,.33,.182,white);
+    box(x,.425,.536,.34,.094,.015,metal);
+    box(x-.094,.425,.548,.105,.035,.016,color,true);
+    part('tube',x,.563,.36,.49,.095,.37,metal);
+    for(let k=0;k<9;k++){
+     const i=j*9+k;
+     const h=(1.39-.083*k)*(.84+.19*Math.cos(i*3.8));
+     stems.push([x,.56,.32+.019*k,h,Math.sin(i*4.3)*(.14+.112*k)]);
+     canopy.setColorAt(i,pigment.setHex([0x98d943,0x34b679,0x009c76,0xbee85c,0x209353][(i+j*2)%5]))
     }
    }
+   moving.push(t=>{
+    for(let i=0;i<stems.length;i++){
+     const [x,y,z,h,tilt]=stems[i];
+     sprout.position.set(x,y,z);sprout.scale.set(1.14,h,1);
+     sprout.rotation.set(.04,.47*Math.sin(i),tilt+.046*Math.sin(1.53*t+i*.63));
+     sprout.updateMatrix();canopy.setMatrixAt(i,sprout.matrix)
+    }
+    canopy.instanceMatrix.needsUpdate=true
+   });
    box(0,1.96,.37,4,.062,.23,color,true)
   }else if(kind==='grid'){
    for(let j=-3;j<=3;j++){
@@ -352,6 +425,19 @@ function buildDecks(scene,rooms,cell,offsets,stage){
     moving.push(t=>{field.position.y=1.17+.047*Math.sin(t*1.51);field.rotation.y=side*.14*Math.sin(t)})
    }
   }else if(kind==='med'){
+   // Recessed diagnostic cradle with luminous guide rails and a folded service cable.
+   box(-1.41,1.13,.258,1.47,1.52,.09,white);
+   box(-1.41,1.13,.312,1.32,1.38,.03,0x18505d);
+   for(const y of [.32,1.958]){
+    box(.7,y,.48,2.8,.142,.43,white);
+    box(.7,y,.704,2.11,.066,.032,ink);
+    box(.7,y,.723,1.55,.035,.01,color,true)
+   }
+   for(const x of [-.56,1.98]){
+    part('tube',x,1.14,.55,.102,1.54,.102,metal);
+    part('tube',x,1.14,.58,.067,1.38,.067,white,true)
+   }
+   loom([[-1.99,.55,.4],[-1.92,.21,.53],[-1.41,.166,.52],[-1.1,.34,.4]],.035,ink);
    // Independent pair of coiled diagnostic traces.
    for(const side of [-1,1]){
     const points=[];
