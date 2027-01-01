@@ -103,6 +103,17 @@ with sync_playwright() as pw:
   for p in (a,c):
    assert p.inner_text('.pass strong')=='5票'
    assert p.evaluate('__dbg.VM().votes.every(([i])=>i<0)&&!__G().st.choices.length')
+  a.evaluate('while(__G().meet)__dbg.hMeetTick(.1)')
+  for p in (a,c):
+   p.wait_for_function('!__dbg.VM()')
+   p.evaluate("document.querySelector('#bMenu').click()")
+   p.click('#menu [data-records]')
+   assert p.inner_text('#recordIndex')=='第1回 / 全1回'
+   assert p.inner_text('#recordBody .pass strong')=='5票'
+   assert not p.locator('#recordBody .ballotName').count()
+  a.evaluate('__dbg.hStartMeeting(__G().ents[0],null)')
+  for p in (a,c):
+   p.wait_for_function('!document.querySelector("#records").open')
   assert not errors,errors
   print('PASS WebRTC ballot restart, stale votes, anonymous tally, progress, RTC =',rtc)
   b.close()

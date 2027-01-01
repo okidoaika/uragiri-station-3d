@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.10</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.11</footer>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -345,7 +345,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="meet" class="ov"><div class="mbox">
  <header><b id="mTitle">会議</b><div class="mtimer"><span id="mPhase"></span><i><u id="mBar"></u></i><span id="mSec"></span></div></header>
  <div class="mbody"><div id="mCards"></div><div class="mchat"><div id="mLog"></div><div class="row"><input id="mIn" class="tin" maxlength="60" placeholder="チャット（Enterで送信）" style="flex:1"><button class="btn" id="mSend" style="flex:none">送信</button></div><div id="mPh"></div></div></div>
- <footer><button class="btn" id="mSkip">スキップに投票</button><button class="btn pri" id="mVote">投票する</button><button class="btn" id="mMic">マイク</button><span id="mWhy"></span></footer>
+ <footer><button class="btn" id="mSkip">スキップに投票</button><button class="btn pri" id="mVote">投票する</button><button class="btn" id="mMic">マイク</button><button class="btn" data-records hidden>履歴</button><span id="mWhy"></span></footer>
 </div></div>
 <div id="eject" class="ov"><div class="stars"></div><div id="ejPod"></div><div id="ejT"></div><div id="ejS"></div></div>
 
@@ -356,6 +356,32 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .mb h4{margin:12px 0 4px;color:var(--cy)}
 .mb p,.mb li{color:#cdd9ee;font-size:14px;margin:4px 0}
 .mb ul{padding-left:1.2em;margin:4px 0}
+[data-records][hidden]{display:none!important}
+#records{box-sizing:border-box;margin:auto;width:min(740px,96vw);max-height:92dvh;background:radial-gradient(#ffffff09 1px,transparent 1px) 0 0/5px 5px,#1d1e22;color:#fff;border:3px solid #0a0a0b;border-radius:20px;padding:12px;box-shadow:0 4px #000}
+#records[open]{display:flex;flex-direction:column;gap:10px}
+#records::backdrop{background:#040509db}
+#records :is(header,nav){display:flex;align-items:center;justify-content:space-between;flex:none}
+#records h2{margin:0;font:400 21px Flight,ZenShip}
+#records h2:before{content:"//";font:bold italic 24px sans-serif;color:var(--cy);margin-right:8px}
+#records .btn{min-height:40px;padding:5px 16px;border-radius:24px}
+#records nav{background:#101114;padding:4px;border-radius:30px;color:var(--cy)}
+#recordBody{overflow:auto;overscroll-behavior:contain;min-height:0}
+#recordBody .tally.head{display:grid}
+#recordBody .tally.head:before{content:none}
+#recordBody .tally{margin-bottom:4px}
+#recordBody .tallyNote:last-child{color:var(--cy);font-weight:900}
+#recordHint{color:#ced0d6;text-align:center;font-size:12px}
+#records .anonymous .tally{grid-template-columns:1fr 5em}
+#records .anonymous .names,#records .anonymous .head span:last-child{display:none}
+#records .anonymous .tally.head{grid-template-columns:1fr 5em}
+@media(max-width:500px),(max-height:460px){
+ #records{padding:7px;max-height:96dvh}
+ #records[open]{gap:5px}
+ #records .btn{padding:3px 12px;min-height:34px}
+ #recordIndex{font-size:13px}
+ #meet footer:has([data-records]:not([hidden])){flex-wrap:wrap;gap:4px}
+ #meet footer:has([data-records]:not([hidden])) .btn{padding-inline:7px}
+}
 .menu .btn{width:100%;margin-top:8px}
 #reveal{z-index:44;background:#03050b;flex-direction:column;text-align:center;gap:10px}
 #reveal h2{font:400 clamp(40px,9vw,88px)/1 Flight,ZenShip;margin:0}
@@ -407,13 +433,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <details><summary>/goto　部屋に移動</summary><div id="consoleRoom"></div></details>
  <details><summary>/task　タスクを試す</summary><div id="consoleTask"></div></details>
 </dialog>
+<dialog id="records" aria-labelledby="recordsTitle">
+ <header><h2 id="recordsTitle">投票履歴</h2><button class="btn" id="recordsClose" autofocus>閉じる</button></header>
+ <nav aria-label="会議を選択"><button class="btn" id="olderVote">前へ</button><b id="recordIndex" aria-live="polite"></b><button class="btn" id="newerVote">次へ</button></nav>
+ <section id="recordBody"></section>
+ <small id="recordHint"></small>
+</dialog>
 <div id="menu" class="ov modal"><div class="mb menu" style="width:min(380px,100%)"><h2>メニュー</h2><button id="consoleOpen" class="btn">/　デバッグ</button><p id="menuNote" style="font-size:12.5px;color:var(--dim)"></p>
- <button class="btn pri" id="mRes">戻る</button><button class="btn" id="mSet">設定</button><button class="btn" id="mRul">ルール・操作</button><button class="btn" id="mFs">全画面</button><button class="btn" id="mMute2">効果音：オン</button><button class="btn" id="mRe">やり直し</button><button class="btn" id="mTop">タイトルへ（退出）</button></div></div>
+ <button class="btn pri" id="mRes">戻る</button><button class="btn" data-records hidden>投票履歴</button><button class="btn" id="mSet">設定</button><button class="btn" id="mRul">ルール・操作</button><button class="btn" id="mFs">全画面</button><button class="btn" id="mMute2">効果音：オン</button><button class="btn" id="mRe">やり直し</button><button class="btn" id="mTop">タイトルへ（退出）</button></div></div>
 <div id="rules" class="ov modal"><div class="mb"><h2>ルール・操作</h2>
  <h4>クルーの勝ち方</h4><ul><li>地図の黄色い印（自分のタスク）へ行き、全員でタスクを終わらせる。</li><li>または会議の投票で裏切り者を全員追放する。</li></ul>
  <h4>裏切り者の勝ち方</h4><ul><li>ばれないようにクルーを倒し、クルーと同じ人数まで減らす。</li><li>原子炉・酸素の妨害を時間内に直させない。停電・通信妨害で混乱させる。</li><li>ベント（通気口）でワープ。見られると怪しまれる。ベントの中にいる仲間とはこっそり話せる。</li></ul>
  <h4>ボイスチャット</h4><ul><li>プレイ中は近くの人の声だけが聞こえる（壁の向こうはこもる）。</li><li>会議中は生きている全員に聞こえる。幽霊の声は幽霊にしか聞こえない。</li><li>マイクをオンにすると常時通話。設定の「ボイス・音」でプッシュトゥトークに切り替えると、Tキーまたはマイクボタンを長押しして話せる。短くタップするとマイクをオフにできる。</li></ul>
- <h4>会議</h4><ul><li>倒れた仲間を見つけたら「通報」。展望デッキの赤いボタンで緊急会議。</li><li>議論中にカードを選んで定型文、またはチャットで発言。投票時間に怪しい人へ投票。</li><li>タスクの演出は本人だけに見えます。全体の進捗は会議ごとに更新します。</li></ul>
+ <h4>会議</h4><ul><li>倒れた仲間を見つけたら「通報」。展望デッキの赤いボタンで緊急会議。</li><li>議論中にカードを選んで定型文、またはチャットで発言。投票時間に怪しい人へ投票。</li><li>開票した結果はメニューの「投票履歴」や次の会議の「履歴」で見返せます。</li><li>タスクの演出は本人だけに見えます。全体の進捗は会議ごとに更新します。</li></ul>
  <h4>操作（PC）</h4><ul><li>WASD 移動 ／ マウス 視点（画面クリックで固定）／ E 使う ／ R 通報 ／ Q キル ／ V ベント ／ F 妨害 ／ Tab 地図 ／ T 押して話す ／ M 効果音消音 ／ Esc メニュー</li></ul>
  <h4>操作（スマホ・横画面）</h4><ul><li>左下スティックで移動、画面右側をなぞって視点、右下ボタンで行動、右上のマイクボタンで話す。</li></ul>
  <button class="btn pri" id="rOk" style="width:100%;margin-top:12px">閉じる</button></div></div>
@@ -640,7 +672,7 @@ const podSVG=(c,dead,cls='')=>`<svg style="--phase:-${(parseInt(c.slice(-2),16)|
 const colOf=c=>COLORS[c%COLORS.length][1];
 let MODE='solo',ME=0;
 let G=blankG();
-function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sab:null,time:0,hs:0,shake:0,taskDone:0,reportedDone:0,reportedTotal:0,ballotId:0,taskTotal:0,emergT:0,sabCd:0,st:{kills:0,tasks:0,choices:[],votes:0,goodVotes:0,meetings:0},camsOn:0}}
+function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sab:null,time:0,hs:0,shake:0,taskDone:0,reportedDone:0,reportedTotal:0,ballotId:0,records:[],taskTotal:0,emergT:0,sabCd:0,st:{kills:0,tasks:0,choices:[],votes:0,goodVotes:0,meetings:0},camsOn:0}}
 const P=()=>G.ents[ME];
 function mkEnt(i,name,ci,role,ctl,peer,hat=ci%3){const color=colOf(ci);hat=hatID(hat);const m=podModel(color,hat);scene.add(m);const lb=makeLabel(name,'#ffffff',1,true);lb.position.y=2.07;m.add(lb);
  return{i,name,ci,hat,color,role,ctl,peer:peer||null,alive:true,left:false,x:BTN[0],z:BTN[1],tx:BTN[0],tz:BTN[1],tyaw:0,yaw:0,pitch:0,m,lb,tasks:[],state:'idle',path:[],think:Math.random()*.3,killCd:0,emerg:RU.emerg,seen:[],lastSeen:{},susp:{},trust:{},witness:null,ventSaw:null,walk:0,hist:[],histT:0,inVent:null,kills:0,stuckT:0,lx:0,lz:0,ghostT:0,moving:false,watching:false}}
@@ -912,7 +944,7 @@ function toastL(t){lchat(null,t)}
 $('#lLeave').onclick=()=>{leaveNet();hideOv($('#lobby'));toTitle()};$('#wLeave').onclick=()=>{leaveNet();hideOv($('#wait'));toTitle()};
 $('#lRule').onclick=openSet;
 $('#lStart').onclick=()=>{if(MODE!=='host')return;hStartOnline()};
-function backToLobby(){clearWorld();closePanel();VMt.on=false;G=blankG();ME=0;['#result','#meet','#eject','#dead','#splash','#map','#menu','#reveal'].forEach(s=>hideOv($(s)));$('#hud').classList.remove('on');hideOv($('#camsOv'));VIEW.cams=false;applyLights();showOv($('#lobby'));renderLobby()}
+function backToLobby(){records.close();clearWorld();closePanel();VMt.on=false;G=blankG();ME=0;['#result','#meet','#eject','#dead','#splash','#map','#menu','#reveal'].forEach(s=>hideOv($(s)));$('#hud').classList.remove('on');hideOv($('#camsOv'));VIEW.cams=false;applyLights();showOv($('#lobby'));renderLobby()}
 
 /* =====================================================================
    ホスト側の進行（シミュレーション）
@@ -1104,7 +1136,7 @@ function hEndMeeting(){for(const b of G.bodies)scene.remove(b.m);G.bodies=[];
    ===================================================================== */
 const VMt={on:false};let VM=null;
 function onEv(y,d){const me=P();
- if(y==='kill'){const v=G.ents[d.v],k=G.ents[d.k];v.alive=false;if(MODE==='client'){v.m.visible=false}
+ if(y==='kill'){if(d.v===ME)records.close();const v=G.ents[d.v],k=G.ents[d.k];v.alive=false;if(MODE==='client'){v.m.visible=false}
   burst(d.x,.8,d.z,'#7ff4ff',30,3);burst(d.x,.8,d.z,'#ffd23f',16,2.4);
   if(d.v===ME){closePanel();VIEW.cams=false;hideOv($('#camsOv'));$('#ventui').classList.remove('on');G.shake=.55;G.hs=.12*S.hitstop;showDead(k);
   const cut=$('#dead .cut');
@@ -1119,7 +1151,7 @@ function onEv(y,d){const me=P();
  if(y==='fixed'){if(!MG.cur?.sab){if(me.role==='traitor')SND.blocked();else SND.fix()}toast(SABS[d.k].name+'を直した');if(MODE==='client')G.sab=null;applyLights();updTaskList();if(MG.cur&&MG.cur.sab){const c=MG.cur;mgDone(c)}return}
  if(y==='disc'){const e=G.ents[d.i];e.left=true;e.alive=false;e.m.visible=false;toast(d.name+' が切断しました');if(VM){if(VM.sel===d.i)VM.sel=null;renderCards()}return}
  if(y==='mstart'){G.reportedDone=d.td;G.reportedTotal=d.tt;meetStartView(d);return}
- if(y==='mphase'){if(!VM)return;
+ if(y==='mphase'){if(!VM)return;records.close();
   if(d.ph==='vote'){
    VM.restart=VM.ph==='vote';VM.ballotId=d.ballotId;VM.voted.clear();VM.myVote=null;
    if(VM.restart){VM.sel=null;renderCards();toast('退出者が出たため再投票です')}
@@ -1129,8 +1161,10 @@ function onEv(y,d){const me=P();
  if(y==='voted'){if(!VM)return;VM.voted.add(d.i);SND.vote();
   const flag=$('#mCards [data-i="'+d.i+'"] .vd');if(flag)flag.textContent='投票済み';
   updMeetHUD();return}
- if(y==='reveal'){if(!VM)return;if(VM.voted.has(ME)&&Number.isInteger(VM.myVote))G.st.choices.push(VM.myVote);
-  VM.ph='reveal';VM.votes=d.votes;VM.missed=new Set(d.missed||[]);VM.out=d.out;VM.tie=d.tie;renderCards();sysMsg('開票！');SND.vote();return}
+ if(y==='reveal'){if(!VM||VM.record)return;records.close();if(VM.voted.has(ME)&&Number.isInteger(VM.myVote))G.st.choices.push(VM.myVote);
+  VM.ph='reveal';VM.votes=d.votes;VM.missed=new Set(d.missed||[]);VM.out=d.out;VM.tie=d.tie;
+  VM.record={anon:!!RU.anon,body:!!VM.body,votes:VM.votes,missed:VM.missed,out:VM.out,tie:VM.tie};
+  G.records.push(VM.record);renderCards();sysMsg('開票！');SND.vote();return}
  if(y==='eject'){if(!VM)return;VM.ph='eject';if(d.out!=null){const e=G.ents[d.out];e.alive=false;e.m.visible=false}showEject(d);return}
  if(y==='mend'){meetEndView(d);return}
  if(y==='over'){overView(d);return}}
@@ -1315,7 +1349,7 @@ function refreshPlan(me){
  paintPlan(me,route.state,pins,me.role==='traitor'&&RU.vents?VENTS:[],S.anim&&!motionPref.matches?now():0)
 }
 
-function toggleMenu(force){cancelWalk();$('#consoleOpen').hidden=MODE!=='solo'||!!G.field;if(isOn('#menu')&&!force){if(now()-(window._mT||0)<.4)return;hideOv($('#menu'));return}window._mT=now();unlock();$('#menuNote').textContent=G.field?'船内実習を一時停止中です。案内は長押しで使えます。':MODE==='solo'?'ひとりで遊んでいる間は一時停止します。':'オンライン中はゲームは止まりません。';$('#mRe').style.display=MODE==='solo'?'':'none';showOv($('#menu'))}
+function toggleMenu(force){$('#menu [data-records]').hidden=!G.records.length;cancelWalk();$('#consoleOpen').hidden=MODE!=='solo'||!!G.field;if(isOn('#menu')&&!force){if(now()-(window._mT||0)<.4)return;hideOv($('#menu'));return}window._mT=now();unlock();$('#menuNote').textContent=G.field?'船内実習を一時停止中です。案内は長押しで使えます。':MODE==='solo'?'ひとりで遊んでいる間は一時停止します。':'オンライン中はゲームは止まりません。';$('#mRe').style.display=MODE==='solo'?'':'none';showOv($('#menu'))}
 
 /* ===== 行動（自分） ===== */
 let NEAR={};const VIEW={cams:false};
@@ -1370,7 +1404,7 @@ function localUpdate(dt){const me=P();
  G.alarmT=(G.alarmT||0)-dt;if(G.sab&&G.alarmT<=0){G.alarmT=SABS[G.sab.kind].crit?1:2.2;SND.alarm(SABS[G.sab.kind].crit)}}
 
 /* ===== 会議（表示） ===== */
-function meetStartView(d){const me=P();closePanel();closeCams();$('#sabm').classList.remove('on');hideOv($('#map'));hideOv($('#dead'));$('#ventui').classList.remove('on');unlock();
+function meetStartView(d){records.close();hideOv($('#menu'));const me=P();closePanel();closeCams();$('#sabm').classList.remove('on');hideOv($('#map'));hideOv($('#dead'));$('#ventui').classList.remove('on');unlock();
  if(MODE==='client'){G.sab=null;for(const e of G.ents){e.inVent=null}}me.inVent=null;applyLights();
  VM={caller:d.caller,body:d.body,others:d.others||[],ph:'intro',t:1.8,T:1.8,voted:new Set(),votes:null,out:null,sel:null};VMt.on=true;G.st.meetings++;
  const c=G.ents[d.caller];const sp=$('#splash');sp.innerHTML=`<div>${podSVG(c.color)}<b>${d.body?'倒れた仲間を発見！':'緊急会議！'}</b><small>${esc(c.name)}が${d.body?'通報':'招集'}した</small></div>`;showOv(sp);
@@ -1379,32 +1413,58 @@ function meetStartView(d){const me=P();closePanel();closeCams();$('#sabm').class
   if(d.body){SND.report();vib([80,60,80])}else{SND.meeting();vib(80)}
  },cadence.still()?0:205)
  setTimeout(()=>{if(VM===intro&&VM.ph==='intro')buildMeet()},1800*Math.max(.5,1))}
-function buildMeet(){if(!VM)return;$('#meet').classList.remove('counting');$('#meetDebug').hidden=MODE!=='solo';hideOv($('#splash'));$('#mLog').innerHTML='';$('#mTitle').textContent=VM.body?'通報会議':'緊急会議';
+function buildMeet(){if(!VM)return;$('#meet [data-records]').hidden=!G.records.length;$('#meet').classList.remove('counting');$('#meetDebug').hidden=MODE!=='solo';hideOv($('#splash'));$('#mLog').innerHTML='';$('#mTitle').textContent=VM.body?'通報会議':'緊急会議';
  sysMsg(VM.body?`${G.ents[VM.body.pid].name}が${roomAt(VM.body.x,VM.body.z)}で倒れていた`:`${G.ents[VM.caller].name}が緊急会議を開いた`);VM.others.forEach(pid=>sysMsg(`${G.ents[pid].name}も倒れているのが見つかった`));
  if(MODE!=='solo')sysMsg('会議中は生きている全員にボイスが聞こえます');
  const ph=[['sus','が怪しい'],['near','が死体の近くにいた'],['alibi','と一緒にいた'],['kill','がキルしてた！'],['vent','がベントを使った！'],['skip','スキップしよう']];
  $('#mPh').innerHTML=ph.map(([k,t])=>`<button data-k="${k}" data-t="${t}">${k==='skip'?t:'\ue107\ue107'+t}</button>`).join('');
  $('#mPh').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;if(k==='skip'){req('say',{text:'スキップしよう。まだ情報が少ない'});return}const X=G.ents[VM.sel];req('say',{text:X.name+b.dataset.t,claim:{type:k,target:X.i}});b._lock=true;b.disabled=true;setTimeout(()=>{b._lock=false},2500)};
  showOv($('#meet'));renderCards();cascade($('#mCards'),'.card')}
-function renderTally(){
+const records=$('#records');
+let recordIndex=0;
+function showRecord(index){
+ const item=G.records[index];if(!item)return;
+ recordIndex=index;
+ const focused=document.activeElement;
+ $('#olderVote').disabled=index===0;$('#newerVote').disabled=index===G.records.length-1;
+ if(focused=== $('#olderVote')&&focused.disabled)$('#newerVote').focus();
+ if(focused=== $('#newerVote')&&focused.disabled)$('#olderVote').focus();
+ $('#recordIndex').textContent='第'+(index+1)+'回 / 全'+G.records.length+'回';
+ $('#recordBody').classList.toggle('anonymous',item.anon);
+ $('#recordBody').innerHTML=tallyHTML(item);
+ $('#recordBody').scrollTop=0;
+ $('#recordHint').textContent=[item.body?'通報会議':'緊急会議',item.anon?'匿名投票':'記名投票',!G.over&&MODE!=='solo'?'オンライン進行中':''].filter(Boolean).join('　/　');
+ if(S.anim&&!motionPref.matches)$('#recordBody').animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],190)
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('[data-records]')||!G.records.length||records.open)return;
+ showRecord(G.records.length-1);records.showModal()
+});
+$('#recordsClose').onclick=()=>records.close();
+$('#olderVote').onclick=()=>showRecord(recordIndex-1);
+$('#newerVote').onclick=()=>showRecord(recordIndex+1);
+records.onclose=()=>{if(!records.open)$('#recordBody').replaceChildren()};
+function tallyHTML(item){
  const groups=new Map(),skip=[],late=[];
- for(const [i,target] of VM.votes){
-  if(VM.missed.has(i))late.push(i);
+ for(const [i,target] of item.votes){
+  if(item.missed.has(i))late.push(i);
   else if(target==='skip')skip.push(i);
   else{if(!groups.has(target))groups.set(target,[]);groups.get(target).push(i)}
  }
  const name=i=>{const e=G.ents[i];return `<span class="ballotName">${podSVG(e.color,false)}${i===ME?'自分':esc(e.name)}</span>`};
- const row=(label,ids,kind='')=>`<div class="tally ${kind}">${label}<strong>${ids.length}${kind==='late'?'人':'票'}</strong><div class="names">${RU.anon?'':ids.map(name).join('')}</div></div>`;
+ const row=(label,ids,kind='')=>`<div class="tally ${kind}">${label}<strong>${ids.length}${kind==='late'?'人':'票'}</strong><div class="names">${item.anon?'':ids.map(name).join('')}</div></div>`;
  const ordered=[...groups].sort(([a,x],[b,y])=>y.length-x.length||a-b);
- $('#meet').classList.add('counting');
- $('#mIn').blur();
- $('#mTitle').textContent='開票結果'+(RU.anon?'（匿名）':'');
- $('#mCards').innerHTML='<div class="tally head"><span>投票先</span><center>票数</center><span>'+(RU.anon?'匿名投票':'投票した人')+'</span></div>'
+ return '<div class="tally head"><span>投票先</span><center>票数</center><span>'+(item.anon?'匿名投票':'投票した人')+'</span></div>'
   +ordered.map(([target,ids])=>row(name(target),ids)).join('')
   +row('<span>スキップ</span>',skip,'pass')
   +(late.length?row('<span>時間切れ</span>',late,'late')+'<div class="tallyNote">時間切れを含むスキップ票　'+(skip.length+late.length)+'票</div>':'')
-  +'<div class="tallyNote">'+(VM.out!=null?esc(G.ents[VM.out].name)+' を追放':VM.tie?'同票のため追放なし':'スキップで追放なし')+'</div>';
- $('.mbody').scrollTop=0;
+  +'<div class="tallyNote">'+(item.out!=null?esc(G.ents[item.out].name)+' を追放':item.tie?'同票のため追放なし':'スキップで追放なし')+'</div>';
+}
+function renderTally(){
+ $('#meet').classList.add('counting');$('#mIn').blur();
+ $('#mTitle').textContent='開票結果'+(VM.record.anon?'（匿名）':'');
+ $('#mCards').innerHTML=tallyHTML(VM.record);
+ $('.mbody').scrollTop=0
 }
 function renderCards(){if(!VM)return;if(VM.votes){renderTally();return}
  const me=P();const order=[...G.ents].sort((a,b)=>(b.alive-a.alive)||(a.i-b.i));
@@ -1445,14 +1505,14 @@ function meetEndView(d){cadence.cut(true);$('#mIn').blur();hideOv($('#eject'));h
  for(const[i,x,z,yaw]of d.p){const e=G.ents[i];if(!e)continue;if(i===ME&&!e.alive){e.x=BTN[0];e.z=BTN[1]+3}else{e.x=e.tx=x;e.z=e.tz=z;e.yaw=e.tyaw=yaw}}
  const me=P();me.pitch=0;if(MODE==='client'){for(const b of G.bodies)scene.remove(b.m);G.bodies=[];G.bkey=''}
  updTaskList();if(!isTouch)$('#hint').classList.add('on')}
-function overView(d){
+function overView(d){records.close();
  G.st.votes=G.st.choices.length;
  G.st.goodVotes=G.st.choices.filter(i=>d.roles[i]==='traitor').length;
  const ended=G,finishing=!!MG.cur?.fin;G.over=true;unlock();if(!finishing)closePanel();closeCams();VM=null;VMt.on=false;d.roles.forEach((r,i)=>{if(G.ents[i])G.ents[i].role=r});const me=P(),win=me.role===d.team;
  setTimeout(()=>{if(G!==ended)return;closePanel();['#meet','#eject','#splash','#dead'].forEach(s=>hideOv($(s)));setTimeout(()=>{if(G===ended&&isOn('#result'))win?SND.win():SND.lose()},cadence.still()?0:205);const tm=Math.floor(now()-(G.st.t0||now()));const el=$('#result');const myDone=me.tasks.filter(t=>t.done).length;
  el.innerHTML=`<div class="mb"><p style="margin:0;color:var(--dim)">${esc(d.why)}</p><h2 style="color:${d.team==='crew'?'var(--cy)':'var(--red)'}">${d.team==='crew'?'クルーの勝利':'裏切り者の勝利'}</h2><p style="font-size:18px;margin:2px 0 6px"><b>${win?'あなたの勝ち！':'あなたの負け…'}</b>（${me.role==='traitor'?'裏切り者':'クルー'}）</p>
  <div class="stats"><div><small>プレイ時間</small><b>${Math.floor(tm/60)}分${tm%60}秒</b></div><div><small>${me.role==='traitor'?'キル数':'自分のタスク'}</small><b>${me.role==='traitor'?G.st.kills:myDone+' / '+me.tasks.length}</b></div><div><small>全体タスク</small><b>${d.td} / ${d.tt}</b></div><div><small>会議の回数</small><b>${G.st.meetings}</b></div><div><small>${me.role==='traitor'?'投票した回数':'裏切り者に投票'}</small><b>${me.role==='traitor'?G.st.votes:G.st.goodVotes+' / '+G.st.votes}</b></div><div><small>生存</small><b>${me.alive?'生き残った':'倒された'}</b></div></div>
- <div class="roles">${G.ents.map(e=>`<span class="${e.role==='traitor'?'t':''}">${podSVG(e.color,!e.alive)}${esc(e.name)}${e.role==='traitor'?'（裏切り者）':''}${e.ctl==='bot'?'<small style="color:var(--dim)">CPU</small>':''}</span>`).join('')}</div>
+ <button class="btn" data-records ${G.records.length?'':'hidden'}>投票履歴</button><div class="roles">${G.ents.map(e=>`<span class="${e.role==='traitor'?'t':''}">${podSVG(e.color,!e.alive)}${esc(e.name)}${e.role==='traitor'?'（裏切り者）':''}${e.ctl==='bot'?'<small style="color:var(--dim)">CPU</small>':''}</span>`).join('')}</div>
  <div class="row" style="margin-top:14px">${MODE==='solo'?'<button class="btn pri" id="rAgain">もう一度</button>':MODE==='host'?'<button class="btn pri" id="rLobby">みんなでロビーへ戻る</button>':'<span style="color:var(--dim);flex:1">ホストがロビーに戻すのを待っています</span>'}<button class="btn" id="rTop">${MODE==='solo'?'タイトルへ':'退出'}</button></div></div>`;
  showOv(el);const a=el.querySelector('#rAgain');a&&(a.onclick=()=>{hideOv(el);soloStart()});const l=el.querySelector('#rLobby');l&&(l.onclick=()=>{hideOv(el);Net.inGame=false;Net.players.forEach(p=>p.wait=false);bcast({t:'toLobby'});pushLobby();backToLobby()});el.querySelector('#rTop').onclick=()=>{hideOv(el);if(MODE!=='solo')leaveNet();toTitle()}},cadence.still()?320:finishing?1310:940)}
 
@@ -1654,7 +1714,7 @@ $('#mFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():
 $('#mRe').onclick=()=>{if(G.field)return school.restart();hideOv($('#menu'));['#meet','#eject','#dead','#splash'].forEach(s=>hideOv($(s)));soloStart()};
 $('#mTop').onclick=()=>{if(G.field)return showSchool(G.field.index);hideOv($('#menu'));if(MODE!=='solo')leaveNet();toTitle()};
 $('#rOk').onclick=()=>hideOv($('#rules'));
-function toTitle(){if(!G.field)cadence.cut(true);consolePanel.close();hideOv($("#rot"));clearWorld();G=blankG();VM=null;VMt.on=false;ME=0;closePanel();closeCams();$('#hud').classList.remove('on');['#menu','#meet','#eject','#result','#dead','#splash','#map','#lobby','#reveal','#wait'].forEach(s=>hideOv($(s)));applyLights();RU=pickRules();showOv($('#title'))}
+function toTitle(){records.close();if(!G.field)cadence.cut(true);consolePanel.close();hideOv($("#rot"));clearWorld();G=blankG();VM=null;VMt.on=false;ME=0;closePanel();closeCams();$('#hud').classList.remove('on');['#menu','#meet','#eject','#result','#dead','#splash','#map','#lobby','#reveal','#wait'].forEach(s=>hideOv($(s)));applyLights();RU=pickRules();showOv($('#title'))}
 function soloStart(){MODE='solo';RU=pickRules();au();hideOv($('#title'));hNewGame([{name:myName(),ci:S.pcol,hat:S.hat,id:null}],Math.max(3,RU.players-1),RU.role)}
 
 /* ===== タイトル ===== */
@@ -1738,6 +1798,13 @@ $('#consoleRoom').innerHTML=ROOMS.map((r,i)=>'<button data-command="goto '+(i+1)
 $('#consoleTask').innerHTML=Object.keys(TT).map(t=>'<button data-command="task '+t+'">'+t+'</button>').join('');
 consolePanel.onclick=e=>{const value=e.target.closest('[data-command]')?.dataset.command;if(value)$('#commandError').textContent=runCommand(value)};
 addEventListener('keydown',e=>{
+ if(records.open){
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();showRecord(recordIndex+(e.key==='ArrowLeft'?-1:1))
+  }
+  if(e.key.toLowerCase()!=='t')e.stopPropagation();
+  return
+ }
  if(consolePanel.open){e.stopPropagation();return}
  if(e.key==='/'&&!e.repeat&&!e.target.closest('input,select,textarea')&&debugSolo()){
   e.preventDefault();e.stopPropagation();openConsole()
