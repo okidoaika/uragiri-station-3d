@@ -61,8 +61,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="title" class="ov on">
  <link rel="stylesheet" href="spy.css">
 
- <header class="mast"><strong><i aria-hidden="true">&#xe103;</i> ORBITAL STATION　<span>07</span></strong>
- <button id="bRules">&#xe102;　遊び方</button><button id="bSet1" aria-label="設定">&#xe101;</button></header>
+ <header class="mast"><button id="sitePick" aria-live="polite" title="タップしてマップを切り替える"></button>
+ <style>
+.mast #sitePick{margin-right:auto;color:#151618;background:#c4ff27;font:900 clamp(11px,2.9vw,15px) ZenShip;padding:0 13px;white-space:nowrap}
+#sitePick:after{content:"";display:inline-block;width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin-left:7px}
+@media(max-width:400px){.mast #sitePick{padding:0 6px}.mast #bRules{padding:0 7px}.mast{gap:4px}}
+</style><button id="bRules">&#xe102;　遊び方</button><button id="bSet1" aria-label="設定">&#xe101;</button></header>
  <main id="launch">
  <h1><span>SPACE</span> <em>SPY<svg viewBox="0 0 110 100" aria-hidden="true"><path d="M7 59Q3 36 14 8L38 23Q55 19 72 23L96 8Q107 36 103 59C98 104 12 104 7 59Z" fill="#141519"/><g fill="#c2ff27"><ellipse cx="37" cy="54" rx="7" ry="16"/><ellipse cx="73" cy="54" rx="7" ry="16"/></g></svg></em></h1>
  <div class="sub">スペーススパイ</div>
@@ -70,7 +74,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.11</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.12</footer>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -477,16 +481,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<link rel="stylesheet" href="motion.css?v=8">
+<link rel="stylesheet" href="motion.css?v=12">
 <link rel="stylesheet" href="navigation.css">
 <script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><script src="terminals.js?v=10"></script>
 <link rel="stylesheet" href="field.css"><link rel="stylesheet" href="cadence.css?v=8">
 <script src="practice-icons.js?v=8"></script><script src="field.js"></script>
-<script src="navigation.js"></script><script src="wayfinding.js"></script><script src="decks.js?v=9"></script>
-<script src="hangar.js"></script><script src="look.js?v=10"></script>
+<script src="sites.js?v=12"></script><script src="navigation.js"></script><script src="wayfinding.js"></script><script src="decks.js?v=12"></script>
+<script src="hangar.js"></script><script src="look.js?v=12"></script>
 <script>
 {
-const VER=5;
+const VER=6;
 const PAGES_URL='https://space-spy.largemap33.chatgpt.site/';
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
@@ -498,11 +502,11 @@ if(isTouch)document.body.classList.add('touch');
 const now=()=>performance.now()/1000;
 
 /* ===== 設定（ルール＝ホストが決める／個人＝各自） ===== */
-const RDEF={players:8,cpu:3,traitors:2,role:'random',tasks:5,killCd:25,killDist:1.6,emerg:1,emergCd:15,discuss:45,vote:60,confirm:1,anon:0,vCrew:9,vTraitor:13,lightMul:.45,speed:4,sabTime:40,sabCd:30,vents:1,reportDist:3,voiceRange:8,voiceWalls:1,diff:'normal',obs:65,aggr:55,reason:55,talk:60,botSpeed:1};
+const RDEF={site:"orbit",players:8,cpu:3,traitors:2,role:'random',tasks:5,killCd:25,killDist:1.6,emerg:1,emergCd:15,discuss:45,vote:60,confirm:1,anon:0,vCrew:9,vTraitor:13,lightMul:.45,speed:4,sabTime:40,sabCd:30,vents:1,reportDist:3,voiceRange:8,voiceWalls:1,diff:'normal',obs:65,aggr:55,reason:55,talk:60,botSpeed:1};
 const PDEF={sens:1,fov:75,view:'fp',tpDist:3,joy:120,ui:1,invert:0,vol:.6,voiceVol:1,micMode:'open',shake:1,hitstop:1,fx:1,anim:1,bob:1,hl:1,guide:1,minimap:1,names:1,quality:1.5,tts:0,pname:'',pcol:0};
 const PRE={easy:{obs:40,aggr:30,reason:25,talk:45},normal:{obs:65,aggr:55,reason:55,talk:60},hard:{obs:85,aggr:75,reason:80,talk:70},oni:{obs:100,aggr:95,reason:100,talk:80}};
 const GROUPS=[
- ['ゲームのルール',1,[['players','人数（ひとりで遊ぶ時）',4,10,1,'人'],['traitors','裏切り者の数',1,3,1,'人'],['role','あなたの役割（ひとりで遊ぶ時）',[['random','ランダム'],['crew','クルー'],['traitor','裏切り者']]],['tasks','1人あたりのタスク数',2,8,1,'個'],['killCd','キルの待ち時間',10,60,1,'秒'],['killDist','キルできる距離',1,3,.1,'m'],['emerg','緊急会議の回数（1人）',0,3,1,'回'],['emergCd','緊急ボタンの待ち時間',0,60,1,'秒'],['discuss','議論時間',0,120,5,'秒'],['vote','投票時間',10,180,5,'秒'],['confirm','追放時に正体を明かす','tog'],['anon','匿名投票','tog'],['vCrew','クルーの視界',3,25,.5,'m'],['vTraitor','裏切り者の視界',3,30,.5,'m'],['lightMul','停電中の視界',.15,.8,.05,'倍'],['speed','移動速度',2,8,.1,'m/秒'],['sabTime','致命的妨害の制限時間',20,90,5,'秒'],['sabCd','妨害の間隔',10,90,5,'秒'],['vents','ベントを使える','tog'],['reportDist','通報できる距離',1.5,6,.1,'m'],['voiceRange','声が届く距離',3,25,.5,'m'],['voiceWalls','壁の向こうの声はこもる','tog']]],
+ ['ゲームのルール',1,[['site','マップ',Object.entries(STAGES).map(([k,v])=>[k,v.name])],['players','人数（ひとりで遊ぶ時）',4,10,1,'人'],['traitors','裏切り者の数',1,3,1,'人'],['role','あなたの役割（ひとりで遊ぶ時）',[['random','ランダム'],['crew','クルー'],['traitor','裏切り者']]],['tasks','1人あたりのタスク数',2,8,1,'個'],['killCd','キルの待ち時間',10,60,1,'秒'],['killDist','キルできる距離',1,3,.1,'m'],['emerg','緊急会議の回数（1人）',0,3,1,'回'],['emergCd','緊急ボタンの待ち時間',0,60,1,'秒'],['discuss','議論時間',0,120,5,'秒'],['vote','投票時間',10,180,5,'秒'],['confirm','追放時に正体を明かす','tog'],['anon','匿名投票','tog'],['vCrew','クルーの視界',3,25,.5,'m'],['vTraitor','裏切り者の視界',3,30,.5,'m'],['lightMul','停電中の視界',.15,.8,.05,'倍'],['speed','移動速度',2,8,.1,'m/秒'],['sabTime','致命的妨害の制限時間',20,90,5,'秒'],['sabCd','妨害の間隔',10,90,5,'秒'],['vents','ベントを使える','tog'],['reportDist','通報できる距離',1.5,6,.1,'m'],['voiceRange','声が届く距離',3,25,.5,'m'],['voiceWalls','壁の向こうの声はこもる','tog']]],
  ['CPU',1,[['diff','強さ',[['easy','よわい'],['normal','ふつう'],['hard','つよい'],['oni','鬼']]],['obs','観察力（目撃しやすさ）',0,100,1,''],['aggr','CPU裏切り者の積極性',0,100,1,''],['reason','推理力',0,100,1,''],['talk','おしゃべり度',0,100,1,''],['botSpeed','CPUの移動速度',.5,1.5,.05,'倍']]],
  ['ボイス・音',0,[['micMode','マイクの方式',[['open','常時通話'],['ptt','プッシュトゥトーク']]],['voiceVol','ボイスの音量',0,2,.05,'倍'],['vol','効果音量',0,1,.05,''],['tts','CPUの発言を読み上げ','tog']]],
  ['操作・カメラ',0,[['sens','視点の感度',.2,3,.05,'倍'],['fov','視野角',55,100,1,'°'],['view','視点',[['fp','一人称'],['tp','三人称']]],['tpDist','三人称カメラ距離',1.5,6,.1,'m'],['invert','上下反転','tog'],['joy','スティックの大きさ',80,180,2,'px'],['ui','UIの大きさ',.7,1.4,.05,'倍']]],
@@ -527,12 +531,17 @@ document.addEventListener('click',e=>{
 const W=64,H=46,grid=new Uint8Array(W*H),rid=new Int8Array(W*H).fill(-1);
 const ROOMS=[['展望デッキ',24,2,40,14,0x6a7896],['武器庫',46,2,55,10,0x7a6a58],['上部エンジン',2,3,11,12,0x7c6262],['原子炉',1,17,8,26,0x557a78],['セキュリティ',14,18,20,24,0x62627c],['医務室',17,10,24,16,0x5a7a66],['電気室',16,27,24,34,0x7a7858],['下部エンジン',2,30,11,39,0x7c6262],['倉庫',28,24,38,36,0x6c6858],['管理室',38,21,45,27,0x62697c],['通信室',36,39,43,45,0x58697a],['酸素',44,14,52,20,0x587a70],['ナビ',55,17,63,27,0x58647a],['シールド',44,28,52,35,0x68587a]];
 const CORR=[[11,4,14,39],[14,5,24,8],[14,36,55,39],[52,10,55,39],[40,5,46,8],[8,20,11,23],[19,8,22,10],[19,34,22,36],[31,14,34,24]];
-ROOMS.forEach((r,i)=>{for(let z=r[2];z<r[4];z++)for(let x=r[1];x<r[3];x++){grid[z*W+x]=1;rid[z*W+x]=i}});
+const BTN=[32,8],pass=grid.slice();
+function raster(){
+ grid.fill(0);rid.fill(-1);
+ ROOMS.forEach((r,i)=>{for(let z=r[2];z<r[4];z++)for(let x=r[1];x<r[3];x++){grid[z*W+x]=1;rid[z*W+x]=i}});
 CORR.forEach(c=>{for(let z=c[1];z<c[3];z++)for(let x=c[0];x<c[2];x++)grid[z*W+x]=1});
-const BTN=[32,8];
+
 // Leave room for the observation window and braces.
 for(let x=26;x<38;x++)grid[2*W+x]=0;
-const pass=grid.slice();[[31,7],[32,7],[31,8],[32,8]].forEach(([x,z])=>pass[z*W+x]=0);
+pass.set(grid);[[31,7],[32,7],[31,8],[32,8]].forEach(([x,z])=>pass[z*W+x]=0);
+}
+raster();
 const roomC=i=>({x:(ROOMS[i][1]+ROOMS[i][3])/2,z:(ROOMS[i][2]+ROOMS[i][4])/2});
 const roomAt=(x,z)=>{const i=rid[Math.floor(z)*W+Math.floor(x)];return i>=0?ROOMS[i][0]:'通路'};
 const cell=(x,z)=>{const ix=Math.floor(x),iz=Math.floor(z);return ix>=0&&iz>=0&&ix<W&&iz<H&&grid[iz*W+ix]===1};
@@ -564,7 +573,7 @@ const TD=[
  {id:'align',name:'エンジン出力を合わせる',st:[['align',9.5,4]]},{id:'align',name:'エンジン出力を合わせる',st:[['align',9.5,38.4]]},
  {id:'calib',name:'分配器を調整',st:[['calib',17,33.4]]},{id:'chart',name:'航路を設定',st:[['chart',62.4,22]]},{id:'steer',name:'操舵を安定',st:[['steer',62.4,25.6]]},
  {id:'aster',name:'隕石を破壊',st:[['aster',50.5,2.6]],long:1},{id:'leaves',name:'O2フィルター掃除',st:[['leaves',48,14.6]]},
- {id:'divert',name:'電力を回す',st:[['divert',23.4,28],['accept','acc']]},{id:'trash',name:'ゴミを捨てる',st:[['trash',25,2.6]]},{id:'trash',name:'ゴミを捨てる',st:[['trash',44.6,14.6]]},
+ {id:'divert',name:'電力を回す',st:[['divert',23.4,28],['accept','acc']]},{id:'trash',name:'ゴミを捨てる',st:[['trash',24.7,3.1]]},{id:'trash',name:'ゴミを捨てる',st:[['trash',44.6,14.6]]},
  {id:'inspect',name:'サンプルを検査',st:[['inspect',17.6,10.6]],long:1},{id:'scan',name:'スキャンを受ける',st:[['scan',21,13]]},{id:'shield',name:'シールドを起動',st:[['shield',48,34.4]]},
  {id:'data',name:'データ転送',st:[['download','dl'],['upload',38.6,26.4]]}
 ];
@@ -577,6 +586,10 @@ const CAMCON=[19.4,21],ADMCON=[41.5,24.6];
 const CAMS=[[12.5,4.6,0,'左通路'],[32.5,14.6,0,'倉庫通路'],[53.5,10.6,0,'右通路'],[14.6,37.5,Math.PI/2,'下通路']];
 
 /* ===== 3D ===== */
+const ports=[[9.5,10.5,0],[5,24.5,0],[9.5,31.5,0],[22.5,15.2,1],[18.5,22.5,1],[22.5,32.5,1],[38.5,12.5,2],[43.5,25.5,2],[53.5,8.5,2],[61.5,18.5,3],[45.5,33.5,3],[50.5,18.5,3]];
+const sitesBase={rooms:ROOMS.map(r=>r.slice()),paths:CORR.slice(),cams:CAMS.slice()};
+const anchors=[...ACC,...DL,...Object.values(SABS).flatMap(s=>s.panels),CAMCON,ADMCON,...ports].map(p=>[p,0,p[0],p[1]]);
+for(const {st} of TD)for(const s of st)if(typeof s[1]==='number')anchors.push([s,1,s[1],s[2]]);
 const cv=$('#cv');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060c);scene.fog=new THREE.Fog(0x04060c,4,14);
@@ -585,7 +598,8 @@ const cCam=new THREE.PerspectiveCamera(80,1.6,.05,60);cCam.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xfff7eb,0x6d799e,1.95);scene.add(hemi);
 const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(8,20,4);scene.add(dl);
 const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V3=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),COL=new THREE.Color(),EUL=new THREE.Euler();
-function inst(geo,mat,list,colorOf){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{EUL.set(o.rx||0,o.ry||0,0);Q.setFromEuler(EUL);V3.set(o.x,o.y,o.z);M4.compose(V3,Q,SC);m.setMatrixAt(i,M4);if(colorOf)m.setColorAt(i,COL.set(colorOf(o)))});scene.add(m);return m}
+let shell,stage,decks,ventM,camM,VENTS,panelM,updateObservatory;
+function inst(geo,mat,list,colorOf){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{EUL.set(o.rx||0,o.ry||0,0);Q.setFromEuler(EUL);V3.set(o.x,o.y,o.z);M4.compose(V3,Q,SC);m.setMatrixAt(i,M4);if(colorOf)m.setColorAt(i,COL.set(colorOf(o)))});shell.add(m);return m}
 function makeLabel(text,color,sc=1,fixed=false){const c=document.createElement('canvas');c.width=320;c.height=72;const x=c.getContext('2d');x.font='800 36px ZenShip,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(text,160,38);x.fillStyle=color;x.fillText(text,160,38);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,sizeAttenuation:!fixed}));if(fixed)s.scale.set(.28,.063,1);else s.scale.set(1.7*sc,.38*sc,1);return s}
 // Shared panel texture and instanced trim keep the station within a small draw-call budget.
 function hull(floor){
@@ -608,30 +622,31 @@ function hull(floor){
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  return new THREE.MeshLambertMaterial({map:tex});
 }
-(function build(){
+function build(){
  const fl=[],wl=[];
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(!grid[z*W+x]&&!(z===2&&x>=26&&x<38))continue;const r=rid[z*W+x];fl.push({x:x+.5,y:0,z:z+.5,rx:-Math.PI/2,r,ch:(x+z)&1});
-  [[0,-1,x+.5,z,0],[0,1,x+.5,z+1,0],[-1,0,x,z+.5,Math.PI/2],[1,0,x+1,z+.5,Math.PI/2]].forEach(([dx,dz,wx,wz,ry])=>{if(!cell(x+dx+.5,z+dz+.5)&&!(z+dz===2&&x+dx>=26&&x+dx<38))wl.push({x:wx,y:1.3,z:wz,ry,r})})}
- inst(new THREE.PlaneGeometry(1,1),hull(true),fl.filter(solidFloor),o=>{const b=new THREE.Color(o.r>=0?ROOMS[o.r][5]:0x4a5266);if(o.ch)b.multiplyScalar(.9);return b.getHex()});
- inst(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({color:0x3a4460,emissive:0x1e2538}),fl.map(o=>({...o,y:2.6,rx:Math.PI/2})));
- inst(new THREE.BoxGeometry(1.02,2.6,.14),hull(false),wl,o=>{const b=new THREE.Color(o.r>=0?ROOMS[o.r][5]:0x4a5266);b.lerp(new THREE.Color(0xc8d2e6),.45);return b.getHex()});
+  [[0,-1,x+.5,z,0],[0,1,x+.5,z+1,0],[-1,0,x,z+.5,Math.PI/2],[1,0,x+1,z+.5,Math.PI/2]].forEach(([dx,dz,wx,wz,ry])=>{if(!cell(x+dx+.5,z+dz+.5)&&!(z+dz===2&&x+dx>=26&&x+dx<38))wl.push({x:wx,y:1.3,z:wz,ry,r,dx,dz})})}
+ inst(new THREE.PlaneGeometry(1,1),hull(true),fl.filter(solidFloor),o=>{const b=new THREE.Color(o.r>=0?ROOMS[o.r][5]:stage.tone);if(o.ch)b.multiplyScalar(.9);return b.getHex()});
+ inst(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({color:stage===STAGES.forge?0x462736:0x3a4460,emissive:0x1e2538}),fl.map(o=>({...o,y:2.6,rx:Math.PI/2})));
+ inst(new THREE.BoxGeometry(1.02,2.6,.14),hull(false),wl,o=>{const b=new THREE.Color(o.r>=0?ROOMS[o.r][5]:stage.tone);b.lerp(new THREE.Color(0xc8d2e6),.45);return b.getHex()});
  inst(new THREE.BoxGeometry(1.02,.22,.18),new THREE.MeshLambertMaterial({color:0x2a3248}),wl.map(o=>({...o,y:.11})));
  const accents=[0xbfff2a,0xff9944,0xff6144,0x62fff3,0x88aaff,0x86ffad,0xffcc33,0xff6144,0xffad58,0xbaa4ff,0x59dbff,0x68ff89,0x80baff,0xee88ff];
+ spanWindows(shell,stage,wl);
  const rails=wl.filter(o=>o.r<0&&!(o.z===2&&o.x>=26&&o.x<38)&&Math.floor(o.x+o.z)%4===0);
  inst(new THREE.BoxGeometry(.18,2.6,.32),new THREE.MeshLambertMaterial({color:0x242737}),rails);
  inst(new THREE.BoxGeometry(.085,.8,.34),new THREE.MeshBasicMaterial(),rails,o=>accents[o.r]||0xcafaff);
  const lights=fl.filter(o=>Math.floor(o.x)%3===1&&Math.floor(o.z)%3===1);
  inst(new THREE.BoxGeometry(1.6,.09,.55),new THREE.MeshLambertMaterial({color:0x181d28}),lights.map(o=>({...o,y:2.55,rx:0})));
- inst(new THREE.BoxGeometry(1.4,.04,.29),new THREE.MeshBasicMaterial({color:0xe2faff}),lights.map(o=>({...o,y:2.49,rx:0})));
+ inst(new THREE.BoxGeometry(1.4,.04,.29),new THREE.MeshBasicMaterial({color:stage===STAGES.forge?0xffd69e:0xe2faff}),lights.map(o=>({...o,y:2.49,rx:0})));
  const gates=fl.filter(o=>o.r>=0&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>cell(o.x+dx,o.z+dz)&&rid[Math.floor(o.z+dz)*W+Math.floor(o.x+dx)]<0));
  inst(new THREE.BoxGeometry(1,.21,1),new THREE.MeshLambertMaterial({color:0x212434}),gates.map(o=>({...o,y:2.49,rx:0})));
  inst(new THREE.BoxGeometry(.94,.055,.94),new THREE.MeshBasicMaterial(),gates.map(o=>({...o,y:2.36,rx:0})),o=>accents[o.r]);
- inst(new THREE.BoxGeometry(1.02,.06,.17),new THREE.MeshBasicMaterial(),wl.filter(o=>!(o.z===2&&o.x>=26&&o.x<38)).map(o=>({...o,y:2.3})),o=>accents[o.r]||0x76ccee);
+ inst(new THREE.BoxGeometry(1.02,.06,.17),new THREE.MeshBasicMaterial(),wl.filter(o=>!(o.z===2&&o.x>=26&&o.x<38)).map(o=>({...o,y:2.3})),o=>accents[o.r]||stage.light);
  ROOMS.forEach((r,i)=>{const c=roomC(i);
-  const lp=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4,(r[3]-r[1])*.3),Math.min(1.2,(r[4]-r[2])*.2)),new THREE.MeshBasicMaterial({color:0x9fc4e8}));lp.rotation.x=Math.PI/2;lp.position.set(c.x,2.58,c.z);scene.add(lp)});
- const tb=new THREE.Mesh(new THREE.CylinderGeometry(1,1.05,.75,28),new THREE.MeshLambertMaterial({color:0x8a94ab}));tb.position.set(BTN[0],.375,BTN[1]);scene.add(tb);
- const bb=new THREE.Mesh(new THREE.SphereGeometry(.26,18,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xff3344,emissive:0x660010}));bb.position.set(BTN[0],.75,BTN[1]);scene.add(bb);
-})();
+  const lp=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4,(r[3]-r[1])*.3),Math.min(1.2,(r[4]-r[2])*.2)),new THREE.MeshBasicMaterial({color:0x9fc4e8}));lp.rotation.x=Math.PI/2;lp.position.set(c.x,2.58,c.z);shell.add(lp)});
+ const tb=new THREE.Mesh(new THREE.CylinderGeometry(1,1.05,.75,28),new THREE.MeshLambertMaterial({color:0x8a94ab}));tb.position.set(BTN[0],.375,BTN[1]);shell.add(tb);
+ const bb=new THREE.Mesh(new THREE.SphereGeometry(.26,18,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xff3344,emissive:0x660010}));bb.position.set(BTN[0],.75,BTN[1]);shell.add(bb);
+}
 /* 端末（場所ごと） */
 const CON={};
 const route=createRoute(scene,astar,clearLine,smooth),caseMesh=consoleShell();
@@ -646,15 +661,37 @@ function addCon(x,z,kind,type){const k=x+','+z;if(CON[k])return CON[k];const r=r
  const frame=new THREE.Mesh(conFrame,conBlack);frame.rotation.x=-.66;frame.position.set(0,1.08,.05);g.add(frame);
  const face=new THREE.Mesh(conFace,conBlack);face.position.set(0,.49,.231);g.add(face);
  const line=new THREE.Mesh(conTrim,new THREE.MeshBasicMaterial());line.position.set(0,.64,.26);g.add(line);
- g.position.set(x,0,z);g.rotation.y=Math.atan2(dx,dz);scene.add(g);return CON[k]={x,z,base,line,sx:x+dx/d*.9,sz:z+dz/d*.9,scr,kind}}
-TD.forEach(d=>d.st.forEach(s=>{if(typeof s[1]==='number')addCon(s[1],s[2],null,s[0])}));ACC.forEach(p=>addCon(p[0],p[1]));DL.forEach(p=>addCon(p[0],p[1]));
+ g.position.set(x,0,z);g.rotation.y=Math.atan2(dx,dz);shell.add(g);return CON[k]={x,z,base,line,sx:x+dx/d*.9,sz:z+dz/d*.9,scr,kind}}
+function loadStage(id){
+ const next=stageInfo(id);if(next===stage)return;
+ if(shell){
+  scene.remove(shell);const shared=new Set([caseMesh,conFrame,conFace,conTrim,conBlack,...suitParts.values(),...inkMaps.values()]);
+  const old=new Set();
+  shell.traverse(o=>{if(o.isInstancedMesh)old.add(o);if(o.geometry)old.add(o.geometry);
+   for(const m of [o.material].flat())if(m){old.add(m);if(m.map)old.add(m.map)}});
+  for(const x of old)if(!shared.has(x))x.dispose?.();
+  for(const k in CON)delete CON[k];
+  mapBase=null;route.clear()
+ }
+ stage=next;shell=new THREE.Group();scene.add(shell);
+ const offsets=translateStage(stage,sitesBase,ROOMS,CORR,anchors,CAMS);
+ for(const [id,well] of Object.entries(deckWindows)){
+  const [dx,dz]=offsets[id];well[0]=baseWells[id][0]+dx;well[1]=baseWells[id][1]+dz
+ }
+ raster();build();
+ $('#routeBoard header small').textContent=stage.code;
+ hemi.color.setHex(stage===STAGES.frost?0xc8f1ff:stage===STAGES.forge?0xffddbc:0xfff7eb);
+ TD.forEach(d=>d.st.forEach(s=>{if(typeof s[1]==='number')addCon(s[1],s[2],null,s[0])}));ACC.forEach(p=>addCon(p[0],p[1]));DL.forEach(p=>addCon(p[0],p[1]));
 addCon(CAMCON[0],CAMCON[1],'cams');addCon(ADMCON[0],ADMCON[1],'admin');
-const VENTS=[[9.5,10.5,0],[5,24.5,0],[9.5,31.5,0],[22.5,15.2,1],[18.5,22.5,1],[22.5,32.5,1],[38.5,12.5,2],[43.5,25.5,2],[53.5,8.5,2],[61.5,18.5,3],[45.5,33.5,3],[50.5,18.5,3]].map((v,i)=>({i,x:v[0],z:v[1],g:v[2],room:roomAt(v[0],v[1])}));
-const ventM=VENTS.map(v=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.95,.05,.95),new THREE.MeshLambertMaterial({color:0x4a5268}));g.add(b);for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.8,.06,.08),new THREE.MeshLambertMaterial({color:0x1a1e2a}));s.position.set(0,.01,-.3+i*.2);g.add(s)}g.position.set(v.x,.025,v.z);scene.add(g);return b});
-const panelM={};Object.entries(SABS).forEach(([k,s])=>{panelM[k]=s.panels.map(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.5),edgePaint(0x50586e));m.position.set(p[0],1.2,p[1]);scene.add(m);return m})});
-const camM=CAMS.map(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0x330000}));m.position.set(c[0],2.4,c[1]);scene.add(m);return m});
-const updateObservatory=buildObservatory(scene);
-const decks=buildDecks(scene,ROOMS,cell);
+VENTS=ports.map(([x,z,g],i)=>({i,x,z,g:stage.duct?.[i]??g,room:roomAt(x,z)}));
+ventM=VENTS.map(v=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.95,.05,.95),new THREE.MeshLambertMaterial({color:0x4a5268}));g.add(b);for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.8,.06,.08),new THREE.MeshLambertMaterial({color:0x1a1e2a}));s.position.set(0,.01,-.3+i*.2);g.add(s)}g.position.set(v.x,.025,v.z);shell.add(g);return b});
+panelM={};Object.entries(SABS).forEach(([k,s])=>{panelM[k]=s.panels.map(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.5),edgePaint(0x50586e));m.position.set(p[0],1.2,p[1]);shell.add(m);return m})});
+camM=CAMS.map(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0x330000}));m.position.set(c[0],2.4,c[1]);shell.add(m);return m});
+updateObservatory=buildObservatory(shell,stage);
+ decks=buildDecks(shell,ROOMS,cell,offsets,stage);
+}
+const baseWells=JSON.parse(JSON.stringify(deckWindows));
+loadStage(S.site);
 
 const PMAX=500,pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3),pGeo=new THREE.BufferGeometry();
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
@@ -933,7 +970,7 @@ function renderLobby(){const host=MODE==='host';const me=Net.players.find(p=>p.i
  dressRack();
  const used=new Set(Net.players.filter(p=>p.id!==Net.myId).map(p=>p.ci));$('#lcols').innerHTML=COLORS.map((c,i)=>`<button style="background:${c[1]}" class="${me&&me.ci===i?'on':''} ${used.has(i)?'taken':''}" data-i="${i}" aria-label="${c[0]}" data-tip="${c[0]}${used.has(i)?'（使用中）':''}"></button>`).join('');
  const tot=humans+Math.min(RU.cpu,10-humans);let why='';if(!host)why='ホストの開始を待っています';else if(tot<4)why='4人以上で開始できます（CPUを足せます）';
- $('#lStart').style.display=host?'':'none';$('#lStart').disabled=!!why&&host;$('#lWhy').textContent=why;$('#lRule').textContent=host?'ルール設定':'ルールを見る';VC.ui()}
+ $('#lStart').style.display=host?'':'none';$('#lStart').disabled=!!why&&host;$('#lWhy').textContent=stageInfo(RU.site).name+'　'+why;$('#lRule').textContent=host?'マップ・ルール':'ルールを見る';VC.ui()}
 $('#lPlayers').addEventListener('click',e=>{const k=e.target.closest('.kick');if(!k||MODE!=='host')return;const c=Net.conns[k.dataset.k];if(c){try{c.send({t:'reject',why:'ホストに退出させられました'})}catch(err){}setTimeout(()=>{try{c.close()}catch(err){}hDrop(k.dataset.k)},200)}});
 $('#cpuN').oninput=e=>{if(MODE!=='host')return;RU.cpu=S.cpu=+e.target.value;save();pushLobby()};
 $('#lcols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.classList.contains('taken'))return;S.pcol=i;save();if(MODE==='solo'){Net.players[0].ci=i;renderLobby();SND.dress();return}if(MODE==='host'){const me=Net.players[0];me.ci=freeColor(i,me.id);pushLobby()}else csend({t:'setp',ci:i});SND.click()};
@@ -950,7 +987,7 @@ function backToLobby(){records.close();clearWorld();closePanel();VMt.on=false;G=
    ホスト側の進行（シミュレーション）
    ===================================================================== */
 function assignTasks(n){const pool=shuffle(TD.map((d,i)=>i));const out=[],ids=new Set();for(const i of pool){if(out.length>=n)break;if(ids.has(TD[i].id))continue;ids.add(TD[i].id);out.push({d:i,step:0,done:false,loc:ri(TD[i].st.some(s=>s[1]==='acc')?ACC.length:DL.length)})}return out}
-function hNewGame(humans,bots,soloRole){clearWorld();closePanel();
+function hNewGame(humans,bots,soloRole){clearWorld();closePanel();loadStage(RU.site);
  const n=humans.length+bots,tn=Math.min(RU.traitors,Math.max(1,Math.floor((n-1)/2)));
  const used=new Set(humans.map(h=>h.ci)),freeC=shuffle(COLORS.map((c,i)=>i).filter(i=>!used.has(i))),names=shuffle(NAMES);
  G=blankG();G.sabCd=12;G.emergT=RU.emergCd;
@@ -964,7 +1001,7 @@ function hNewGame(humans,bots,soloRole){clearWorld();closePanel();
  G.ents.forEach(e=>{if(e.ctl!=='remote')return;const mates=e.role==='traitor'?G.ents.filter(o=>o.role==='traitor').map(o=>o.i):[];hsend(e.peer,{t:'start',me:e.i,meta,role:e.role,mates,tasks:e.tasks.map(t=>[t.d,t.loc]),rules:RU,pos:G.ents.map(o=>[o.x,o.z,o.yaw])})});
  ME=0;G.mates=G.ents.filter(o=>o.role==='traitor').map(o=>o.i);afterStart()}
 function hStartOnline(){const humans=Net.players.filter(p=>!p.wait);const bots=Math.min(RU.cpu,10-humans.length);if(humans.length+bots<4)return;Net.inGame=true;pushLobby();hideOv($('#lobby'));hNewGame(humans,bots,'random')}
-function viewStart(d){clearWorld();closePanel();G=blankG();RU={...RDEF,...d.rules};ME=d.me;
+function viewStart(d){clearWorld();closePanel();G=blankG();RU={...RDEF,...d.rules};loadStage(RU.site);ME=d.me;
  d.meta.forEach(([name,ci,peer,hat],i)=>{const role=i===d.me?d.role:(d.mates.includes(i)?'traitor':'crew');const e=mkEnt(i,name,ci,role,i===d.me?'local':(peer?'net':'bot'),peer,hat);const p=d.pos[i];e.x=e.tx=p[0];e.z=e.tz=p[1];e.yaw=e.tyaw=p[2];G.ents.push(e)});
  P().tasks=d.tasks.map(([di,loc])=>({d:di,step:0,done:false,loc}));G.mates=d.mates;afterStart()}
 function afterStart(){NEAR={};hideOv($('#lobby'));hideOv($('#title'));applySettings();applyLights();showReveal()}
@@ -994,8 +1031,8 @@ function hKill(k,v){if(!v.alive||!k.alive)return;
 function emergWhy(e){if(G.sab)return '妨害中は緊急ボタンを押せない';if(e.emerg<=0)return '緊急会議の回数を使い切った';if(G.emergT>0)return `緊急ボタンはあと${Math.ceil(G.emergT)}秒で使える`;return ''}
 function hAct(e,k,d){if(G.over||!G.started&&k!=='say')return;
  if(G.meet){if(k==='vote'&&(e.ctl!=='remote'||d.ballotId===G.ballotId))hVote(e,d.tg);else if(k==='say')hSay(e,String(d.text||'').slice(0,60),d.claim);return}
- if(k==='kill'){const t=G.ents[d.tg];if(!t||e.role!=='traitor'||!e.alive||e.inVent!=null||e.killCd>0||!t.alive||t.role==='traitor'||t.inVent!=null||dist(e,t)>RU.killDist+.9)return;hKill(e,t);return}
- if(k==='rep'){const b=G.bodies.find(x=>x.pid===d.pid);if(!b||!e.alive||dist(e,b)>RU.reportDist+1.2)return;hStartMeeting(e,b);return}
+ if(k==='kill'){const t=G.ents[d.tg];if(!t||e.role!=='traitor'||!e.alive||e.inVent!=null||e.killCd>0||!t.alive||t.role==='traitor'||t.inVent!=null||dist(e,t)>RU.killDist+.9||!los(e.x,e.z,t.x,t.z))return;hKill(e,t);return}
+ if(k==='rep'){const b=G.bodies.find(x=>x.pid===d.pid);if(!b||!e.alive||dist(e,b)>RU.reportDist+1.2||!los(e.x,e.z,b.x,b.z))return;hStartMeeting(e,b);return}
  if(k==='btn'){if(!e.alive||Math.hypot(e.x-BTN[0],e.z-BTN[1])>2.8||emergWhy(e))return;hStartMeeting(e,null);return}
  if(k==='vent'){if(e.role!=='traitor'||!e.alive||!RU.vents)return;if(d.op==='in'){const v=VENTS[d.v];if(!v||e.inVent!=null||Math.hypot(e.x-v.x,e.z-v.z)>1.8)return;hVent(e,v,'in')}else if(d.op==='mv'){const v=VENTS[d.v];if(!v||e.inVent==null||VENTS[e.inVent].g!==v.g)return;hVent(e,v,'mv')}else if(d.op==='out'){if(e.inVent==null)return;hVent(e,VENTS[e.inVent],'out')}return}
  if(k==='sab'){if(e.role!=='traitor'||G.sab||G.sabCd>0||!SABS[d.kind])return;hStartSab(d.kind,e);return}
@@ -1053,8 +1090,14 @@ function traitorThink(b,vis,B){
  if(b.state==='hunt'){const t=b.prey;if(!t.alive||t.inVent!=null){b.state='idle';return true}
   if(witnessesOf(b,t)>0&&Math.random()>B.aggr*.35){b.state='idle';b.path=[];return true}
   const d=dist(b,t);if(d<=RU.killDist&&b.killCd<=0&&los(b.x,b.z,t.x,t.z)){hKill(b,t);return true}
-  if(d>vis*1.4||G.time-b.huntT>14){b.state='idle';return true}goTo(b,t.x,t.z);return true}
- if(b.killCd<=0&&G.time>8&&!['report','emerg'].includes(b.state)){for(const c of G.ents){if(!c.alive||c.role==='traitor'||c.inVent!=null)continue;if(dist(b,c)<vis&&los(b.x,b.z,c.x,c.z)&&witnessesOf(b,c)===0&&Math.random()<B.aggr*.12){b.state='hunt';b.prey=c;b.huntT=G.time;goTo(b,c.x,c.z);return true}}}
+  if(G.time-b.huntT>14){b.state='idle';b.path=[];return true}
+  if(d<=vis&&los(b.x,b.z,t.x,t.z)){
+   b.trail={x:t.x,z:t.z,t:G.time};goTo(b,t.x,t.z)
+  }else if(!b.trail||G.time-b.trail.t>3||dist(b,b.trail)<.75){
+   b.state='idle';b.path=[];b.prey=null
+  }else if(!b.path.length)goTo(b,b.trail.x,b.trail.z);
+  return true}
+ if(b.killCd<=0&&G.time>8&&!['report','emerg'].includes(b.state)){for(const c of G.ents){if(!c.alive||c.role==='traitor'||c.inVent!=null)continue;if(dist(b,c)<vis&&los(b.x,b.z,c.x,c.z)&&witnessesOf(b,c)===0&&Math.random()<B.aggr*.12){b.state='hunt';b.prey=c;b.huntT=G.time;b.trail={x:c.x,z:c.z,t:G.time};goTo(b,c.x,c.z);return true}}}
  if(!G.sab&&G.sabCd<=0&&G.time>15&&Math.random()<B.aggr*.006){const r=Math.random();hStartSab(r<.45?'lights':r<.6?'comms':pick(['reactor','o2']),b)}
  return false}
 
@@ -1088,12 +1131,13 @@ function genTalk(){const M=G.meet,B=BOT(),body=M.body,vn=body?G.ents[body.pid].n
    if(b.ventSaw&&G.ents[b.ventSaw.k].alive){const k=G.ents[b.ventSaw.k];L.push([10,`${k.name}がベントを使うのを見た！`,{type:'vent',target:k.i}])}
 
    const w=bodyWin(b,body),near=new Set(),far=new Set();
-   for(const s of w){const o=G.ents[s.id];if(!o.alive||o===b||(body&&s.id===body.pid))continue;const d=Math.hypot(s.x-body.x,s.z-body.z);if(d<7)near.add(s.id);else if(d>12)far.add(s.id)}
+   for(const s of w){const o=G.ents[s.id];if(!o.alive||o===b||(body&&s.id===body.pid))continue;const d=Math.hypot(s.x-body.x,s.z-body.z);if(d<7&&los(s.x,s.z,body.x,body.z))near.add(s.id);else if(d>12)far.add(s.id)}
    near.forEach(id=>{b.susp[id]=(b.susp[id]||0)+25*rf;L.push([6,`${G.ents[id].name}が${roomAt(body.x,body.z)}の近くにいたよ`,{type:'near',target:+id}])});
    far.forEach(id=>{if(near.has(id))return;b.susp[id]=(b.susp[id]||0)-25*rf;if(Math.random()<.5)L.push([4,`${G.ents[id].name}とは${roomWhen(b,body.t)}あたりで一緒だった`,{type:'alibi',target:+id}])});
    if(!L.length||Math.random()<.5){const r=body?roomWhen(b,body.t):roomAt(b.x,b.z);L.push([2,pick([`${r}でタスクしてた。何も見てない`,`${r}にいた。情報なし…`,`何も見てないな。スキップでもいいかも`])])}
-  }else{const r=pick(ROOMS.filter(x=>!body||x[0]!==roomAt(body.x,body.z)))[0];L.push([3,`${r}でタスクしてた`]);
-   const crew=alive().filter(e=>e.role==='crew');
+  }else{const past=b.hist.slice(-10).reverse().find(h=>h.room!=='通路'&&(!body||h.room!==roomAt(body.x,body.z)));
+   const r=past?.room||pick(ROOMS.filter(x=>!body||x[0]!==roomAt(body.x,body.z)))[0];L.push([3,`${r}でタスクしてた`]);
+   const crew=alive().filter(e=>e.role==='crew'&&b.seen.some(s=>s.id===e.i&&G.time-s.t<22));
    if(crew.length&&Math.random()<B.aggr*.6){const X=pick(crew);const k=Math.random();if(k<.12*B.aggr)L.push([7,`${X.name}がベントから出てくるの見た…！`,{type:'vent',target:X.i}]);else if(k<.55&&body)L.push([5,`${X.name}が${roomAt(body.x,body.z)}のほうから来てた`,{type:'near',target:X.i}]);else L.push([4,`${X.name}の動き、ちょっと怪しかった`,{type:'sus',target:X.i}])}}
   L.sort((a,c)=>c[0]-a[0]);L.slice(0,B.lines+(L[0]&&L[0][0]>=9?1:0)).forEach(l=>all.push({b,l}))}
  all.sort((a,c)=>c.l[0]-a.l[0]);const span=Math.max(4,Math.min(RU.discuss||12,26)*.8);
@@ -1677,7 +1721,7 @@ function render(dt){if(isOn('#school'))return;if(isOn("#title")){drawTitle(now()
   if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
   const s=G.shake*.12*S.shake;cam.position.set(cx+rnd(-s,s),cy+rnd(-s,s),cz+rnd(-s,s));syncMeshes(dt);focusMarker(cam,route.state.target,route.state.points.length,me,vis,CON,los)}
  else{const t=now()/9;cam.position.set(BTN[0]+Math.sin(t)*5,1.7,BTN[1]+Math.cos(t)*3.2);cam.rotation.set(-.05,t*1.4+Math.PI,0);vis=18}
- updateObservatory(now(),lightsOut());decks.tick(cam.position,(!S.anim||motionPref.matches)?0:now(),lightsOut(),VIEW.cams,me,route);updParts(dt);
+ updateObservatory(!S.anim||motionPref.matches?0:now(),lightsOut());decks.tick(cam.position,(!S.anim||motionPref.matches)?0:now(),lightsOut(),VIEW.cams,me,route);updParts(dt);
  if(VIEW.cams){scene.fog.near=12;scene.fog.far=30;const w=innerWidth,h=innerHeight;R.setScissorTest(true);CAMS.forEach((c,i)=>{const x=(i%2)*w/2,y=(i<2?h/2:0);R.setViewport(x,y,w/2,h/2);R.setScissor(x,y,w/2,h/2);cCam.aspect=w/h;cCam.updateProjectionMatrix();cCam.position.set(c[0],2.3,c[1]);cCam.rotation.set(-.28,c[2]+Math.PI,0);for(const e of G.ents)if(e.i===ME&&e.alive&&e.inVent==null)e.m.visible=true;R.render(scene,cCam)});R.setScissorTest(false);R.setViewport(0,0,w,h);return}
  scene.fog.near=vis*.42;scene.fog.far=vis;R.render(scene,cam)}
 function applyLights(){const lo=lightsOut();hemi.intensity=lo?.75:1.95;dl.intensity=lo?.15:1.05}
@@ -1690,11 +1734,11 @@ $('#rotGo').onclick=()=>{window._rotOk=true;hideOv($('#rot'))};
 function canEditRules(){return MODE==='solo'||MODE==='host'}
 function buildSet(){const ed=canEditRules();const src=k=>k in RDEF?(MODE==='solo'?S[k]:RU[k]):S[k];
  $('#setBody').innerHTML=GROUPS.map(([g,isRule,items],gi)=>`<details ${gi===0||gi===2?'open':''}><summary>${g}</summary>${isRule&&!ed?'<p class="lockn">ホストだけが変更できます</p>':''}${items.map(it=>{const[k,l,a,b,st,u]=it;const v=src(k);const dis=isRule&&!ed?'dis':'';
- if(Array.isArray(a))return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><select id="s_${k}" data-k="${k}">${a.map(([val,t])=>`<option value="${val}" ${v==val?'selected':''}>${t}</option>`).join('')}</select></div>`;
+ if(Array.isArray(a))return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><select id="s_${k}" data-k="${k}" ${isRule&&(!ed||k==='site'&&G.started)?'disabled':''}>${a.map(([val,t])=>`<option value="${val}" ${v==val?'selected':''}>${t}</option>`).join('')}</select></div>`;
  if(a==='tog')return`<div class="sr ${dis}"><label>${l}</label><button class="sw ${v?'on':''}" data-k="${k}" role="switch" aria-checked="${!!v}" aria-label="${l}"></button></div>`;
  return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><output id="o_${k}">${fmt(v,st)}${u}</output><input type="range" id="s_${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}" data-u="${u}"></div>`}).join('')}</details>`).join('')}
 const fmt=(v,st)=>st<1?(+v).toFixed(st<.1?2:1):v;
-function setVal(k,v){S[k]=v;if(k in RDEF&&canEditRules()){RU[k]=v;if(MODE==='host')pushLobby()}save();applySettings()}
+function setVal(k,v){if(k==='site'&&G.started)return;S[k]=v;if(k in RDEF&&canEditRules()){RU[k]=v;if(MODE==='host')pushLobby()}save();applySettings()}
 $('#setBody').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(t.type==='range'){setVal(k,+t.value);$('#o_'+k).textContent=fmt(+t.value,+t.step)+t.dataset.u}else{setVal(k,t.value);if(k==='diff'){Object.assign(S,PRE[S.diff]);if(canEditRules())Object.assign(RU,PRE[S.diff]);save();if(MODE==='host')pushLobby();buildSet()}if(k==='micMode'){stopMicPress();VC.ui()}}});
 $('#setBody').addEventListener('click',e=>{const t=e.target.closest('.sw');if(!t)return;const k=t.dataset.k;const v=S[k]?0:1;setVal(k,v);t.classList.toggle('on',!!v);t.setAttribute('aria-checked',!!v)});
 function cascade(root,selector){
@@ -1704,11 +1748,20 @@ function cascade(root,selector){
   {duration:205,delay:Math.min(i*16,115),fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'})
  })
 }
-function openSet(){buildSet();unlock();showOv($('#set'));cascade($('#setBody'),'details')}
+function openSet(){buildSet();updateStageName();unlock();showOv($('#set'));cascade($('#setBody'),'details')}
 $('#setBody').addEventListener('toggle',e=>{if(e.target.open)cascade(e.target,'.sr')},true);
 function closeSet(){hideOv($('#set'))}
-$('#sClose').onclick=closeSet;$('#sReset').onclick=()=>{if(VC.mic&&S.micMode==='ptt')VC.release();const keep={pname:S.pname,pcol:S.pcol};const ed=canEditRules();for(const k in PDEF)S[k]=PDEF[k];if(ed)for(const k in RDEF){S[k]=RDEF[k];RU[k]=RDEF[k]}Object.assign(S,keep);save();if(MODE==='host')pushLobby();buildSet();applySettings();VC.ui()};
-function applySettings(){document.documentElement.toggleAttribute("data-still",!S.anim);const r=document.documentElement.style;r.setProperty('--a',S.anim);r.setProperty('--u',S.ui);r.setProperty('--j',S.joy);cam.fov=S.fov;cam.updateProjectionMatrix();$('#mini').style.display=S.minimap?'':'none';if(master){master.gain.value=muted?0:S.vol*.4;vMaster.gain.value=S.voiceVol}resize();if(P())updTaskList()}
+$('#sClose').onclick=closeSet;$('#sReset').onclick=()=>{if(VC.mic&&S.micMode==='ptt')VC.release();const keep={pname:S.pname,pcol:S.pcol};const ed=canEditRules();for(const k in PDEF)S[k]=PDEF[k];if(ed)for(const k in RDEF){if(k==='site'&&G.started)continue;S[k]=RDEF[k];RU[k]=RDEF[k]}Object.assign(S,keep);save();if(MODE==='host')pushLobby();buildSet();applySettings();VC.ui()};
+function updateStageName(){
+ $('#sitePick').textContent='MAP　'+stageInfo(S.site).name;
+ if($('#s_site'))$('#s_site').disabled=G.started||MODE==='client'
+}
+$('#sitePick').onclick=()=>{
+ const keys=Object.keys(STAGES);
+ setVal('site',keys[(keys.indexOf(S.site)+1)%keys.length]);
+ if(S.anim&&!motionPref.matches)$('#sitePick').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],180)
+};
+function applySettings(){updateStageName();document.documentElement.toggleAttribute("data-still",!S.anim);const r=document.documentElement.style;r.setProperty('--a',S.anim);r.setProperty('--u',S.ui);r.setProperty('--j',S.joy);cam.fov=S.fov;cam.updateProjectionMatrix();$('#mini').style.display=S.minimap?'':'none';if(master){master.gain.value=muted?0:S.vol*.4;vMaster.gain.value=S.voiceVol}resize();if(P())updTaskList()}
 $('#mRes').onclick=()=>hideOv($('#menu'));$('#mSet').onclick=openSet;$('#mRul').onclick=()=>showOv($('#rules'));$('#mMute2').onclick=toggleMute;
 $('#mFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('全画面にできなかった'))}catch(e){toast('全画面にできなかった')}};
 $('#mRe').onclick=()=>{if(G.field)return school.restart();hideOv($('#menu'));['#meet','#eject','#dead','#splash'].forEach(s=>hideOv($(s)));soloStart()};
@@ -1816,7 +1869,7 @@ const school=createFieldSchool({
  root:$('#school'),rooms:ROOMS,corridors:CORR,definitions:TD,locate:stepLoc,
  spawn:{x:32.5,z:10.5},start:startField
 });
-function showSchool(index){
+function showSchool(index){loadStage(S.site);
  cancelWalk();
  toTitle();
  hideOv($('#title'));

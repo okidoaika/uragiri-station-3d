@@ -1,0 +1,126 @@
+// The anchor of each room is its northwest corner. Terminals, service ducts,
+// glass floors and wall machinery move together with their parent room.
+const STAGES={
+ orbit:{name:'軌道ステーション',code:'ORBIT',tone:0x4a5266,light:0x76ccee},
+ frost:{name:'白夜観測所',code:'FROST',tone:0x528396,light:0x79f8ff,
+  anchors:[[24,2],[52,3],[2,3],[3,18],[15,19],[14,5],[14,32],[2,33],[27,20],[40,21],[29,38],[42,5],[52,18],[51,34]],
+  paths:[[11,6,14,9],[21,6,24,9],[40,7,42,10],[50,7,52,10],[5,12,8,18],[5,27,8,33],[10,21,15,24],[21,21,27,24],[11,35,14,38],[22,35,32,38],[30,32,33,35],[32,35,35,38],[30,14,34,20],[37,24,40,27],[47,23,52,26],[54,11,57,18],[55,28,58,34],[36,38,51,41]],
+  cameras:[[6.5,12.5,0,'西橋'],[32,14.5,0,'観測橋'],[55.5,11.5,0,'東橋'],[50,39.5,-1.57,'南橋']],
+  duct:[0,1,1,0,1,2,0,2,3,3,2,3]},
+ forge:{name:'紅蓮採掘場',code:'FORGE',tone:0x81513f,light:0xff9334,
+  anchors:[[24,2],[3,32],[50,3],[27,19],[41,6],[4,17],[15,4],[51,33],[14,16],[38,21],[4,5],[38,33],[26,34],[51,17]],
+  paths:[[11,7,15,10],[23,7,24,10],[40,8,41,11],[47,8,50,11],[6,11,9,17],[11,18,14,21],[17,11,20,16],[24,21,27,24],[29,14,32,19],[34,23,38,26],[42,12,45,21],[45,22,51,24],[54,12,57,17],[54,24,57,33],[46,35,51,38],[41,27,44,33],[34,36,38,39],[29,28,32,34],[17,28,20,38],[12,35,26,38],[6,23,9,32]],
+  cameras:[[7.5,23.5,0,'西坑道'],[30.5,18.5,Math.PI,'炉前'],[55.5,24.5,0,'東坑道'],[25.5,36.5,-1.57,'搬送路']],
+  duct:[0,2,2,1,0,1,0,3,2,3,1,3]}
+};
+function stageInfo(id){return Object.hasOwn(STAGES,id)?STAGES[id]:STAGES.orbit}
+function translateStage(stage,base,rooms,paths,points,cams){
+ const offsets=base.rooms.map((r,i)=>stage.anchors?[stage.anchors[i][0]-r[1],stage.anchors[i][1]-r[2]]:[0,0]);
+ rooms.forEach((r,i)=>{
+  const [dx,dz]=offsets[i],b=base.rooms[i];
+  r.splice(1,5,b[1]+dx,b[2]+dz,b[3]+dx,b[4]+dz,stage.anchors?new THREE.Color(b[5]).lerp(new THREE.Color(stage.tone),.45).getHex():b[5])
+ });
+ paths.splice(0,paths.length,...(stage.paths||base.paths));
+ cams.splice(0,cams.length,...(stage.cameras||base.cams));
+ points.forEach(([p,k,x,z])=>{
+  const i=base.rooms.findIndex(([,l,t,r,b])=>x>=l&&x<r&&z>=t&&z<b);
+  if(i<0)throw Error('Missing station anchor '+x+','+z);
+  p[k]=+(x+offsets[i][0]).toFixed(3);p[k+1]=+(z+offsets[i][1]).toFixed(3)
+ });
+ return offsets
+}
+
+// Layered, seeded horizons. All graphics are drawn locally, no external textures.
+function drawLandscape(q,cold){
+ let seed=cold?701:904;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const gradient=(a,b,cols)=>{
+  const g=q.createLinearGradient(0,a,0,b);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));return g
+ };
+ function poly(col,...pts){
+  q.fillStyle=col;q.beginPath();for(let i=0;i<pts.length;i+=2)q.lineTo(pts[i],pts[i+1]);q.closePath();q.fill()
+ }
+ q.fillStyle=gradient(0,355,cold?['#164596','#329be4','#a7faf0','#fffacb']:['#411942','#cc3853','#ff7535','#ffe688']);q.fillRect(0,0,2048,512);
+ const sun=cold?1220:870;
+ q.fillStyle=cold?'#ffffed':'#fff6ad';q.beginPath();q.arc(sun,173,cold?69:123,0,7);q.fill();
+ for(let i=0;i<85;i++){
+  const x=rand()*2100,y=rand()*287;
+  poly(cold?'#e7ffff55':'#ffc36355',x,y,x+55,y-5,x+rand()*360,y-6,x+220,y+1)
+ }
+ for(let j=0;j<4;j++){
+  const front=(cold?['#8dbde1','#518bc1','#365a99','#1e305c']:['#ea613c','#ad3450','#6e2646','#361937'])[j];
+  const light=(cold?['#fafffa','#c8f7ff','#92daff','#5daade']:['#ffad4b','#ff7743','#ea4943','#ba343e'])[j];
+  for(let x=-230;x<2300;x+=136+rand()*109){
+   const y=45+j*81+rand()*123+Math.max(0,130-Math.abs(sun-x)*.58);
+   const l=x-170-rand()*155,r=x+234+rand()*90;
+   poly(front,l,512,l,345+j*53,x-53,y+42,x,y,x+68,y+69,x+112,y+85,r,382+j*35,r,512);
+   poly(light,x,y,x-55,y+42,l,345+j*53,x-82,y+99,x-97,y+120,x-12,y+42,x+34,y+55);
+   for(let k=0;k<6;k++){
+    const xx=x+rand()*60,yy=y+(xx-x)*1.1+rand()*38;
+    poly(light,xx,yy,xx-22,yy+36,xx-10,yy+23,xx-23,yy+49)
+   }
+  }
+ }
+ q.fillStyle=gradient(333,512,cold?['#c5f6fa','#6695db','#17476a']:['#ffd13d','#ff5621','#a11d34']);q.fillRect(0,350,2048,162);
+ for(let i=0;i<390;i++){
+  const x=rand()*2048,y=350+rand()*160;
+  q.fillStyle=i%3?'#fff1aa77':'#261f5133';q.fillRect(x,y,rand()*140,rand()*5)
+ }
+ // Signal towers with guy wires and low service buildings.
+ for(const x of [215,625,1550,1880]){
+  const ink=cold?'#172c52':'#261733',y=75+rand()*97;
+  q.fillStyle=ink;q.fillRect(x-5,y,11,400-y);
+  for(let i=0;i<7;i++){
+   const top=188+i*31;
+   q.fillRect(x-22,top,44,5);
+   poly(ink,x-21,top,x+20,top+32,x+14,top+32,x-21,top+6);
+   poly(ink,x+21,top,x-20,top+32,x-14,top+32,x+21,top+6)
+  }
+  q.strokeStyle=ink;q.lineWidth=3;q.beginPath();q.moveTo(x-233,422);q.lineTo(x,y+35);q.lineTo(x+155,416);q.stroke();
+  for(let i=0;i<20;i++){
+   const X=x-145+rand()*275,Y=308+rand()*71;
+   q.fillStyle=ink;q.fillRect(X,Y,62,413-Y);
+   q.fillStyle='#ffd879';q.fillRect(X+9,Y+12,16,4);
+  }
+  q.fillStyle='#ff3d24';q.fillRect(x-6,y-8,13,9)
+ }
+}
+function spanWindows(root,stage,walls){
+ if(!stage.anchors)return;
+ const cold=stage===STAGES.frost;
+ const pano=document.createElement('canvas');pano.width=2048;pano.height=512;
+ drawLandscape(pano.getContext('2d'),cold);
+ const tex=new THREE.CanvasTexture(pano);tex.colorSpace=THREE.SRGBColorSpace;
+ const glass=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
+ const frame=new THREE.MeshLambertMaterial({color:cold?0x25415b:0x492636});
+ const strip=new THREE.MeshBasicMaterial({color:stage.light});
+ const geo=new THREE.BoxGeometry();
+ const panes=[],beams=[],leds=[];
+ for(const o of walls){
+  if(o.r>=0)continue;
+  const east=o.ry!==0;
+  const v=(east?o.z:o.x)-.5;
+  panes.push(o);
+  const piece=(y,w,h,d,shift=0)=>({x:o.x+(east?0:shift),z:o.z+(east?shift:0),y,w,h,d,ry:o.ry});
+  beams.push(piece(.52,1,.14,.26),piece(2.12,1,.18,.23));
+  if(v%3===0)beams.push(piece(1.34,.119,1.66,.23,-.43));
+  leds.push(piece(.63,.91,.035,.212))
+ }
+ const obj=new THREE.Object3D();
+ for(const [items,material] of [[beams,frame],[leds,strip]]){
+  const mesh=new THREE.InstancedMesh(geo,material,items.length);root.add(mesh);
+  items.forEach((o,i)=>{obj.position.set(o.x,o.y,o.z);obj.rotation.y=o.ry;obj.scale.set(o.w,o.h,o.d);obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix)})
+ }
+ const pos=[],uv=[],index=[];
+ for(const {x,z,ry,dx,dz} of panes){
+  const along=(ry?z:x)-.5,u=(along%9)/9,k=pos.length/3;
+  for(const y of [.58,2.1])for(const s of [-.5,.5]){
+   pos.push(x+(ry?0:s)-dx*.081,y,z+(ry?s:0)-dz*.081);uv.push(u+(s+.5)/9,y<1?0:1)
+  }
+  index.push(k,k+1,k+2,k+1,k+3,k+2)
+ }
+ // Offset toward each aisle so that the glazing sits just above the hull.
+ const wall=new THREE.BufferGeometry();wall.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ wall.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wall.setIndex(index);
+ const windowMesh=new THREE.Mesh(wall,glass);root.add(windowMesh)
+}

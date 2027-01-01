@@ -33,7 +33,7 @@ with sync_playwright() as pw:
   p.route('http://127.0.0.1:3000/**',lambda r:r.fulfill(path=Path('docs')/(urlsplit(r.request.url).path.strip('/') or 'index.html')))
   # Skip the animated title when testing under software rendering.
   html=Path('docs/index.html').read_text().replace('drawTitle(now(),motionPref.matches||!S.anim);','')
-  if os.getenv('BALLOT'):html=html.replace("if(!isOn('#lobby'))render(dt)",'')
+  if os.getenv('BALLOT'):html=html.replace('walkLobby(dt);lobT','lobT').replace("if(!isOn('#lobby'))render(dt)",'')
   p.route('http://127.0.0.1:3000/?**',lambda r:r.fulfill(body=html,content_type='text/html'))
   p.route_web_socket('ws://127.0.0.1:9089/**',signal)
   p.route('http://127.0.0.1:9089/**',lambda r:r.fulfill(body='guest',headers={'Access-Control-Allow-Origin':'http://127.0.0.1:3000'}))
@@ -58,14 +58,16 @@ with sync_playwright() as pw:
   # Use the two connected pages and a third participant who exits during voting.
   a.evaluate("""()=>{
     const n=__dbg.Net;
-    n.players.push({...n.players[1],name:'ソラ',ci:7,id:'third',seen:performance.now()/1000});
-    __dbg.RU().anon=1;__dbg.RU().traitors=1;
+    // Keep the simulated peer present until the explicit disconnect below.
+    n.players.push({...n.players[1],name:'ソラ',ci:7,id:'third',seen:Infinity});
+    __dbg.RU().site='forge';__dbg.RU().anon=1;__dbg.RU().traitors=1;
     document.querySelector('#lStart').click()
   }""")
   for p in (a,c):
    p.wait_for_function('__G().ents.length>=4')
    p.evaluate("document.querySelector('#reveal').click()")
    p.wait_for_function('__G().started')
+   assert p.locator('#routeBoard header small').text_content()=='FORGE'
   a.evaluate("""()=>{
     const d=__dbg,g=__G(),e=g.ents;
     if(e[2].role==='traitor'){e[2].role='crew';e[4].role='traitor'}

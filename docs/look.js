@@ -8,8 +8,8 @@ function suitPaint(color){
    float edge = 1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.);
    vec3 lit = diffuseColor.rgb * tone * mix(vec3(.62,.68,.96),vec3(1.,.97,.88),step(.06,lightBand));
    outgoingLight = mix(outgoingLight,lit,.77) + totalEmissiveRadiance*.77;
-   outgoingLight += vec3(.47,.83,1.)*pow(edge,2.25);
-   outgoingLight *= 1.-.95*smoothstep(.77,.80,edge);
+   outgoingLight += vec3(.26,.51,.68)*pow(edge,3.25);
+   outgoingLight *= 1.-.95*smoothstep(.69,.73,edge);
    #include <opaque_fragment>`);
  };
  return mat;
@@ -22,35 +22,68 @@ function podModel(color,variant){
   if(!suitParts.has(kind))suitParts.set(kind,kind==='round'?new THREE.SphereGeometry(.5,20,14):kind==='ear'?new THREE.ConeGeometry(.5,1,5):new THREE.BoxGeometry());
   const a=new THREE.Mesh(suitParts.get(kind),m);a.position.set(x,y,z);a.scale.set(w,h,d);parent.add(a);return a
  }
- const body=part(g,'round',mat,0,.65,0,.69,.84,.56);
- part(g,'box',dark,0,.73,-.29,.54,.62,.28);
- part(g,'box',mat,0,.77,-.43,.44,.44,.08);
- part(g,'round',dark,0,.46,0,.68,.26,.57);
- part(g,'box',dark,0,.68,.27,.32,.22,.06);
- part(g,'box',led,0,.69,.306,.19,.045,.01);
- part(g,'round',dark,0,.98,0,.8,.29,.68);
+ // Cross sections for the pressure shell, boot and jacket. Slightly squared profiles
+ // leave a continuous gasket around the visor instead of intersecting spheres.
+ function shell(parent,key,m,x,y,z,w,h,d,rings,power=.72){
+  if(!suitParts.has(key)){
+   const vertices=[],indices=[],N=32,warp=t=>Math.sign(t)*Math.abs(t)**power;
+   rings.forEach(([height,width,depth,bias=0],j)=>{
+    for(let i=0;i<N;i++){
+     const a=i*Math.PI*2/N,k=j*N+i,l=j*N+(i+1)%N;
+     vertices.push(.5*width*warp(Math.sin(a)),height,bias+.5*depth*warp(Math.cos(a)));
+     if(j)indices.push(k-N,l-N,k,l-N,l,k)
+    }
+   });
+   const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);
+   geo.computeVertexNormals();suitParts.set(key,geo)
+  }
+  return part(parent,key,m,x,y,z,w,h,d)
+ }
+ const visor=[[-.5,0,0],[-.48,.58,.62],[-.38,.87,.9],[-.18,.99,1],[.17,1,1],[.39,.85,.91],[.49,.57,.6],[.5,0,0]];
+ const metal=new THREE.MeshLambertMaterial({color:0xe6e5d8,transparent:true});
+ const lens=new THREE.MeshPhongMaterial({color:0x101427,specular:0x63758e,shininess:68,transparent:true});
+ const body=shell(g,'jacket',mat,0,.65,0,.71,.84,.58,[[-.4,0,0],[-.32,.96,1],[-.23,1,.99],[.03,.9,.91],[.22,1.1,1],[.35,.76,.83],[.37,0,0]]);
+ shell(g,'pack',dark,0,.68,-.32,.55,.62,.33,visor);
+ shell(g,'pack',mat,0,.72,-.45,.46,.41,.13,visor);
+ shell(g,'belt',dark,0,.445,0,.735,.13,.596,visor);
+ part(g,'box',metal,0,.45,.299,.11,.071,.028);
+ part(g,'box',dark,0,.679,.282,.042,.36,.041);
+ shell(g,'neck',dark,0,.953,0,.8,.24,.72,visor);
+ shell(g,'neck',metal,0,.905,0,.782,.069,.71,visor);
  head.position.y=1.3;g.add(head);
- part(head,'round',dark,0,0,0,.94,.88,.86);
- part(head,'round',mat,0,.014,.016,.93,.868,.891);
- part(head,'round',dark,0,-.038,.214,.87,.61,.53);
+ shell(head,'helmet',mat,0,.012,0,.969,.872,.87,[[-.5,0,0],[-.47,.57,.61],[-.39,.83,.86],[-.22,.966,.95],[.035,1,1],[.23,.95,.94],[.39,.77,.77],[.485,.44,.45],[.5,0,0]]);
+ shell(head,'visor',dark,0,-.034,.292,.935,.615,.412,visor);
+ shell(head,'visor',lens,0,-.026,.34,.886,.548,.363,visor);
  const eyes=[],feet=[],arms=[];
  for(const s of [-1,1]){
-  const eye=part(head,'round',led,s*.143,-.045,.462,.075,.173,.024);
-  eye.rotation.z=-s*.24;eyes.push(eye);
-  part(head,'round',dark,.434*s,0,0,.2,.4,.37);
-  part(head,'round',mat,.49*s,0,0,.129,.32,.29);
-  part(head,'box',led,.556*s,0,0,.012,.13,.04);
+  const eye=part(head,'round',led,s*.149,-.034,.521,.077,.173,.029);
+  eye.rotation.z=-s*.18;eyes.push(eye);
+  const pod=(m,x,w,h)=>shell(head,'cuff',m,s*x,0,-.022,w,h,h*.91,visor);
+  pod(dark,.472,.174,.421);pod(metal,.53,.097,.343);pod(mat,.569,.055,.267);
+  part(head,'box',dark,s*.602,0,0,.024,.113,.067);
+  part(head,'box',led,s*.616,0,0,.01,.069,.023);
+  part(head,'box',metal,s*.293,-.123,.502,.069,.014,.009).rotation.y=s*.38;
   if(variant===0){
-   part(head,'ear',dark,s*.30,.36,0,.34,.46,.26).rotation.z=-s*.32;
-   part(head,'ear',mat,s*.30,.38,.048,.21,.31,.22).rotation.z=-s*.32;
+   part(head,'ear',dark,s*.30,.38,0,.34,.46,.26).rotation.z=-s*.32;
+   part(head,'ear',mat,s*.30,.39,.048,.21,.31,.22).rotation.z=-s*.32;
   }
-  const arm=new THREE.Group();arm.position.set(.379*s,.84,0);g.add(arm);arms.push(arm);
-  part(arm,'round',mat,0,-.117,0,.255,.39,.32);
-  part(arm,'round',dark,0,-.33,.034,.23,.26,.26);
-  part(arm,'box',led,0,-.31,.165,.093,.034,.014);
-  part(g,'round',dark,.162*s,.28,0,.246,.4,.25);
-  feet.push(part(g,'round',mat,.17*s,.132,.045,.3,.26,.43));
+  part(g,'box',dark,.194*s,.709,.248,.082,.394,.073).rotation.z=-s*.24;
+  part(g,'box',metal,.198*s,.712,.291,.091,.062,.02).rotation.z=-s*.24;
+  const arm=new THREE.Group();arm.position.set(.397*s,.835,0);g.add(arm);arms.push(arm);
+  shell(arm,'cuff',mat,0,-.112,0,.284,.369,.343,visor);
+  shell(arm,'cuff',metal,0,-.198,0,.287,.068,.351,visor);
+  shell(arm,'cuff',dark,0,-.349,.046,.264,.25,.295,visor);
+  part(arm,'round',dark,-s*.088,-.34,.145,.108,.154,.116);
+  part(arm,'box',led,0,-.304,.193,.092,.031,.014);
+  shell(g,'cuff',dark,.169*s,.283,0,.263,.381,.287,visor);
+  const boot=new THREE.Group();boot.position.set(.181*s,.13,.04);g.add(boot);feet.push(boot);
+  shell(boot,'boot',mat,0,.014,.03,.327,.238,.46,[[-.5,.94,.94],[-.34,1,1],[.03,.998,.96],[.21,.92,.84,-.04],[.42,.84,.61,-.12],[.49,0,0,-.11]]);
+  shell(boot,'cuff',dark,0,-.084,.035,.343,.094,.479,visor);
+  part(boot,'box',metal,0,.034,.211,.165,.043,.024)
  }
+ part(head,'round',metal,-.211,.144,.484,.153,.029,.027).rotation.z=.18;
+ part(g,'box',led,.097,.787,.29,.104,.041,.021);
  if(variant===1){
   part(head,'box',dark,.415,.315,0,.042,.5,.042).rotation.z=-.17;
   part(head,'round',led,.455,.55,0,.111,.111,.111)
@@ -79,7 +112,7 @@ function podModel(color,variant){
  // Each accessory is attached to the head joint. Share primitives between suits.
  const gear=new THREE.Group();head.add(gear);
  const gold=0xffb035,ivory=0xfff2ce,red=0xff404e,mint=0x52dc80,sky=0x58ceff,pink=0xff759d;
- const palette=new Map(),rotors=[];
+ const palette=new Map([["metal",metal],["lens",lens]]),rotors=[];
  function add(kind,col,x,y,z,w,h,d,rz=0,parent=gear){
   if(typeof col==='number'){
    if(!palette.has(col))palette.set(col,new THREE.MeshLambertMaterial({color:col,transparent:true}));
@@ -185,7 +218,7 @@ function animateSuit(u,t,w,moving,op){
  u.arms.forEach((a,i)=>a.rotation.x=(i?1:-1)*(moving?.56*Math.sin(w):.07*Math.sin(t*2-.4)));
  u.body.scale.y=.835+.027*Math.tanh(1.45*Math.sin(t*2));
 }
-function buildObservatory(scene){
+function buildObservatory(scene,stage){
  const group=new THREE.Group();group.position.set(32,0,2);scene.add(group);
  const warm=new THREE.PointLight(0xff823e,9,5,1.65);warm.position.set(0,1.6,1.2);group.add(warm);
  const cool=new THREE.PointLight(0x38ceff,6,5,1.5);cool.position.set(4,1.7,1.5);group.add(cool);
@@ -214,11 +247,16 @@ function buildObservatory(scene){
   q.arc(1260,1300,850+Math.random()*267,a,a+.004+Math.random()*.07);q.strokeStyle=i%2?'#ffeecc33':'#41193344';q.lineWidth=1+Math.random()*5;q.stroke()
  }
  q.restore();
+ const landscape=stage?.anchors,cold=stage===STAGES.frost;
+ if(landscape){
+  drawLandscape(q,cold);
+  warm.color.setHex(cold?0x59ddff:0xff5522);cool.color.setHex(cold?0xf1ffff:0xffbe34)
+ }
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(12,2.9),new THREE.MeshBasicMaterial({map:tex}));
  sign.position.set(0,1.45,.08);group.add(sign);
  const moon=new THREE.Mesh(new THREE.SphereGeometry(.19,32,20),new THREE.MeshLambertMaterial({color:0x9b91d2}));
- moon.position.set(-1.52,1.98,.31);group.add(moon);
+ moon.position.set(-1.52,1.98,.31);group.add(moon);moon.visible=!landscape;
  for(const side of [-1,1]){
   for(const x of [2.16,4.6]){
    const strut=box(side*x,1.5,.29,.16,3.24,.4,0x111622);strut.rotation.z=side*.21;
@@ -229,7 +267,7 @@ function buildObservatory(scene){
    const x=side*(2.3+i*1.24);
    box(x,.38,.48,1.16,.76,.69,0x263449);
    box(x,.8,.57,1.17,.16,.71,0x131621).rotation.x=.34;
-   box(x,.86,.56,.89,.063,.51,0x207888,true).rotation.x=.34;
+   box(x,.86,.56,.89,.063,.51,landscape&&!cold?0xbb5325:0x207888,true).rotation.x=.34;
    for(let j=0;j<4;j++)box(x-.32+j*.21,.814,.83,.14,.04,.06,j===i?0xffac45:0x99ffed,true)
   }
  }
@@ -238,9 +276,25 @@ function buildObservatory(scene){
  box(0,.33,.89,12,.04,.04,0xff964a,true);
  box(0,.61,.81,3.6,.07,.1,0x72899f);
  for(const x of [-1.52,0,1.52])box(x,.47,.8,.06,.34,.08,0x243044);
- const plane=new THREE.Mesh(new THREE.PlaneGeometry(10,3),new THREE.MeshBasicMaterial({transparent:true,opacity:.15,color:0xfe8051,blending:THREE.AdditiveBlending,depthWrite:false}));
+ const plane=new THREE.Mesh(new THREE.PlaneGeometry(10,3),new THREE.MeshBasicMaterial({transparent:true,opacity:.15,color:cold?0x79ddff:0xfe8051,blending:THREE.AdditiveBlending,depthWrite:false}));
  plane.rotation.x=-Math.PI/2;plane.position.set(0,.007,2.5);group.add(plane);
- return (t,off)=>{warm.intensity=off?0:7+.45*Math.sin(t);cool.intensity=off?0:5;plane.visible=!off;moon.position.x=-1.25+.45*Math.sin(t*.08);moon.position.y=2.02+.09*Math.cos(t*.12)}
+ const specs=[];
+ if(landscape){
+  const geo=new THREE.BufferGeometry();
+  for(let j=0;j<125;j++)specs.push(11.9*(Math.random()-.5),2.6*Math.random(),.14+.15*Math.random());
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(specs,3));
+  group.add(new THREE.Points(geo,new THREE.PointsMaterial({color:cold?0xefffff:0xffbe43,size:cold?.037:.054})));
+  specs.data=geo.attributes.position
+ }
+ return (t,off)=>{
+  if(specs.data){
+   for(let i=0;i<specs.length;i+=3){
+    specs.data.setY(i/3,(specs[i+1]+(cold?-1:1)*t*(.22+.043*(i%8))%2.6+2.6)%2.6);
+    specs.data.setX(i/3,specs[i]+.16*Math.sin(t+i))
+   }
+   specs.data.needsUpdate=true
+  }
+  warm.intensity=off?0:7+.45*Math.sin(t);cool.intensity=off?0:5;plane.visible=!off;moon.position.x=-1.25+.45*Math.sin(t*.08);moon.position.y=2.02+.09*Math.cos(t*.12)}
 }
 // The title shares the gameplay renderer, geometry and character rig.
 function titleStage(renderer){

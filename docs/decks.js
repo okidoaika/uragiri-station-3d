@@ -9,7 +9,7 @@ function solidFloor(tile){
 }
 // Local coordinates: +Z faces the aisle, Y is elevation in metres.
 // Scenic hardware is mounted along the solid perimeter, clear of traversable cells.
-function buildDecks(scene,rooms,cell){
+function buildDecks(scene,rooms,cell,offsets,stage){
  const layout=[
  null,
  [50.5,2,0,0xff9a35,'ARMORY','rack'],
@@ -26,7 +26,30 @@ function buildDecks(scene,rooms,cell){
  [59,17,0,0x64baff,'NAV','space'],
  [48,35,2,0xf489ff,'BARRIER','shield']
  ];
- const gates=[],views=[],zones=buildInteriors(scene,rooms,layout,cell,gates);
+ if(offsets)layout.forEach((fixture,i)=>{
+  if(!fixture)return;
+  fixture[0]+=offsets[i][0];fixture[1]+=offsets[i][1];
+  if(!stage?.anchors)return;
+  // Fit the wall display to a continuous span. Never put a cabinet across a doorway.
+  const [,l,t,r,b]=rooms[i],fits=(x,z,s)=>{
+   const a=s*Math.PI/2;
+   for(let j=-2.4;j<=2.41;j+=.2)if(cell(x+j*Math.cos(a)-.45*Math.sin(a),z-j*Math.sin(a)-.45*Math.cos(a)))return false;
+   return true
+  };
+  if(!fits(...fixture)){
+   let best=0;
+   for(let side=0;side<4;side++){
+    const len=side%2?b-t:r-l;
+    for(let j=2.5;j<=len-2.5;j+=.5){
+     const x=[l+j,l,r-j,r][side],z=[t,b-j,b,t+j][side];
+     const score=100-Math.abs(len/2-j);
+     if(score>best&&fits(x,z,side)){best=score;fixture.splice(0,3,x,z,side)}
+    }
+   }
+  }
+  if(i===3)fixture[3]=stage.code==='FROST'?0x9befff:0xff542c
+ });
+ const gates=[],views=[],zones=buildInteriors(scene,rooms,layout,cell,gates,stage);
  const colors=layout.map(l=>'#'+(l?.[3]??0x6feafb).toString(16).padStart(6,'0'));
  const signal=doorSignal(scene,gates);
  const geo={box:new THREE.BoxGeometry(),tube:new THREE.CylinderGeometry(.5,.5,1,16),orb:new THREE.SphereGeometry(.5,16,10),ring:new THREE.TorusGeometry(.5,.039,6,32),hex:new THREE.CylinderGeometry(.5,.5,1,6)};
@@ -72,6 +95,24 @@ function buildDecks(scene,rooms,cell){
    c.font='italic 1000 47px sans-serif';c.fillText(String(id+1).padStart(2,'0')+'   '+name,14,h-14);
    c.font='900 23px sans-serif';c.textAlign='right';c.fillText(rooms[id][0],w-16,h-20)
   });
+  if(stage?.anchors){
+   const cold=stage.code==='FROST';
+   panel(0,2.035,.343,4.5,.126,(c,w,h)=>{
+    c.fillStyle=cold?'#c2edff':'#ff9f42';c.fillRect(0,0,w,h);
+    c.fillStyle='#1b202c';c.font='900 16px monospace';c.fillText(cold?'NORTH   /   CRYO RESEARCH      78° N':'BASALT   /   EXTRACTION      B-12',10,h-4);
+    for(let j=0;j<22;j++)c.fillRect(w-12-j*10,1,j%3?3:7,h-2)
+   });
+   for(const s of [-1,1]){
+    if(cold){
+     for(let j=0;j<6;j++){
+      const icicle=new THREE.Mesh(new THREE.ConeGeometry(.073,.14+.26*Math.sin(j*2+id)**2,5),mat(0xbde7fb,false));
+      icicle.position.set(s*(2.25-.139*j),2.01,.38);icicle.rotation.z=Math.PI;root.add(icicle)
+     }
+    }else{
+     for(let j=0;j<5;j++)box(2.28*s,.62+.21*j,.36,.23,.11,.075,j%2?ink:0xffba39).rotation.z=.32
+    }
+   }
+  }
   const pad=panel(0,.012,1.32,4.52,1.86,(c,w,h)=>{
    c.strokeStyle=tint;c.lineWidth=6;c.setLineDash([44,12]);c.strokeRect(4,4,w-8,h-8);c.setLineDash([]);
    c.fillStyle=tint;c.font='italic 900 94px sans-serif';c.textAlign='center';c.fillText(String(id+1).padStart(2,'0'),360,180);
@@ -250,7 +291,26 @@ function buildDecks(scene,rooms,cell){
     box(side*2.13,1.46,.5,.15,.08,.022,color,true)
    }
   }
-  if(kind==='core'){
+  if(kind==='core'&&stage?.anchors){
+   if(stage.code==='FROST'){
+    for(let i=-2;i<=2;i++){
+     const shard=new THREE.Mesh(new THREE.OctahedronGeometry(1),mat(i%2?0x5ec9ff:0xd8ffff,false));
+     shard.position.set(i*.7,1.12,.61);shard.scale.set(.34,.89-Math.abs(i)*.16,.29);
+     root.add(shard);moving.push(t=>{shard.rotation.y=t*.68+i;shard.position.y=1.12+.094*Math.sin(t*1.7+i)})
+    }
+    orbit(0,1.1,.93,3.66,1.04,-.18,0xf5ffff)
+   }else{
+    for(let j=-1;j<=1;j++){
+     const X=j*1.27;
+     part('hex',X,.49,.64,.95,.64,.87,ink);
+     const molten=part('tube',X,1.05,.62,.54,1.53,.55,0xff8124,true);
+     const ram=part('hex',X,1.72,.63,.91,.72,.87,metal);
+     part('hex',X,1.94,.63,1.01,.14,.96,ink);
+     for(let k=0;k<3;k++)box(X,.38+.102*k,1.06,.39,.032,.02,0xffb94e,true);
+     moving.push(t=>{const h=drive(t+j*.49,.48);ram.position.y=1.69-.46*h;molten.scale.y=1.35-.52*h})
+    }
+   }
+  }else if(kind==='core'){
    const heart=part('orb',0,1.12,.66,.73,.73,.58,0xe9fffc,true);
    const lens=part('ring',0,1.12,.67,1.03,1.03,1,ink);
    for(const side of [-1,1]){
@@ -371,7 +431,7 @@ function buildDecks(scene,rooms,cell){
 
 // Per-room batches share materials and geometry. Wall kits stay within the
 // player's collision margin. Open spans instead get a two-sided gateway.
-function buildInteriors(scene,rooms,layout,cell,gates){
+function buildInteriors(scene,rooms,layout,cell,gates,stage){
  const geo={box:new THREE.BoxGeometry(),tube:new THREE.CylinderGeometry(.5,.5,1,10),leaf:new THREE.OctahedronGeometry(.5)};
  const paint=[new THREE.MeshLambertMaterial(),new THREE.MeshBasicMaterial()];
  const dark=0x171d2b,iron=0x41495c,porcelain=0xcedde4;
@@ -510,6 +570,32 @@ function buildInteriors(scene,rooms,layout,cell,gates){
     }
     if((!id&&side===0)||Math.hypot(hx-x,hz-z)<2.74)continue;
     wall(j)
+   }
+  }
+  // Frost uses insulated triangular ribs. Forge uses staggered overhead extraction runs.
+  if(stage?.anchors){
+   const cold=stage.code==='FROST';
+   x=cx;z=cz;a=0;
+   for(const side of [-1,1]){
+    const half=(R-L)/2;
+    if(cold){
+     for(let j=T+1;j<B;j+=2.4){
+      box(side*(half-.65),2.31,j-cz,1.43,.12,.19,0xadcada,false,side*.39);
+      box(side*(half-.65),2.218,j-cz,1.11,.03,.09,0x86e7ff,true,side*.39)
+     }
+     box(side*(half-1.24),2.48,0,.17,.16,B-T,0x244570);
+     box(side*(half-1.24),2.386,0,.056,.03,B-T,0x83ddff,true)
+    }else{
+     for(let j=0;j<3;j++){
+      const d=side*(half-.54-.28*j);
+      tube(d,2.39,0,.23,B-T,.23,j===1?0xdf4e20:0x654643,false,0,Math.PI/2);
+      for(let k=T+1;k<B;k+=2.4)tube(d,2.39,k-cz,.264,.12,.264,0x1e1621,false,0,Math.PI/2)
+     }
+     for(let j=T+1;j<B;j+=2.4){
+      box(side*(half-.84),2.2,j-cz,1.6,.12,.25,0x211924);
+      box(side*(half-.84),2.13,j-cz,.9,.025,.1,0xff8738,true)
+     }
+    }
    }
   }
   // A suspended segmented beacon marks the central meeting point from every entry.
