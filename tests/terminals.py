@@ -37,6 +37,10 @@ with sync_playwright() as pw:
        case 'simon': for(const count of [4,6]){tick(count*24);const seq=q('.sequence').textContent.split(' ');tick(6);seq.forEach(text)}break;
        case 'numbers':{
         const goal=+q('.sum').textContent.match(/\/ (\d+)/)[1];
+        [0,1,2].forEach(press);
+        assert(!c.fin&&q('.sum.over')&&q('header span').textContent!=='100%','incorrect pressure marked complete');
+        [0,1,2].forEach(press);
+        assert(!q('.sum.over')&&q('header span').textContent==='0%','valve reset');
         for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)for(let k=j+1;k<8;k++)if(!c.fin&&24-i-j-k===goal)[i,j,k].forEach(press);}break;
        case 'chart':drag(31,100,136,151);assert(q('output.err'),'star collision');down(31,100);move(112,44);move(210,150);move(304,50);up(367,102);break;
        case 'fill':down(121,31);for(const y of [165,31,135,60,165,31,118,45])move(122,y);up(122,45);break;

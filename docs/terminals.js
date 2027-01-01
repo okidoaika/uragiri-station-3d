@@ -8,7 +8,8 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
  const meter='<div class="meter"><i></i></div>';
  const range=(v,label)=>'<input aria-label="'+label+'" type="range" value="'+v+'" min="0" max="100">';
  function mount(el,c,label,instruction,html){
-  el.innerHTML='<section class="machine" data-unit="'+c.type+'"><header><b>'+label+'</b><span>操作ガイド</span></header><div class="device">'+html+'</div><output aria-live="polite"></output></section>';
+  const mark=typeof practiceIcon==='function'?practiceIcon(c.type):'';
+  el.innerHTML='<section class="machine" data-unit="'+c.type+'"><header><b>'+mark+label+'</b><span>0 / 5</span></header><div class="device">'+html+'</div><output aria-live="polite"></output></section>';
   const find=s=>el.querySelector(s),status=find('output'),screen=find('.machine');
   const tell=(text,error=false)=>{
    if(status.textContent!==text)status.textContent=text;
@@ -37,7 +38,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   const progress=v=>{
    const value=Math.max(0,Math.min(100,v*100));
    find('.meter i').style.width=value+'%';
-   const info=find('header span'),text=Math.floor(value)+'%';
+   const info=find('header span'),text=c.type==='wires'?Math.round(value/20)+' / 5':Math.floor(value)+'%';
    if(info.textContent!==text)info.textContent=text
   };
   if(find('.meter i'))progress(0);
@@ -246,7 +247,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
  return {
   wires(el,c){
    const ids=[0,1,2,3,4],right=shuffle(ids.slice());
-   const {press,tell,progress,finish}=mount(el,c,'LINK / 05','上から下へ同じ記号をつなぐ。ドラッグか2回タップ',buttons(ids.map(i=>glyphs[i]))+'<svg class="wire-gap" viewBox="0 0 500 50" preserveAspectRatio="none" aria-hidden="true"></svg>'+buttons(right.map(i=>glyphs[i]))+meter);
+   const {press,tell,progress,finish}=mount(el,c,'LINK / 05','上と下の同じ記号をつなぐ',buttons(ids.map(i=>glyphs[i]))+'<svg class="wire-gap" viewBox="0 0 500 50" preserveAspectRatio="none" aria-hidden="true"></svg>'+buttons(right.map(i=>glyphs[i]))+meter);
    const keys=[...el.querySelectorAll('button')];let selected=null,n=0;
    const gap=el.querySelector('.wire-gap');
    for(const key of keys.slice(0,5)){
@@ -268,30 +269,54 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     };
     key.onlostpointercapture=key.onpointercancel=()=>{wire?.remove();wire=null}
    }
-   keys.forEach((b,i)=>{b.style.color=colors[i<5?i:right[i-5]];b.dataset.id=i});
+   keys.forEach((b,i)=>{b.style.color=colors[i<5?i:right[i-5]];b.style.setProperty('--wire',b.style.color);b.dataset.id=i});
    press((i,b)=>{
     if(i<5){selected?.classList.remove('active');selected=b;b.classList.add('active');sound.click();tell('下段の '+b.textContent+' を選択');return}
     if(!selected||selected.textContent!==b.textContent)return tell(selected?'記号が一致しません':'先に上段を選択',true);
     const start=50+100*Number(selected.dataset.id),end=50+100*(i-5);
     el.querySelector('.wire-gap').insertAdjacentHTML('beforeend','<path stroke="'+selected.style.color+'" d="M'+start+' 0 C'+start+' 33 '+end+' 17 '+end+' 50"/>');
-    for(const key of [selected,b]){key.disabled=true;key.className='linked';key.textContent+=' \ue111'}
+    for(const key of [selected,b]){key.disabled=true;key.className='linked'}
     selected=null;sound.tick(n);progress(++n/5);if(n===5)finish();else tell('上段から次の端子を選択')
    })
   },
   swipe(el,c){
-   surface(el,c,'ID / PASS','カードを右端へ。0.65〜1.1秒かけて通す',({rect,line,dot,text,tell,progress,finish,lime,ink,white,blue,sun,cap})=>{
+   surface(el,c,'ID / PASS','0.65〜1.1秒でカードを右端へ',({ctx,rect,line,dot,text,tell,progress,finish,lime,ink,white,blue,sun,cap})=>{
     let x=0,start=null;
     const move=u=>{if(start!==null){x=cap(u-64,0,272);progress(x/272)}};
     return {
      live:true,draw(t){
-      text(start===null?"0.65 – 1.10 s":(t-start).toFixed(2)+" s",205,32,start!==null&&t-start>=.65&&t-start<=1.1?lime:white,19);
-      rect(8,100,384,77,'#3e4957');rect(9,118,382,27,'#080d12');
-      for(let i=0;i<4;i++)text('\ue10e',155+40*i,83,blue,23);
-      rect(9+x,38,110,104,white);rect(9+x,47,110,20,ink,0);text('ID   /   07',64+x,82,ink);
-      rect(19+x,97,87,14,'#b6b4ac',2);for(let j=0;j<19;j++)line(24+x+4*j,98,24+x+4*j,109,ink,1+j%3);
-      dot(372,161,7,x>=258?lime:sun);text('START',60,161,white,14);text('FINISH',328,161,white,14);
+      const elapsed=start===null?0:t-start,ready=elapsed>=.65&&elapsed<=1.1;
+      const light=elapsed>1.1?'#ff6774':ready?lime:blue;
+      // The illuminated segment always stays above the card and the player's thumb.
+      rect(0,0,400,200,'#161f2a',0);
+      rect(15,12,257,24,'#070e15',12);
+      rect(134,16,83,16,'#526c30',5);
+      for(let j=0;j<27;j++)rect(22+j*9,20,5,8,j>=13&&j<=21?lime:'#435366',1);
+      rect(19+Math.min(243,elapsed*180),10,6,28,white,2);
+      text(elapsed.toFixed(2)+' s',335,25,light,21);
+      rect(6,86,388,105,'#080e15',15);rect(8,84,384,101,'#536073',13);
+      rect(9,87,382,95,'#334253',12);rect(14,104,372,42,'#0a1018',9);
+      line(21,148,379,148,'#708397',2);
+      for(let j=0;j<6;j++){
+       const u=145+j*30,col=x>u-64?lime:'#8095a3';
+       line(u,118,u+8,125,col,4);line(u+8,125,u,132,col,4)
+      }
+      rect(330,111,47,28,x>=258?lime:'#34475a',6);text('IN',353,125,x>=258?ink:white,16);
+      for(let j=0;j<2;j++){dot(23+j*354,165,6,ink);line(21+j*354,167,25+j*354,163,'#91a3b8',2)}
+      text('START',67,165,white,13);text('FINISH',331,165,white,13);
+      for(let j=0;j<23;j++)rect(119+j*7,161,3,9,'#1b2937',1);
+      ctx.save();ctx.translate(x+64,96);ctx.rotate(start===null?-.064:0);
+      rect(-57,-47,114,99,'#070f1b',10);rect(-54,-46,108,93,white,8);
+      rect(-54,-46,108,21,'#ff814b',7);rect(-54,-33,108,8,'#ff814b',0);
+      text('CREW   07',0,-35,ink,14);
+      rect(-47,-18,48,41,'#8bd8ef',5);
+      rect(-41,-13,36,31,white,12);rect(-39,-7,33,21,ink,9);
+      for(const u of [-29,-16])rect(u,-2,4,10,lime,2);
+      rect(10,-14,34,7,ink,1);rect(10,-2,22,4,'#67778a',1);rect(10,8,29,4,'#67778a',1);
+      for(let j=0;j<24;j++)rect(-46+j*4,29,1+j%3,11,ink,0);
+      ctx.restore()
      },
-     down(u,y,t){if(u>130||y<24||y>153)return tell('左のカードをつかむ',true);start=t;sound.click();tell('0.65〜1.1秒で右端へ。数字が緑で離す')},move,
+     down(u,y,t){if(u>130||y<36||y>153)return tell('左のカードをつかむ',true);start=t;sound.click();tell('右端で、針が緑の帯に入ったら離す')},move,
      up(u,y,t){if(start===null)return;move(u);const dt=t-start;start=null;
       if(x>=258&&dt>=.65&&dt<=1.1)return finish();
       tell(x<258?'右端まで引いてください':(dt<.65?'速すぎます':'遅すぎます')+'　'+dt.toFixed(2)+'秒',true);x=0;progress(0)
@@ -301,20 +326,26 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   },
   numbers(el,c){
    const amounts=shuffle([1,2,3,4,5,6,7,8]),goal=10+random(9);
-   const {press,progress,finish,tell,find}=mount(el,c,'VALVES / BAR','バルブを3個開き、合計を '+goal+' にする','<div class="sum"></div>'+buttons(amounts.map(x=>'＋'+x),4)+meter);
+   const {press,progress,finish,tell,find}=mount(el,c,'VALVES / BAR','バルブ3個で '+goal+' BAR に合わせる','<div class="sum"></div>'+buttons(amounts.map(x=>'＋'+x),4)+meter);
    const opened=new Set(),total=()=>[...opened].reduce((s,i)=>s+amounts[i],0);
-   function refresh(){find('.sum').textContent=total()+' / '+goal+' BAR　　'+opened.size+' / 3';progress(opened.size/3)}
+   function refresh(){
+    const sum=total(),count=opened.size,correct=sum===goal&&count===3;
+    const dial=find('.sum');
+    dial.innerHTML='<strong>'+sum+' / '+goal+' BAR</strong><em>'+count+' / 3</em>';
+    dial.classList.toggle('over',sum>goal||count===3&&!correct);
+    progress(correct?1:Math.min(count,2)/3)
+   }
    refresh();
    press((i,b)=>{
     if(opened.has(i))opened.delete(i);
     else if(opened.size===3)return tell('開いたバルブを押して閉じる',true);
     else opened.add(i);
-    b.classList.toggle('lit',opened.has(i));refresh();
+    b.classList.toggle('lit',opened.has(i));b.setAttribute('aria-pressed',opened.has(i));refresh();
     if(opened.size===3){
      if(total()===goal)return finish();
      return tell((total()<goal?'圧力不足':'圧力超過')+'　開いたバルブを1個閉じて交換',true)
     }
-    sound.click();tell('合計 '+goal+' になる3個を選ぶ')
+    sound.click();tell(total()>=goal?'1個閉じて圧力を下げる':'あと'+(3-opened.size)+'個で ＋'+(goal-total())+' BAR')
    })
   },
   chart(el,c){
@@ -629,14 +660,17 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   },
   simon(el,c){
    const seq=indices(6).map(()=>random(4));let size=4;
-   const {find,press,finish,tell,progress}=mount(el,c,'CORE / ECHO','4個 \ue11b 6個の順に記憶。まず4個を覚える','<div class="sequence"></div>'+buttons(glyphs.slice(0,4))+meter);
+   const {find,press,finish,tell,progress}=mount(el,c,'CORE / ECHO','光る順番を覚える（4個）','<div class="sequence"></div>'+buttons(glyphs.slice(0,4))+meter);
    let time=0,n=0,played=-1;const keys=[...el.querySelectorAll('button')];
    c.tick=dt=>{time+=dt;const idx=Math.floor(time/.62);if(idx<size&&played!==idx){played=idx;sound.tone?.(seq[idx])}keys.forEach((b,i)=>{b.disabled=idx<size;b.classList.toggle('lit',idx<size&&seq[idx]===i&&time%.62<.49)});
     find('.sequence').textContent=idx<size?seq.slice(0,idx+1).map(i=>glyphs[i]).join(' '):Array(size).fill('?').join(' ');
     if(idx>=size){tell(size+'個を同じ順に入力');c.tick=null}};
    const replay=c.tick;replay(0);
+   keys.forEach((b,i)=>b.style.setProperty('--signal',colors[i]));
    press(i=>{if(seq[n]!==i){tell('順番が違います。もう一度見てください',true);n=time=0;progress(size===4?0:4/10);c.tick=replay;replay(0);return}
-    sound.tick(i);n++;progress(((size===4?0:4)+n)/10);tell(n+' / '+size+'　次の記号を入力');
+    sound.tick(i);n++;
+    find('.sequence').textContent=Array.from({length:size},(_,k)=>k<n?glyphs[seq[k]]:'?').join(' ');
+    progress(((size===4?0:4)+n)/10);tell(n+' / '+size+'　次の記号を入力');
     if(n===size){if(size===6)return finish();size=6;time=n=0;tell('次は6個を覚える');c.tick=replay;replay(0)}})
   },
   pour:inject,dial:tune,
@@ -797,9 +831,12 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   shield:armor,
   code(el,c,ctx){
    const target=state().code;
-   const {find,tell,press,finish}=mount(el,c,'O2 / PIN','左の番号を入力。キーの並びに注意','<div class="sequence">'+target+'　\ue10f　<b>_____</b></div>'+buttons([...shuffle([1,2,3,4,5,6,7,8,9]),'消去',0,'確定'],4));
+   const {find,tell,press,finish}=mount(el,c,'O2 / PIN','左の5桁を入力して確定','<div class="sequence"><strong>'+target+'</strong> <i>\ue10f</i> <b>_____</b></div>'+buttons([...shuffle([1,2,3,4,5,6,7,8,9]),'消去',0,'確定'],4));
    let value='';press((i,b)=>{if(i===9)value='';else if(i===11){if(value===target){send('fix',{i:ctx.i,code:value});return finish()}tell('コード不一致。再入力',true);value=''}else if(value.length<5)value+=b.textContent;
-    find('.sequence b').textContent=value.padEnd(5,'_');sound.click()})
+    find('.sequence b').textContent=value.padEnd(5,'_');
+    find('header span').textContent=value.length+' / 5';
+    if(i!==11)tell(value.length===5?'番号を確認して「確定」':'左の5桁を入力して確定');
+    sound.click()})
   },
   hand(el,c,ctx){
    const {find,tell,progress,finish}=mount(el,c,'DUAL / LOCK','別の端末と同時に1.6秒間長押し','<div class="syncPair"><b>自分</b><i></i><b>相手</b></div>'+buttons(['同期パッド'])+meter);

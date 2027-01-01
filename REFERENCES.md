@@ -169,3 +169,7 @@
 - ART19　紫色の線で外周を囲む　[カフカ](https://zenless.hoyoverse.com/ja-jp/main) [原図](https://fastcdn.hoyoverse.com/content-v2/nap/166635/835fc08cfcc9dc7080876463666ff5e8_792802279269943766.png)　-
 
 - ART20　袖と手元の明度差　[ロビン](https://zenless.hoyoverse.com/ja-jp/main) [原図](https://fastcdn.hoyoverse.com/content-v2/nap/166651/01c50fc6948b875b7852ad27612e8e03_1459506856971367325.png)　-
+
+### Ver.0.14　ミニゲームの操作表示
+
+上記UI01〜20を公式配信元から再取得して比較。UI05・09の強調箇所の絞り方を記憶ゲームの点灯とバルブの開閉に、UI06・12の操作領域を隠さない表示をカード上端の時間計に、UI11・14のアイコンと階層を一覧と実機パネルの共通記号に、UI16の決定ボタンの明度差を番号入力の確定キーに反映した。絵柄・記号・配色はゲーム用に独自作成。
