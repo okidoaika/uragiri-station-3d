@@ -13,7 +13,7 @@ function stationPlan(canvas,rooms,corridors,width,height,colors,onSelect){
   if(candidate)onSelect(candidate.index)
  });
  const names=['展望','武器庫','上部機関','原子炉','監視','医務室','電気室','下部機関','倉庫','管理室','通信室','酸素','ナビ','シールド'];
- function paint(me,route,targets,vents,t){
+ function paint(me,route,targets,vents,t,site,palette=colors,cameras){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(w<1||h<1)return;
   const dpr=Math.min(2,devicePixelRatio||1);
@@ -37,12 +37,21 @@ function stationPlan(canvas,rooms,corridors,width,height,colors,onSelect){
   }
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(const [l,u,r,b] of corridors)trace(X(l),Z(u),(r-l)*scale,(b-u)*scale,1,'#454954','#82838b');
+  for(const [l,u,r,b] of transitTiles(site)){
+   const tint=site.gates?'#75e4ff':'#ffaf68';
+   trace(X(l),Z(u),(r-l)*scale,(b-u)*scale,1,tint+'88',tint);
+   const horizontal=r-l>b-u;
+   for(let k=1;k<Math.max(r-l,b-u);k+=1.35){
+    dot(X(horizontal?l+k:(r+l)/2),Z(horizontal?(b+u)/2:u+k),1.2,tint)
+   }
+  }
+  if(site===STAGES.orbit)for(const [x,z] of cameras)dot(X(x),Z(z),3.4,lime);
   const labels=[];
   const loc=route.target;
   rooms.forEach(([name,l,u,r,b],i)=>{
    const x=X(l),y=Z(u),sw=(r-l)*scale,sh=(b-u)*scale;
    const primary=loc&&loc.x>=l&&loc.x<r&&loc.z>=u&&loc.z<b;
-   const tint=primary?tone:colors[i];
+   const tint=primary?tone:palette[i];
    trace(x,y+3,sw,sh,scale*.7,'#090a0c');
    trace(x,y,sw,sh,scale*.7,'#1b1e26',tint,primary?3:1.25);
    trace(x,y,sw,sh,scale*.7,tint+(primary?'52':'22'));

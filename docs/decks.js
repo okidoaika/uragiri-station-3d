@@ -15,7 +15,7 @@ function buildDecks(scene,rooms,cell,offsets,stage){
  [50.5,2,0,0xff9a35,'ARMORY','rack'],
  [2,7.5,1,0xff593c,'DRIVE A','fan'],
  [4.5,17,0,0x44fbed,'REACTOR','core'],
- [17,18,0,0x94aaff,'WATCH','cams'],
+ [17,18,0,0x94aaff,stage?.gates?'GATE LOG':'WATCH','cams'],
  [19.65,16,2,0x54ffbc,'MEDICAL','med'],
  [24,30.6,3,0xffd738,'POWER','grid'],
  [2,34.5,1,0xff8051,'DRIVE B','jets'],

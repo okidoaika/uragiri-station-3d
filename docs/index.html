@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.16</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.17</footer>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -418,7 +418,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
    <h2>船内マップ</h2><small>STATION　/　07</small><div id="currentRoom"></div>
    <button id="routeClose" aria-label="地図を閉じる">&#xe105;</button>
   </header>
-  <div id="chartGrid"><canvas id="bigmap" aria-label="船内経路。リストからも目的地を選べます"></canvas></div>
+  <div id="chartGrid"><div id="mapKey"></div><canvas id="bigmap" aria-label="船内経路。リストからも目的地を選べます"></canvas></div>
   <aside id="routeList">
    <h3>行き先を選択<span id="routeMode" aria-live="polite"></span></h3>
    <div id="destinations"></div><p>地図の番号かタスクを選んで案内を固定</p>
@@ -448,6 +448,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="rules" class="ov modal"><div class="mb"><h2>遊び方</h2>
  <details open><summary>クルーの勝ち方</summary><ul><li>地図の番号を選び、案内に沿って移動し、全員でタスクを終わらせる。</li><li>または会議の投票で裏切り者を全員追放する。</li></ul></details>
  <details open><summary>裏切り者の勝ち方</summary><ul><li>ばれないようにクルーを倒し、クルーと同じ人数まで減らす。</li><li>原子炉・酸素の妨害を時間内に直させない。停電・通信妨害で混乱させる。</li><li>ベント（通気口）でワープ。見られると怪しまれる。ベントの中にいる仲間とはこっそり話せる。</li></ul></details>
+ <details><summary>マップごとの攻略</summary><div id="stageGuide"></div></details>
  <details><summary>ボイスチャット</summary><ul><li>プレイ中は近くの人の声だけが聞こえる（壁の向こうはこもる）。</li><li>会議中は生きている全員に聞こえる。幽霊の声は幽霊にしか聞こえない。</li><li>マイクをオンにすると常時通話。設定の「ボイス・音」でプッシュトゥトークに切り替えると、Tキーまたはマイクボタンを長押しして話せる。短くタップするとマイクをオフにできる。</li></ul></details>
  <details><summary>会議</summary><ul><li>倒れた仲間を見つけたら「通報」。展望デッキの赤いボタンで緊急会議。</li><li>議論中にカードを選んで定型文、またはチャットで発言。投票時間に怪しい人へ投票。</li><li>開票した結果はメニューの「投票履歴」や次の会議の「履歴」で見返せます。</li><li>タスクの演出は本人だけに見えます。全体の進捗は会議ごとに更新します。</li></ul></details>
  <details><summary>操作（PC）</summary><ul><li>WASD 移動 ／ マウス 視点（画面クリックで固定）／ E 使う ／ R 通報 ／ Q キル ／ V ベント ／ F 妨害 ／ Tab 地図 ／ T 押して話す ／ M 効果音消音 ／ Esc メニュー</li></ul></details>
@@ -483,14 +484,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="lib/peerjs.min.js"></script>
 <link rel="stylesheet" href="motion.css?v=14">
 <link rel="stylesheet" href="navigation.css">
-<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=16"><script src="practice-icons.js?v=8"></script><script src="terminals.js?v=10"></script>
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=17"><script src="practice-icons.js?v=8"></script><script src="terminals.js?v=10"></script>
 <link rel="stylesheet" href="field.css"><link rel="stylesheet" href="cadence.css?v=8">
 <script src="practice-icons.js?v=8"></script><script src="field.js?v=16"></script>
-<script src="sites.js?v=12"></script><script src="navigation.js"></script><script src="wayfinding.js"></script><script src="decks.js?v=13"></script>
+<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=17"></script>
 <script src="hangar.js?v=15"></script><script src="look.js?v=15"></script>
 <script>
 {
-const VER=6;
+const VER=7;
 const PAGES_URL='https://space-spy.largemap33.chatgpt.site/';
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
@@ -598,7 +599,7 @@ const cCam=new THREE.PerspectiveCamera(80,1.6,.05,60);cCam.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xfff7eb,0x6d799e,1.95);scene.add(hemi);
 const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(8,20,4);scene.add(dl);
 const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V3=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),COL=new THREE.Color(),EUL=new THREE.Euler();
-let shell,stage,decks,ventM,camM,VENTS,panelM,updateObservatory;
+let transitMat,shell,stage,decks,ventM,camM,VENTS,panelM,updateObservatory;
 function inst(geo,mat,list,colorOf){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{EUL.set(o.rx||0,o.ry||0,0);Q.setFromEuler(EUL);V3.set(o.x,o.y,o.z);M4.compose(V3,Q,SC);m.setMatrixAt(i,M4);if(colorOf)m.setColorAt(i,COL.set(colorOf(o)))});shell.add(m);return m}
 function makeLabel(text,color,sc=1,fixed=false){const c=document.createElement('canvas');c.width=320;c.height=72;const x=c.getContext('2d');x.font='800 36px ZenShip,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(text,160,38,306);x.fillStyle=color;x.fillText(text,160,38,306);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,sizeAttenuation:!fixed}));if(fixed)s.scale.set(.28,.063,1);else s.scale.set(1.7*sc,.38*sc,1);return s}
 // Shared panel texture and instanced trim keep the station within a small draw-call budget.
@@ -678,7 +679,10 @@ function loadStage(id){
  for(const [id,well] of Object.entries(deckWindows)){
   const [dx,dz]=offsets[id];well[0]=baseWells[id][0]+dx;well[1]=baseWells[id][1]+dz
  }
- raster();build();
+ raster();build();transitMat=transitLights(shell,stage);
+ $('#routeBoard h2').textContent=stage.name;
+ $('#mapKey').textContent=stage.gates?'通過記録　西・中央・東の橋':stage.lanes?'加速路　移動速度 ×1.65':'監視カメラ　4地点';
+ $('#mapKey').style.color=stage.gates?'#75e4ff':stage.lanes?'#ffaf68':'#c2ff27';
  $('#routeBoard header small').textContent=stage.code;
  hemi.color.setHex(stage===STAGES.frost?0xc8f1ff:stage===STAGES.forge?0xffddbc:0xfff7eb);
  TD.forEach(d=>d.st.forEach(s=>{if(typeof s[1]==='number')addCon(s[1],s[2],null,s[0])}));ACC.forEach(p=>addCon(p[0],p[1]));DL.forEach(p=>addCon(p[0],p[1]));
@@ -1057,11 +1061,12 @@ function hUpdate(dt){
  for(const e of G.ents)if(e.alive&&e.role==='traitor'&&e.killCd>0&&e.inVent==null)e.killCd-=dt;
  hSab(dt);if(G.over)return;
  for(const e of G.ents)if(e.ctl==='bot')updBot(e,dt);
+ scanBridges(G,stage,commsOut());
  G.camsOn=G.ents.some(e=>e.watching&&e.alive)?1:0;
  if(MODE==='host'){Net.snapT=(Net.snapT||0)-dt;if(Net.snapT<=0){Net.snapT=1/12;for(const e of G.ents)if(e.ctl==='remote'&&!e.left)hsend(e.peer,snapFor(e))}}}
 function snapFor(e){return{t:'snap',tm:G.time,e:G.ents.map(o=>[o.i,+o.x.toFixed(2),+o.z.toFixed(2),+o.yaw.toFixed(2),(o.alive?1:0)|(o.inVent!=null?2:0)|(o.moving||o.path&&o.path.length&&o.state!=='doing'?8:0)|(o.left?16:0)]),
- b:G.bodies.map(b=>[b.pid,b.x,b.z,b.ry]),s:G.sab?{k:G.sab.kind,t:G.sab.t,T:G.sab.T,f:G.sab.fixed,c:G.sab.code,h:G.sab.h.map(x=>G.time-x<.5)}:null,td:G.reportedDone,tt:G.reportedTotal,et:G.emergT,sc:G.sabCd,me:{kc:e.killCd,em:e.emerg,iv:e.inVent,al:e.alive},cam:G.camsOn}}
-function applySnap(s){if(!G.started&&!isOn('#reveal'))return;G.time=s.tm;
+ b:G.bodies.map(b=>[b.pid,b.x,b.z,b.ry]),s:G.sab?{k:G.sab.kind,t:G.sab.t,T:G.sab.T,f:G.sab.fixed,c:G.sab.code,h:G.sab.h.map(x=>G.time-x<.5)}:null,td:G.reportedDone,tt:G.reportedTotal,et:G.emergT,sc:G.sabCd,me:{kc:e.killCd,em:e.emerg,iv:e.inVent,al:e.alive},cam:G.camsOn,log:stage.gates&&e.watching&&e.alive&&!commsOut()&&Math.hypot(e.x-CAMCON[0],e.z-CAMCON[1])<2.4?G.passLog:undefined}}
+function applySnap(s){if(!G.started&&!isOn('#reveal'))return;G.time=s.tm;G.passLog=s.log||[];
  for(const[i,x,z,yaw,f]of s.e){const o=G.ents[i];if(!o)continue;o.alive=!!(f&1);o.left=!!(f&16);if(i!==ME)o.inVent=(f&2)?(o.inVent??-1):null;if(i!==ME){o.tx=x;o.tz=z;o.tyaw=yaw;o.moving=!!(f&8);if(Math.hypot(o.x-x,o.z-z)>6){o.x=x;o.z=z}}}
  const me=P();me.killCd=s.me.kc;me.emerg=s.me.em;me.alive=s.me.al;if(s.me.iv==null&&me.inVent!=null){me.inVent=null;$('#ventui').classList.remove('on')}else if(s.me.iv!=null)me.inVent=s.me.iv;
  const key=s.b.map(b=>b[0]).join(',');if(key!==G.bkey){G.bkey=key;for(const b of G.bodies)scene.remove(b.m);G.bodies=s.b.map(([pid,x,z,ry])=>mkBodyMesh(pid,x,z,ry))}
@@ -1113,7 +1118,7 @@ function updBot(b,dt){
  b.think-=dt;if(b.think<=0){b.think=.25;think(b);if(G.meet||G.over)return}
  if(b.state==='doing'){b.tm-=dt;if(b.tm<=0){if(b.role==='crew'&&b.cur&&!b.cur.done){b.cur.step++;if(b.cur.step>=TD[b.cur.d].st.length){b.cur.done=true;G.taskDone++;hCheckWin()}}b.state='idle';b.cur=null}return}
  if(b.state==='fix'&&!b.path.length)return;
- if(b.path.length){const p=b.path[0],dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz),sp=RU.speed*RU.botSpeed*dt*(b.state==='hunt'?1.05:1);
+ if(b.path.length){const p=b.path[0],dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz),sp=RU.speed*RU.botSpeed*dt*stagePace(stage,b)*(b.state==='hunt'?1.05:1);
   if(d<=sp){b.x=p.x;b.z=p.z;b.path.shift()}else{b.x+=dx/d*sp;b.z+=dz/d*sp}
   if(d>.01){let ty=Math.atan2(dx,dz),dy=ty-b.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));b.yaw+=dy*Math.min(1,dt*10)}b.walk+=dt}}
 function think(b){
@@ -1151,7 +1156,7 @@ function traitorThink(b,vis,B){
 /* ===== 会議（ホスト） ===== */
 const W8={kill:70,vent:65,near:22,sus:14,alibi:-30};
 function hStartMeeting(caller,body){if(G.meet||G.over)return;
- for(const e of G.ents){if(e.inVent!=null)e.inVent=null;e.watching=false}
+ G.passLog=[];for(const e of G.ents){e.bridgePos=null;if(e.inVent!=null)e.inVent=null;e.watching=false}
  G.reportedDone=G.taskDone;G.reportedTotal=G.taskTotal;if(!body)caller.emerg--;G.sab=null;
  G.meet={caller:caller.i,body,claims:[],votes:{},phase:'intro',t:1.8,T:1.8,sched:[],reacted:new Set()};
  emitEv('mstart',{td:G.reportedDone,tt:G.reportedTotal,caller:caller.i,body:body?{pid:body.pid,x:body.x,z:body.z}:null,others:G.bodies.filter(b=>b!==body).map(b=>b.pid)})}
@@ -1218,7 +1223,12 @@ function hEject(){const M=G.meet;M.phase='eject';M.t=4.6;const e=M.out!=null?G.e
  if(!e)txt=M.tie?'同票のため、誰も追放されなかった。':'誰も追放されなかった。（スキップ）';else{e.alive=false;e.m.visible=false;if(RU.confirm){txt=`${e.name}は裏切り者${e.role==='traitor'?'だった。':'ではなかった。'}`;sub=`裏切り者は残り${alive().filter(x=>x.role==='traitor').length}人`}else txt=`${e.name}が追放された。`}
  emitEv('eject',{out:M.out,txt,sub})}
 function hEndMeeting(){for(const b of G.bodies)scene.remove(b.m);G.bodies=[];
- const al=alive();al.forEach((e,i)=>{const a=i/al.length*Math.PI*2;e.x=BTN[0]+Math.sin(a)*2.4;e.z=BTN[1]+Math.cos(a)*2.4;e.yaw=a;e.path=[];e.state='idle';e.cur=null;e.witness=null;e.ventSaw=null;if(e.role==='traitor')e.killCd=RU.killCd;for(const k in e.susp)e.susp[k]*=.7});
+ const split=!!stage.lanes,al=split?shuffle(alive()):alive();
+ al.forEach((e,i)=>{
+  const center=split?roomC([0,8,12][i%3]):{x:BTN[0],z:BTN[1]};
+  const a=split?Math.floor(i/3)*Math.PI/2:i/al.length*Math.PI*2;
+  e.x=e.tx=center.x+Math.sin(a)*2.4;e.z=e.tz=center.z+Math.cos(a)*2.4;
+  e.bridgePos=null;e.fast=false;e.yaw=a;e.path=[];e.state='idle';e.cur=null;e.witness=null;e.ventSaw=null;if(e.role==='traitor')e.killCd=RU.killCd;for(const k in e.susp)e.susp[k]*=.7});
  G.emergT=RU.emergCd;G.sabCd=Math.max(G.sabCd,10);G.meet=null;
  emitEv('mend',{p:G.ents.map(e=>[e.i,e.x,e.z,e.yaw])});hCheckWin()}
 
@@ -1263,8 +1273,8 @@ function onEv(y,d){const me=P();
 /* ===== ゲーム開始・役割発表 ===== */
 function showReveal(){const me=P(),el=$('#reveal'),tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i));const who=tr?mates:G.ents.filter(e=>!G.mates.includes(e.i)||!tr);
  const nT=MODE==='client'?'?':G.ents.filter(e=>e.role==='traitor').length;
- el.dataset.side=me.role;el.innerHTML=`<p>${tr?'クルーにまぎれて、ばれずに倒せ':'裏切り者が '+(MODE==='client'?RU.traitors+'人ほど':nT+'人')+' まぎれている'}</p><h2 style="color:${tr?'var(--red)':'var(--cy)'}">${tr?'裏切り者':'クルー'}</h2><div class="who">${who.slice(0,10).map(e=>podSVG(e.color,false,tr?'sus':'',e.hat)).join('')}</div><p>${tr&&mates.length>1?'仲間：'+esc(mates.filter(e=>e.i!==ME).map(e=>e.name).join('、')):MODE==='solo'?'押して開始':'まもなく開始'}</p>`;
- showOv(el);G.revealT=3;$('#hud').classList.remove('ready');$('#hud').classList.add('on');el.onclick=()=>{if(MODE==='solo')startPlay()}}
+ el.dataset.side=me.role;el.innerHTML=`<div class="assignment">${siteBadge(stage,sitesBase)}<div><b>${stage.name}</b>　${stage.code}<br>${stage.brief}</div></div><p>${tr?'クルーにまぎれて、ばれずに倒せ':'裏切り者が '+(MODE==='client'?RU.traitors+'人ほど':nT+'人')+' まぎれている'}</p><h2 style="color:${tr?'var(--red)':'var(--cy)'}">${tr?'裏切り者':'クルー'}</h2><div class="who">${who.slice(0,10).map(e=>podSVG(e.color,false,tr?'sus':'',e.hat)).join('')}</div><p>${tr&&mates.length>1?'仲間：'+esc(mates.filter(e=>e.i!==ME).map(e=>e.name).join('、')):MODE==='solo'?'押して開始':'まもなく開始'}</p>`;
+ showOv(el);revealSite(el.firstChild,!S.anim||motionPref.matches);G.revealT=3;$('#hud').classList.remove('ready');$('#hud').classList.add('on');el.onclick=()=>{if(MODE==='solo')startPlay()}}
 function startPlay(){if(G.started)return;cadence.cut(true);G.started=true;$('#hud').classList.add('ready');G.st.t0=now();hideOv($('#reveal'));if(!isTouch)$('#hint').classList.add('on');updTaskList()}
 function showDead(k){
  const d=$('#dead'),victim=P();
@@ -1437,10 +1447,10 @@ function refreshPlan(me){
  });
  if(!rows)rows='<p>すべてのタスクを完了しました</p>';
  if(panel._rows!==rows){panel._rows=rows;panel.innerHTML=rows}
- paintPlan(me,route.state,pins,me.role==='traitor'&&RU.vents?VENTS:[],S.anim&&!motionPref.matches?now():0)
+ paintPlan(me,route.state,pins,me.role==='traitor'&&RU.vents?VENTS:[],S.anim&&!motionPref.matches?now():0,stage,decks.colors,CAMS)
 }
 
-function toggleMenu(force){$('#menu [data-records]').hidden=!G.records.length;cancelWalk();$('#consoleOpen').hidden=MODE!=='solo'||!!G.field;if(isOn('#menu')&&!force){if(now()-(window._mT||0)<.4)return;hideOv($('#menu'));return}window._mT=now();unlock();$('#menuNote').textContent=G.field?'船内実習を一時停止中です。案内は長押しで使えます。':MODE==='solo'?'ひとりで遊んでいる間は一時停止します。':'オンライン中はゲームは止まりません。';$('#mRe').style.display=MODE==='solo'?'':'none';showOv($('#menu'))}
+function toggleMenu(force){$('#menu [data-records]').hidden=!G.records.length;cancelWalk();$('#consoleOpen').hidden=MODE!=='solo'||!!G.field;if(isOn('#menu')&&!force){if(now()-(window._mT||0)<.4)return;hideOv($('#menu'));return}window._mT=now();unlock();$('#menuNote').textContent=stage.name+'　'+stage.brief+'\n'+(G.field?'船内実習を一時停止中です。案内は長押しで使えます。':MODE==='solo'?'ひとりで遊んでいる間は一時停止します。':'オンライン中はゲームは止まりません。');$('#mRe').style.display=MODE==='solo'?'':'none';showOv($('#menu'))}
 
 /* ===== 行動（自分） ===== */
 let NEAR={};const VIEW={cams:false};
@@ -1452,7 +1462,7 @@ function scanNear(){const me=P(),o={};if(me.inVent!=null)return o;
   // A side service should not steal the action while walking past it.
   const faces=([x,z])=>Math.hypot(x-me.x,z-me.z)<1.8&&
    (x-me.x)*Math.sin(me.yaw)+(z-me.z)*Math.cos(me.yaw)>=-.15&&los(me.x,me.z,x,z);
-  if(faces(CAMCON))o.use={kind:'cams',label:'監視カメラを見る'};else if(faces(ADMCON))o.use={kind:'admin',label:'管理マップを見る'};else if(Math.hypot(me.x-BTN[0],me.z-BTN[1])<2.1)o.use={kind:'btn',label:'緊急会議ボタン'}}
+  if(faces(CAMCON))o.use={kind:'cams',label:stage.gates?'橋の通過記録を見る':'監視カメラを見る'};else if(faces(ADMCON))o.use={kind:'admin',label:'管理マップを見る'};else if(Math.hypot(me.x-BTN[0],me.z-BTN[1])<2.1)o.use={kind:'btn',label:'緊急会議ボタン'}}
  if(me.alive){let bb=null,bd=RU.reportDist;for(const b of G.bodies){const d=dist(me,b);if(d<bd&&los(me.x,me.z,b.x,b.z)){bd=d;bb=b}}if(bb)o.rep=bb}
  if(me.alive&&me.role==='traitor'){let t=null,td=RU.killDist;for(const e of G.ents){if(!e.alive||e.i===ME||G.mates.includes(e.i)||e.inVent!=null)continue;const d=dist(me,e);if(d<td&&los(me.x,me.z,e.x,e.z)){td=d;t=e}}o.kill=t;if(RU.vents){for(const v of VENTS)if(Math.hypot(me.x-v.x,me.z-v.z)<1.2)o.vent=v}}
  return o}
@@ -1460,7 +1470,7 @@ function act(k){const me=P(),n=NEAR;
  if(k==='use'){if(me.inVent!=null)return;const u=n.use;if(!u)return toast('近くに使える物がない');
   if(u.kind==='task'){if(me.role==='traitor')return openPanel(TD[u.t.d].name,u.l.room+'・偽タスク','fake',{});return openTask(u.t,u.ti)}
   if(u.kind==='fix'){const s=SABS[G.sab.kind];return openPanel('修理：'+s.name,s.how,s.type,{sab:true,i:u.i})}
-  if(u.kind==='cams'){if(commsOut())return toast('通信妨害中は使えない');return openCams()}
+  if(u.kind==='cams'){if(commsOut())return toast('通信妨害中は使えない');if(stage.gates)return openPanel('橋の通過記録','直近25秒・最新8件','passLog',{});return openCams()}
   if(u.kind==='admin'){if(commsOut())return toast('通信妨害中は使えない');return openPanel('管理マップ','各部屋にいる人数（誰かはわからない）','admin',{})}
   if(u.kind==='btn'){const w=emergWhy(me);if(w)return toast(w);return req('btn')}}
  if(k==='rep'){if(!me.alive)return toast('幽霊は通報できない');if(!n.rep)return toast('近くに倒れた仲間がいない');return req('rep',{pid:n.rep.pid})}
@@ -1477,7 +1487,10 @@ function localUpdate(dt){const me=P();
  let ix=0,iz=0;
  if(canControl()&&me.inVent==null){ix=(key.d?1:0)-(key.a?1:0)+joy.x;iz=(key.w?1:0)-(key.s?1:0)-joy.y;if(key.arrowleft)me.yaw+=dt*2.4*S.sens;if(key.arrowright)me.yaw-=dt*2.4*S.sens;if(key.arrowup)iz+=1;if(key.arrowdown)iz-=1}
  const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
- const sp=RU.speed*(me.alive?1:1.25),fx=Math.sin(me.yaw),fz=Math.cos(me.yaw),rx=-Math.cos(me.yaw),rz=Math.sin(me.yaw);
+ const pace=me.alive?stagePace(stage,me):1.25;
+ if(pace>1.25&&!me.fast)toast('加速路　×1.65');
+ me.fast=pace>1.25;
+ const sp=RU.speed*pace,fx=Math.sin(me.yaw),fz=Math.cos(me.yaw),rx=-Math.cos(me.yaw),rz=Math.sin(me.yaw);
  if(walking&&(il>0||key.arrowleft||key.arrowright))cancelWalk();
  const guided=walking&&assistedMove(me,dt,sp);
  const vx=guided?guided.x:(fx*iz+rx*ix)*sp*dt,vz=guided?guided.z:(fz*iz+rz*ix)*sp*dt;
@@ -1594,14 +1607,14 @@ function showEject(d){hideOv($('#meet'));const el=$('#eject');const e=d.out!=nul
 function ejectAnim(dt){const j=VM&&VM.ej;if(!j)return;j.t+=dt;const p=$('#ejPod');const k=Math.min(1,j.t/1);const e5=1-Math.pow(1-k,5);p.style.left=`calc(${-15+e5*60}% + ${j.t*14}px)`;p.style.transform=`rotate(${j.t*70}deg)`;const n=Math.floor(Math.max(0,j.t-.6)*16);$('#ejT').textContent=j.txt.slice(0,n);if(n>=j.txt.length)$('#ejS').textContent=j.sub}
 function meetEndView(d){cadence.cut(true);$('#mIn').blur();hideOv($('#eject'));hideOv($('#meet'));hideOv($('#splash'));VM=null;VMt.on=false;
  for(const[i,x,z,yaw]of d.p){const e=G.ents[i];if(!e)continue;if(i===ME&&!e.alive){e.x=BTN[0];e.z=BTN[1]+3}else{e.x=e.tx=x;e.z=e.tz=z;e.yaw=e.tyaw=yaw}}
- const me=P();me.pitch=0;if(MODE==='client'){for(const b of G.bodies)scene.remove(b.m);G.bodies=[];G.bkey=''}
+ const me=P();me.pitch=0;if(stage.lanes&&me.alive)toast('分散復帰　'+roomAt(me.x,me.z));if(MODE==='client'){for(const b of G.bodies)scene.remove(b.m);G.bodies=[];G.bkey=''}
  updTaskList();if(!isTouch)$('#hint').classList.add('on')}
 function overView(d){records.close();
  G.st.votes=G.st.choices.length;
  G.st.goodVotes=G.st.choices.filter(i=>d.roles[i]==='traitor').length;
  const ended=G,finishing=!!MG.cur?.fin;G.over=true;unlock();if(!finishing)closePanel();closeCams();VM=null;VMt.on=false;d.roles.forEach((r,i)=>{if(G.ents[i])G.ents[i].role=r});const me=P(),win=me.role===d.team;
  setTimeout(()=>{if(G!==ended)return;closePanel();['#meet','#eject','#splash','#dead'].forEach(s=>hideOv($(s)));setTimeout(()=>{if(G===ended&&isOn('#result'))win?SND.win():SND.lose()},cadence.still()?0:205);const tm=Math.floor(now()-(G.st.t0||now()));const el=$('#result');const myDone=me.tasks.filter(t=>t.done).length;
- el.innerHTML=`<div class="mb" data-side="${d.team}"><h2 style="color:${d.team==='crew'?'var(--cy)':'var(--red)'}">${d.team==='crew'?'クルーの勝利':'裏切り者の勝利'}</h2><p class="reason">${esc(d.why)}</p><p style="font-size:18px;margin:2px 0 6px"><b>${win?'あなたの勝ち！':'あなたの負け…'}</b>（${me.role==='traitor'?'裏切り者':'クルー'}）</p>
+ el.innerHTML=`<div class="mb" data-side="${d.team}"><h2 style="color:${d.team==='crew'?'var(--cy)':'var(--red)'}">${d.team==='crew'?'クルーの勝利':'裏切り者の勝利'}</h2><p class="reason"><strong>${stage.name}</strong>　${esc(d.why)}</p><p style="font-size:18px;margin:2px 0 6px"><b>${win?'あなたの勝ち！':'あなたの負け…'}</b>（${me.role==='traitor'?'裏切り者':'クルー'}）</p>
  <div class="stats"><div><small>プレイ時間</small><b>${Math.floor(tm/60)}分${tm%60}秒</b></div><div><small>${me.role==='traitor'?'キル数':'自分のタスク'}</small><b>${me.role==='traitor'?G.st.kills:myDone+' / '+me.tasks.length}</b></div><div><small>全体タスク</small><b>${d.td} / ${d.tt}</b></div><div><small>会議の回数</small><b>${G.st.meetings}</b></div><div><small>${me.role==='traitor'?'投票した回数':'裏切り者に投票'}</small><b>${me.role==='traitor'?G.st.votes:G.st.goodVotes+' / '+G.st.votes}</b></div><div><small>最終状態</small><b>${me.alive?'生存':'脱落'}</b></div></div>
  <button class="btn" data-records ${G.records.length?'':'hidden'}>投票履歴</button><div class="roles">${G.ents.map(e=>`<span class="${e.role==='traitor'?'t':''}">${podSVG(e.color,!e.alive,'',e.hat)}${esc(e.name)}${e.role==='traitor'?'（裏切り者）':''}${e.ctl==='bot'?'<small style="color:var(--dim)">CPU</small>':''}</span>`).join('')}</div>
  <div class="row" style="margin-top:14px">${MODE==='solo'?'<button class="btn pri" id="rAgain">もう一度</button>':MODE==='host'?'<button class="btn pri" id="rLobby">みんなでロビーへ戻る</button>':'<span style="color:var(--dim);flex:1">ホストがロビーに戻すのを待っています</span>'}<button class="btn" id="rTop">${MODE==='solo'?'タイトルへ':'退出'}</button></div></div>`;
@@ -1685,6 +1698,8 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
   $('#spk').innerHTML=sp.slice(0,5).map(e=>`<div>${podSVG(e.color,false,'',e.hat)}${esc(e.name)}</div>`).join('')}}
 let mapBase=null;
 function mkMapBase(){const c=document.createElement('canvas');c.width=W*8;c.height=H*8;const x=c.getContext('2d');for(let z=0;z<H;z++)for(let i=0;i<W;i++){if(!grid[z*W+i])continue;const r=rid[z*W+i];x.fillStyle=r>=0?'#'+new THREE.Color(ROOMS[r][5]).getHexString():'#3c4458';x.fillRect(i*8,z*8,8,8)}
+ x.fillStyle=stage.gates?'#75e4ff':'#ffaf68';
+ for(const [l,t,r,b] of transitTiles(stage))x.fillRect(l*8,t*8,(r-l)*8,(b-t)*8);
  x.strokeStyle='#9ed8ff';x.lineWidth=1.5;const ln=(a,b,c2,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke()};for(let z=0;z<H;z++)for(let i=0;i<W;i++){if(!grid[z*W+i])continue;if(!cell(i+.5,z-.5))ln(i*8,z*8,i*8+8,z*8);if(!cell(i+.5,z+1.5))ln(i*8,z*8+8,i*8+8,z*8+8);if(!cell(i-.5,z+.5))ln(i*8,z*8,i*8,z*8+8);if(!cell(i+1.5,z+.5))ln(i*8+8,z*8,i*8+8,z*8+8)}return c}
 function drawMap(c,big,admin){const me=P();if(!me)return;if(!mapBase)mapBase=mkMapBase();const dpr=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
  const pad=big?14:4,s=Math.min((w-pad*2)/W,(h-pad*2)/H),ox=(w-W*s)/2,oy=(h-H*s)/2;x.globalAlpha=big?1:.85;x.drawImage(mapBase,ox,oy,W*s,H*s);x.globalAlpha=1;const X=v=>ox+v*s,Z=v=>oy+v*s;
@@ -1729,6 +1744,19 @@ const MGS={
   state:()=>G.sab&&{code:G.sab.code,linked:MODE==='client'?G.sab.hh:G.sab.h.map(t=>G.time-t<.5)}
  }),
  fake(el){el.innerHTML=`<p style="text-align:center">あなたは裏切り者。タスクは偽物なので、ここに立って<b>ふり</b>をしよう。<br><small style="color:var(--dim)">他の人にはタスクの成否は見えません。</small></p><button class="btn pri" id="fk">ふりをやめる</button>`;el.querySelector('#fk').onclick=closePanel},
+ passLog(el,c){
+  req('cams',{on:1});c.close=()=>req('cams',{on:0});
+  el.innerHTML='<div class="gateFeed"></div>';
+  const feed=el.firstChild;let last;
+  c.tick=()=>{
+   if(commsOut()||!P().alive){closePanel();return}
+   const html=(G.passLog||[]).map(a=>{
+    const e=G.ents[a.id];
+    return `<div>${podSVG(e.color,false,'',e.hat)}<b>${esc(e.name)}</b><strong>${a.name}</strong><span>${a.south?'南':'北'}へ</span><time>${Math.floor(G.time-a.time)}秒前</time></div>`
+   }).join('')||'<p>通過者なし</p>';
+   if(last!==html){feed.innerHTML=last=html}
+  };c.tick()
+ },
  admin(el,c){el.innerHTML=`<div class="adminmap"><canvas style="width:100%;height:100%"></canvas></div>`;const cv2=el.querySelector('canvas');c.tick=()=>{if(commsOut()){closePanel();return}drawMap(cv2,true,true)}}
 };
 
@@ -1760,6 +1788,7 @@ function syncMeshes(dt){const me=P();const t=now();
  ventM.forEach((m,i)=>m.material.color.setHex(me.role==='traitor'&&me.alive&&RU.vents&&S.hl&&NEAR.vent&&NEAR.vent.i===i?0x8a3040:0x4a5268));
  const s=G.sab;Object.entries(panelM).forEach(([k,arr])=>arr.forEach((m,i)=>{const on=s&&s.kind===k&&!s.fixed[i];m.material.userData.light(0xff572c,on&&S.hl?1+pulse:0);
   m.material.emissive.setHex(on?0xf43810:0)}));
+ if(transitMat)transitMat.color.setScalar(stage.gates&&commsOut() ? .16 : S.anim&&!motionPref.matches ? .84+.16*Math.sin(t*4) : 1);
  camM.forEach(m=>m.material.color.setHex(G.camsOn&&(t*2%1<.5)?0xff2030:0x330000))}
 const drawTitle=titleStage(R),motionPref=matchMedia('(prefers-reduced-motion: reduce)');
 function render(dt){if(isOn('#school'))return;if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
@@ -1806,9 +1835,15 @@ function openSet(){buildSet();$('#setBody').scrollTop=0;updateStageName();unlock
 $('#setBody').addEventListener('toggle',e=>{if(e.target.open)cascade(e.target,'.sr')},true);
 function closeSet(){hideOv($('#set'))}
 $('#sClose').onclick=closeSet;$('#sReset').onclick=()=>{if(VC.mic&&S.micMode==='ptt')VC.release();const keep={pname:S.pname,pcol:S.pcol};const ed=canEditRules();for(const k in PDEF)S[k]=PDEF[k];if(ed)for(const k in RDEF){if(k==='site'&&G.started)continue;S[k]=RDEF[k];RU[k]=RDEF[k]}Object.assign(S,keep);save();if(MODE==='host')pushLobby();buildSet();applySettings();VC.ui()};
+const tactics=[
+ '外周を回るか、中央の倉庫を抜けるか。監視室のカメラで4地点を見比べよう。',
+ '水色の橋を渡ると名前と方向が残る。監視室で直近25秒の8件を確認。通信妨害や会議で消去される。',
+ '橙の加速路は両方向に1.65倍速。会議後は展望デッキ・倉庫・ナビに分かれるので、合流場所を決めておこう。'
+];
+$('#stageGuide').innerHTML=Object.values(STAGES).map((s,i)=>`<section>${siteBadge(s,sitesBase)}<div><b>${s.name}</b><br>${tactics[i]}</div></section>`).join('');
 function updateStageName(){
  const current=stageInfo(S.site);
- $('#sitePick').textContent='MAP　'+current.name;
+ $('#sitePick').innerHTML=siteBadge(current,sitesBase)+'<div>'+current.name+'<small>'+current.brief+'</small></div>';
  document.body.dataset.location=current.code;
  $('#sitePick').setAttribute('aria-label',current.name+'　押すと次のマップに変更');
  if($('#s_site'))$('#s_site').disabled=G.started||MODE==='client'
@@ -1816,6 +1851,7 @@ function updateStageName(){
 $('#sitePick').onclick=()=>{
  const keys=Object.keys(STAGES);
  setVal('site',keys[(keys.indexOf(S.site)+1)%keys.length]);
+ revealSite($('#sitePick'),!S.anim||motionPref.matches);
  if(S.anim&&!motionPref.matches)$('#sitePick').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],180)
 };
 function applySettings(){updateStageName();document.documentElement.toggleAttribute("data-still",!S.anim);const r=document.documentElement.style;r.setProperty('--a',S.anim);r.setProperty('--u',S.ui);r.setProperty('--j',S.joy);cam.fov=S.fov;cam.updateProjectionMatrix();$('#mini').style.display=S.minimap?'':'none';if(master){master.gain.value=muted?0:S.vol*.4;vMaster.gain.value=S.voiceVol}resize();if(P())updTaskList()}

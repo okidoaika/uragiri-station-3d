@@ -18,6 +18,25 @@ with sync_playwright() as pw:
  window.tryGame=()=>{S.role='crew';S.traitors=1;soloStart();startPlay();updHUD(.1);render(.01);toggleMap()};
  window.finish=()=>{
   toggleMap();
+  if(stage.gates){
+   const e=P(),before={x:e.x,z:e.z};
+   const move=z=>{e.z=z;scanBridges(G,stage,commsOut())};
+   e.x=32;move(16);move(17.5);
+   if(G.passLog.length!==1||!G.passLog[0].south||snapFor(e).log)throw Error('bridge privacy');
+   e.watching=true;[e.x,e.z]=CAMCON;
+   if(snapFor(e).log?.length!==1)throw Error('missing log');
+   e.watching=false;e.x=32;e.inVent=0;move(16);move(18);e.inVent=null;
+   if(G.passLog.length!==1)throw Error('vent');
+   scanBridges(G,stage,true);move(16);
+   if(G.passLog.length)throw Error('blackout');
+   move(17.2);G.time+=26;move(17.4);
+   if(G.passLog.length)throw Error('expiry');
+   Object.assign(e,before)
+  }
+  if(stage.lanes){
+   for(const [l,t,r,b] of stage.lanes)if(stagePace(stage,{x:(l+r)/2,z:(t+b)/2})!==1.65)throw Error('lane');
+   if(stagePace(stage,P())!==1)throw Error('spawn boost')
+  }
   const k=G.ents.find(e=>e.role==='traitor'),[r,v]=G.ents.filter(e=>e.role==='crew');
   hAct(r,'task',{ti:0});k.killCd=0;k.x=r.x=v.x;k.z=r.z=v.z;
   hAct(k,'kill',{tg:v.i});hAct(r,'rep',{pid:v.i});
@@ -25,6 +44,10 @@ with sync_playwright() as pw:
   for(const e of alive())hAct(e,'vote',{tg:k.i});
   while(G.meet)hMeetTick(.1);
   if(!G.over||k.alive||G.taskDone!==1)throw Error('game did not end');
+  if(stage.lanes){
+   const rooms=new Set(alive().map(e=>roomAt(e.x,e.z)));
+   if(rooms.size!==Math.min(alive().length,3)||alive().some(e=>!canStand(e.x,e.z)))throw Error('split spawn')
+  }
   toTitle()
  };
  window.titleShot=()=>drawTitle(0,true);

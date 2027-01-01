@@ -1,17 +1,18 @@
 // The anchor of each room is its northwest corner. Terminals, service ducts,
 // glass floors and wall machinery move together with their parent room.
 const STAGES={
- orbit:{name:'軌道ステーション',code:'ORBIT',tone:0x4a5266,light:0x76ccee},
- frost:{name:'白夜観測所',code:'FROST',tone:0x528396,light:0x79f8ff,
+ orbit:{name:'軌道ステーション',code:'ORBIT',brief:'外周ルート・監視カメラ4台',tone:0x4a5266,light:0x76ccee},
+ frost:{name:'白夜観測所',code:'FROST',brief:'3つの橋・通過記録25秒',tone:0x528396,light:0x79f8ff,
   anchors:[[24,2],[52,3],[2,3],[3,18],[15,19],[14,5],[14,32],[2,33],[27,20],[40,21],[29,38],[42,5],[52,18],[51,34]],
-  paths:[[11,6,14,9],[21,6,24,9],[40,7,42,10],[50,7,52,10],[5,12,8,18],[5,27,8,33],[10,21,15,24],[21,21,27,24],[11,35,14,38],[22,35,32,38],[30,32,33,35],[32,35,35,38],[30,14,34,20],[37,24,40,27],[47,23,52,26],[54,11,57,18],[55,28,58,34],[36,38,51,41]],
-  cameras:[[6.5,12.5,0,'西橋'],[32,14.5,0,'観測橋'],[55.5,11.5,0,'東橋'],[50,39.5,-1.57,'南橋']],
-  duct:[0,1,1,0,1,2,0,2,3,3,2,3]},
- forge:{name:'紅蓮採掘場',code:'FORGE',tone:0x81513f,light:0xff9334,
+  paths:[[11,6,14,9],[21,6,24,9],[40,7,42,10],[50,7,52,10],[5,12,8,18],[5,27,8,33],[21,21,27,24],[11,35,14,38],[22,35,32,38],[30,32,33,35],[32,35,35,38],[31,14,33,20],[37,24,40,27],[54,11,57,18],[55,28,58,34],[36,38,51,41]],
+  cameras:[],gates:[[5,15,8,'西橋'],[31,17,33,'中央橋'],[54,14,57,'東橋']],
+  duct:[0,1,2,0,1,2,0,1,2,0,1,2]},
+ forge:{name:'紅蓮採掘場',code:'FORGE',brief:'加速路・会議後は3室に分散',tone:0x81513f,light:0xff9334,
   anchors:[[24,2],[3,32],[50,3],[27,19],[41,6],[4,17],[15,4],[51,33],[14,16],[38,21],[4,5],[38,33],[26,34],[51,17]],
-  paths:[[11,7,15,10],[23,7,24,10],[40,8,41,11],[47,8,50,11],[6,11,9,17],[11,18,14,21],[17,11,20,16],[24,21,27,24],[29,14,32,19],[34,23,38,26],[42,12,45,21],[45,22,51,24],[54,12,57,17],[54,24,57,33],[46,35,51,38],[41,27,44,33],[34,36,38,39],[29,28,32,34],[17,28,20,38],[12,35,26,38],[6,23,9,32]],
+  paths:[[11,7,15,10],[23,7,24,10],[40,8,41,11],[47,8,50,11],[6,11,9,17],[11,18,14,21],[17,11,20,16],[24,21,27,24],[29,14,32,19],[24,16,42,19],[34,23,38,26],[42,12,45,21],[45,22,51,24],[54,12,57,17],[54,24,57,33],[46,35,51,38],[41,27,44,33],[34,36,38,39],[29,28,32,34],[17,28,20,38],[12,35,26,38],[6,23,9,32]],
   cameras:[[7.5,23.5,0,'西坑道'],[30.5,18.5,Math.PI,'炉前'],[55.5,24.5,0,'東坑道'],[25.5,36.5,-1.57,'搬送路']],
-  duct:[0,2,2,1,0,1,0,3,2,3,1,3]}
+  lanes:[[24,16,42,19],[42,12,45,21],[17,28,20,35],[54,24,57,33],[12,35,26,38]],
+  duct:[0,1,2,3,4,5,1,0,5,3,4,2]}
 };
 function stageInfo(id){return Object.hasOwn(STAGES,id)?STAGES[id]:STAGES.orbit}
 function translateStage(stage,base,rooms,paths,points,cams){
@@ -123,4 +124,91 @@ function spanWindows(root,stage,walls){
  const wall=new THREE.BufferGeometry();wall.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  wall.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wall.setIndex(index);
  const windowMesh=new THREE.Mesh(wall,glass);root.add(windowMesh)
+}
+
+// Shared by movement, station plan, floor markers and the route selector.
+function stagePace(site,p){
+ return site.lanes?.some(([l,t,r,b])=>p.x>=l&&p.x<r&&p.z>=t&&p.z<b)?1.65:1
+}
+function scanBridges(game,site,disabled){
+ if(!site.gates)return;
+ const log=game.passLog=disabled?[]:(game.passLog||[]).filter(a=>game.time-a.time<25);
+ for(const e of game.ents){
+  const prev=e.bridgePos;
+  e.bridgePos=disabled||e.left||!e.alive||e.inVent!=null?null:{x:e.x,z:e.z};
+  if(!prev||!e.bridgePos||Math.hypot(e.x-prev.x,e.z-prev.z)>3)continue;
+  for(const [l,z,r,name] of site.gates){
+   if((e.z<z)===(prev.z<z))continue;
+   const x=prev.x+(e.x-prev.x)*(z-prev.z)/(e.z-prev.z);
+   if(x>=l&&x<r)log.unshift({id:e.i,time:game.time,name,south:e.z>prev.z})
+  }
+ }
+ log.length=Math.min(log.length,8)
+}
+function transitTiles(site){
+ return site.gates?.map(([l,z,r])=>[l,z-.38,r,z+.38])||site.lanes||[]
+}
+function siteBadge(site,base){
+ const rect=([x,y,r,b])=>`<rect x="${x}" y="${y}" width="${r-x}" height="${b-y}" rx=".7"/>`;
+ const rooms=base.rooms.map(([,l,t,r,b],i)=>{
+  const [x,y]=site.anchors?.[i]||[l,t];return [x,y,x+r-l,y+b-t]
+ });
+ return `<svg aria-hidden="true" viewBox="0 0 64 46"><g opacity=".58">${(site.paths||base.paths).map(rect).join('')}</g>${rooms.map(rect).join('')}<g fill="white" stroke="white">${transitTiles(site).map(rect).join('')}</g></svg>`
+}
+function transitLights(root,site){
+ const tiles=transitTiles(site);
+ if(!tiles.length)return null;
+ const parts=[],cold=!!site.gates;
+ function bar(x,y,z,w,h,d,angle=0,bright=true){
+  parts.push({x,y,z,w,h,d,angle,bright})
+ }
+ for(const [l,t,r,b] of tiles){
+  const x=(l+r)/2,z=(t+b)/2,w=r-l,d=b-t;
+  if(cold){
+   for(const u of [l+.09,r-.09]){
+    bar(u,1.23,z,.19,2.46,.54,0,false);
+    bar(u,1.36,z,.2,1.65,.56);
+    for(const v of [-1,1])bar(u,.38,z+v*.33,.16,.25,.1)
+   }
+   bar(x,2.36,z,w,.26,.53,0,false);
+   for(const v of [-1,1]){
+    bar(x,2.32,z+v*.27,w-.48,.08,.04);
+    bar(x,.034,z+v*.3,w,.022,.055)
+   }
+   for(let u=l+.3;u<r-.1;u+=.25)bar(u,.036,z,.07,.022,.32);
+  }else{
+   const across=w>d;
+   for(const v of [-1,1])bar(x+(across?0:v*1.25),.032,z+(across?v*1.25:0),across?w:.08,.02,across?.08:d);
+   for(let i=1;i<Math.max(w,d)-.5;i+=2){
+    for(const v of [-1,1])for(const s of [-1,1]){
+     const a=s*.34,k=v*.34;
+     bar(across?l+i+k:x+a,.038,across?z+a:t+i+k,.12,.022,.84,(across?0:Math.PI/2)+(across?-1:1)*s*v*.62)
+    }
+   }
+  }
+ }
+ const mat=new THREE.MeshBasicMaterial(),mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(),mat,parts.length);
+ const o=new THREE.Object3D();
+ parts.forEach(({x,y,z,w,h,d,angle,bright},i)=>{
+  o.position.set(x,y,z);o.rotation.y=angle;o.scale.set(w,h,d);o.updateMatrix();
+  mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new THREE.Color(bright?(cold?0x74ffff:0xffac46):0x202437))
+ });
+ root.add(mesh);return mat
+}
+
+// One tween per surface. Replacing the destination cancels the previous wipe.
+const siteWipes=new WeakMap();
+function revealSite(surface,still){
+ siteWipes.get(surface)?.stop();
+ const shapes=surface.querySelectorAll('svg rect');
+ const finish=()=>shapes.forEach(r=>r.style.removeProperty('opacity'));
+ if(still||!window.TWEEN)return finish();
+ const tween=new TWEEN.Tween({x:-8}).to({x:73},315).easing(TWEEN.Easing.Quintic.Out)
+  .onUpdate(({x})=>shapes.forEach(r=>r.style.opacity=Math.max(.18,Math.min(1,(x-r.x.baseVal.value)/9))))
+  .onComplete(finish).start();
+ siteWipes.set(surface,tween);
+ function frame(t){
+  if(siteWipes.get(surface)===tween&&tween.update(t))requestAnimationFrame(frame)
+ }
+ frame(performance.now())
 }
