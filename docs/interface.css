@@ -1,0 +1,126 @@
+/* Shared surface colours and control hierarchy. Preserve input hit regions. */
+:root{--paper:#faf8ed;--void:#0e0f12;--panel-ink:#232429;--rim:#ffffff20;--quiet:#c1c4ce}
+:is(#rules,#result,#menu) .mb,#network[open],#lobby .lb,#meet .mbox{
+ background:radial-gradient(#ffffff08 .9px,transparent 1px) 0 0/5px 5px,#202126;
+ border:2px solid #090a0c;box-shadow:inset 0 0 0 1px var(--rim),0 6px 0 #08090ba8}
+:is(#network,#rules,#result,#menu,#set,#lobby,#meet) :is(button,input,summary,select):focus-visible,
+#school :is(button,a):focus-visible,#map button:focus-visible{outline:3px solid #ffb54a;outline-offset:-3px}
+:is(#menu,#rules,#result) h2,#set header b,#network h2{letter-spacing:-.035em;font-family:ZenShip,sans-serif;font-weight:900;transform:skew(-6deg)}
+:is(#rules,#menu) h2:before{content:'';display:inline-block;width:.44em;height:.82em;margin-right:.35em;background:var(--cy);transform:skew(-15deg)}
+#launch .play svg{flex:none}
+#launch .play small{letter-spacing:.08em}
+#launch .play:not(#bSolo){box-shadow:0 4px 0 #0c0d12,inset 0 1px 0 #ffffff29}
+#network .tin,#lobby .tin,#meet .tin{background:#111216;border:1px solid #4f515b;border-radius:12px;color:var(--paper)}
+#network .tin:focus,#lobby .tin:focus,#meet .tin:focus{border-color:var(--cy)}
+#network .joinLine{background:var(--void);border-radius:16px;padding:4px}
+#network .joinLine .tin{border:0;font-size:16px;font-weight:900}
+#network #bJoin{background:var(--paper);color:#14151a}
+#network #fitting{background:transparent;border:1px solid #737581}
+#network .cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:6px}
+#network .cols button{width:100%;height:32px;border-radius:10px}
+#network .cols button.on,#lobby #lcols button.on{box-shadow:inset 0 0 0 3px #15161c,0 0 0 2px var(--paper)}
+#lobby .lb>header,#meet .mbox>header{background:#121317;box-shadow:inset 0 -1px 0 var(--rim)}
+#lobby .lp,#lobby #lChat,#meet #mLog{border-radius:12px;background:#15161b}
+#lobby #rack #hats button[aria-pressed=true]{background:var(--cy);color:#151619;border-color:#0d0e11;box-shadow:inset 0 -4px #0002}
+#lobby #rackStatus{font-weight:900;background:#0d0e12ed;color:var(--paper)}
+#lobby #lCode{font-family:Flight,ZenShip;color:var(--cy)}
+#lobby #lPlayers .tag{color:var(--cy)}
+#lobby #lChat .sys{color:var(--quiet)}
+/* Settings shortcuts and quick reference */
+#settingsNav{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:0 0 8px;padding:3px;border-radius:20px;background:#0b0c10}
+#settingsNav button{min-width:0;min-height:34px;background:transparent;color:var(--paper);font:900 clamp(11px,3vw,14px) ZenShip,sans-serif;border:0;border-radius:18px;padding:0}
+#settingsNav button:is(:active,:focus){background:var(--cy);color:var(--void)}
+#setBody summary{color:var(--paper);font-weight:900}
+#setBody summary:before{display:inline-block}
+#set #setBody details[open]>summary{color:var(--cy);border-bottom:1px solid var(--rim)}
+#set #setBody .sr select{border:1px solid #50525c}
+#set #setBody .sr output{font-size:16px}
+#rules .mb{scrollbar-width:thin}
+#rules details{background:#2c2d33;margin:6px auto;border-radius:13px;padding-inline:13px}
+#rules details[open]{background:#131419}
+#rules summary{cursor:pointer;font-weight:900;padding:11px 0;color:var(--paper)}
+#rules summary::marker{color:var(--cy)}
+#rules details:first-of-type summary{color:var(--cy)}
+#rules details:nth-of-type(2) summary{color:#ff8293}
+#rules details ul{font-size:14px;line-height:1.65;color:#ebedf5;padding:0 0 12px 1.1em;margin:0}
+#rules #rOk{position:sticky;bottom:0;box-shadow:0 5px 0 #101114}
+#menu .mb.menu{display:grid;width:min(500px,100%)!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#menu .menu>*{margin:0}
+#menu :is(h2,#menuNote,#mRes){grid-column:1/-1}
+#menu .menu .btn{margin:0;min-height:42px;padding:4px 6px;font-size:14px}
+#menu .menu #mTop{color:#ff9ca8}
+#menu #consoleOpen{color:var(--quiet);background:none;border:1px dashed #787984}
+@media(max-height:460px) and (min-width:520px){
+ #menu .mb.menu{width:min(620px,100%)!important;grid-template-columns:repeat(3,1fr);padding:12px}
+ #menu #menuNote{font-size:12px!important}
+ #network[open] .setup{gap:6px}
+}
+/* Line-up wraps rather than losing the first and last players on a phone. */
+#reveal{--side:var(--cy);background:radial-gradient(ellipse at center,#323540,#101116 68%)}
+#reveal[data-side=traitor]{--side:var(--red)}
+#reveal .who{width:min(96vw,1040px);flex-wrap:wrap;gap:4px;align-content:center;padding:10px 0;background:repeating-linear-gradient(-60deg,#ffffff08 0 4px,transparent 4px 13px);border-block:1px solid #fff3}
+#reveal .who .pod{flex:none;height:min(22vh,122px,11.5vw);width:auto}
+#reveal h2{font-weight:1000;letter-spacing:-.045em;text-shadow:0 5px 0 #070809}
+#reveal p:last-child{color:var(--paper);font-weight:900;max-width:92vw}
+@media(max-width:640px) and (orientation:portrait){
+ #reveal .who .pod{height:min(16vh,22vw)}
+}
+#hud #tasks{background:#101117ed;box-shadow:0 3px 0 #0006,inset 0 1px var(--rim)}
+#hud #tasks li.primary{background:#c2ff2721}
+#hud #guide .gl{font-weight:900;text-shadow:0 1px #000}
+#hud #acts .ab.ok:not(.secondary,.map){box-shadow:inset 0 0 0 2px #fff5,0 3px 0 #101115}
+#hud #acts .ab.no{opacity:.62}
+#map #routeBoard{background:var(--panel-ink)}
+#map #currentRoom{color:var(--paper)}
+#meet .mbox .card:not(.sel,.dead){background:linear-gradient(112deg,#38393f,#292a30)}
+#meet #mProgress{font-weight:900}
+#meet #mSkip:not(:disabled){background:#404249;border:1px solid #979aa7}
+#meet .tally.pass{box-shadow:inset 4px 0 #7cdbff}
+#meet .tally .names{gap:5px}
+#meet .ballotName{color:var(--paper)}
+#meet .card .rp{font-weight:900}
+#result .mb{width:min(710px,100%);--side:var(--cy)}
+#result .mb[data-side=traitor]{--side:var(--red)}
+#result .mb h2{font-size:clamp(26px,5vw,44px);margin:0 0 4px;line-height:1.26}
+#result .reason{font-size:14px;color:#dddfe8;margin:0 0 8px}
+#result .stats{gap:5px}
+#result .stats div{padding:8px;background:var(--void);box-shadow:inset 0 1px var(--rim)}
+#result .stats small{color:var(--quiet);font-size:clamp(10px,2.8vw,13px)}
+#result .stats b{font:900 clamp(15px,4vw,20px) Flight,ZenShip,sans-serif;white-space:nowrap}
+#result .roles span{background:#36373f}
+#result .roles .t{background:#4b242e;color:#ffadba}
+#result .mb>.row{background:#202126}
+@media(max-width:370px){#result .stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:460px){
+ #result .mb{padding:10px 14px}
+ #result .stats{margin:5px 0}
+ #result .stats div{padding:4px 8px}
+ #result .roles{margin:4px 0}
+ #result .mb>.row{margin-top:6px!important}
+}
+#school .manifest h2,#summary h2{letter-spacing:-.025em}
+#courseTabs button[aria-pressed=true],#hub #filters button[aria-pressed=true]{box-shadow:inset 0 -3px #10111430,0 2px #0c0d0f}
+#hub .unit:focus-visible,#hub .unit:active{border-color:var(--cy)}
+#play #coach{border-left:3px solid var(--cy);border-radius:4px 12px 12px 4px}
+#summary #score>div{background:#25262b;box-shadow:inset 0 1px var(--rim)}
+/* Colour follows the selected site. The full site name stays visible. */
+body[data-location=FROST]{--place:#75e4ff}
+body[data-location=FORGE]{--place:#ff9159}
+#title .mast #sitePick,#orbit .planet{background:var(--place,var(--cy))}
+html:not([data-still]) #orbit .planet{transition:background-color .26s ease-out}
+#hub .caption small{letter-spacing:0;line-height:1.45}
+#hub .unit[data-type=upload] .caption small{font-size:clamp(9px,2.42vw,13px)}
+#result .stats b{letter-spacing:0}
+@media(orientation:landscape) and (max-height:500px) and (min-width:640px){
+ #result .mb{width:min(94vw,920px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 18px;align-items:start}
+ #result .mb>h2,#result .mb>p,#result .stats,#result .mb>[data-records]{grid-column:1}
+ #result .mb>h2{font-size:26px;margin:0}
+ #result .stats{margin:0}
+ #result .roles{grid-column:2;grid-row:1/6;align-content:start}
+ #result .roles span{font-size:12px}
+ #result .mb>.row{grid-column:1/-1;margin-top:0!important}
+}
+@media(max-width:350px){
+ #lobby #rackStatus{font-size:10px}
+ #menu .menu .btn{font-size:12px}
+}

@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const names={wires:'配線を直す',swipe:'カード認証',simon:'原子炉を起動',numbers:'バルブ圧を調整',fill:'燃料を補給',pour:'燃料を注入',align:'エンジン出力',calib:'分配器を調整',chart:'航路を設定',steer:'操舵を安定',aster:'隕石を破壊',leaves:'フィルター掃除',divert:'電力を回す',accept:'受電を確認',trash:'ゴミを排出',inspect:'サンプルを検査',scan:'スキャン',shield:'シールド補強',download:'受信',upload:'送信',switches:'停電復旧',hand:'原子炉の同期',code:'酸素供給の復旧',dial:'通信を復旧'};
 const tips={
  wires:'上の端子から、同じ形の下の端子へ。線が交差しても大丈夫。',
- swipe:'カードをつかみ、「いち」と数えながら右へスライド。',
+ swipe:'右端に着いてから、上の針が緑の帯に入るまで待てます。',
  simon:'光った位置を順番に覚えよう。最初は4個、次は6個。',
  numbers:'目標から選んだ数を引いてみよう。もう一度押すと閉じます。',
  fill:'白い帯に重ねるたびに次の目標が現れます。途中の高さにも注目。',
@@ -64,6 +64,12 @@ const filters={
  all:()=>true,normal:id=>!repair.includes(id),repair:id=>repair.includes(id),
  new:id=>!stats[id]?.count,review:id=>stats[id]?.review
 };
+const actions={
+ wires:'つなぐ',swipe:'スライド',simon:'記憶',numbers:'合計',fill:'上下移動',pour:'傾ける',
+ align:'回転',calib:'タイミング',chart:'誘導',steer:'姿勢制御',aster:'狙う',leaves:'なぞる',
+ divert:'経路',accept:'キャッチ',trash:'フリック',inspect:'判別',scan:'入れ替え',shield:'はめ込む',
+ download:'囲む',upload:'短押し・長押し',switches:'順番',hand:'同時押し',code:'入力',dial:'波形'
+};
 function updateCount(){$('#count').textContent=types.filter(id=>stats[id]?.count).length}
 function render(){
  updateCount();
@@ -75,7 +81,7 @@ function render(){
  $('#rack').innerHTML=list.map((id,i)=>{
   const s=stats[id],color=repair.includes(id)?'#ff825c':['#89daff','#ffc548','#99efa6','#cca2ff'][Math.floor(types.indexOf(id)/2)%4];
   return '<button class="unit" data-type="'+id+'" style="--accent:'+color+';--delay:'+Math.min(i*15,110)+'ms">'+
-   '<span class="decal">'+practiceIcon(id)+'</span><span class="caption"><small>'+number(id)+' / '+(repair.includes(id)?'REPAIR':'TASK')+'</small><strong>'+names[id]+'</strong>'+
+   '<span class="decal">'+practiceIcon(id)+'</span><span class="caption"><small>'+number(id)+' / '+actions[id]+'</small><strong>'+names[id]+'</strong>'+
    '<span class="best">'+(s?.count?'BEST　'+fmt(s.best)+' 秒':'未クリア')+'</span></span>'+
    (s?.review?'<b class="flag repeat" aria-label="復習">!</b>':s?.count?'<b class="flag" aria-label="クリア">&#xe111;</b>':'')+'</button>'
  }).join('')||'<p class="empty">'+(filter==='review'?'ミスした種目がここに並びます。ノーミスでクリアすると復習完了！':'全24種クリア！')+'</p>'

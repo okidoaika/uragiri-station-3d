@@ -74,15 +74,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.15</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.16</footer>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
    <div class="row"><div style="flex:1"><label for="pname">名前</label><input id="pname" class="tin" maxlength="8" value=""></div></div>
    <div><span class="lbl">色</span><div class="cols" id="pcols"></div></div>
-   <button class="btn pri" id="bHost" style="min-height:50px;font-size:17px">部屋を作る（オンライン）</button>
-   <div class="row"><input id="jcode" class="tin" maxlength="4" placeholder="部屋コード（4文字）" style="flex:1;text-transform:uppercase;letter-spacing:.2em" autocomplete="off"><button class="btn" id="bJoin" style="flex:none;min-width:96px">入る</button></div>
-   <button class="btn" id="fitting">試着室へ（オフライン）</button><div id="netNote" role="status" aria-live="polite"></div>
+   <button class="btn pri" id="bHost" style="min-height:50px;font-size:17px">部屋を作る</button>
+   <div class="row joinLine"><input id="jcode" class="tin" maxlength="4" placeholder="部屋コード" aria-label="部屋コード（4文字）" style="flex:1;text-transform:uppercase;letter-spacing:.2em" autocomplete="off"><button class="btn" id="bJoin" style="flex:none;min-width:96px">入る</button></div>
+   <button class="btn" id="fitting">ひとりで試着する</button><div id="netNote" role="status" aria-live="polite"></div>
    <div id="linkState" hidden><div class="linkTrack"><i></i><i></i><i></i></div><button id="cancelLink" class="btn">接続を中止</button></div>
   </div></dialog>
 </div>
@@ -443,15 +443,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <section id="recordBody"></section>
  <small id="recordHint"></small>
 </dialog>
-<div id="menu" class="ov modal"><div class="mb menu" style="width:min(380px,100%)"><h2>メニュー</h2><button id="consoleOpen" class="btn">/　デバッグ</button><p id="menuNote" style="font-size:12.5px;color:var(--dim)"></p>
- <button class="btn pri" id="mRes">戻る</button><button class="btn" data-records hidden>投票履歴</button><button class="btn" id="mSet">設定</button><button class="btn" id="mRul">ルール・操作</button><button class="btn" id="mFs">全画面</button><button class="btn" id="mMute2">効果音：オン</button><button class="btn" id="mRe">やり直し</button><button class="btn" id="mTop">タイトルへ（退出）</button></div></div>
-<div id="rules" class="ov modal"><div class="mb"><h2>ルール・操作</h2>
- <h4>クルーの勝ち方</h4><ul><li>地図の黄色い印（自分のタスク）へ行き、全員でタスクを終わらせる。</li><li>または会議の投票で裏切り者を全員追放する。</li></ul>
- <h4>裏切り者の勝ち方</h4><ul><li>ばれないようにクルーを倒し、クルーと同じ人数まで減らす。</li><li>原子炉・酸素の妨害を時間内に直させない。停電・通信妨害で混乱させる。</li><li>ベント（通気口）でワープ。見られると怪しまれる。ベントの中にいる仲間とはこっそり話せる。</li></ul>
- <h4>ボイスチャット</h4><ul><li>プレイ中は近くの人の声だけが聞こえる（壁の向こうはこもる）。</li><li>会議中は生きている全員に聞こえる。幽霊の声は幽霊にしか聞こえない。</li><li>マイクをオンにすると常時通話。設定の「ボイス・音」でプッシュトゥトークに切り替えると、Tキーまたはマイクボタンを長押しして話せる。短くタップするとマイクをオフにできる。</li></ul>
- <h4>会議</h4><ul><li>倒れた仲間を見つけたら「通報」。展望デッキの赤いボタンで緊急会議。</li><li>議論中にカードを選んで定型文、またはチャットで発言。投票時間に怪しい人へ投票。</li><li>開票した結果はメニューの「投票履歴」や次の会議の「履歴」で見返せます。</li><li>タスクの演出は本人だけに見えます。全体の進捗は会議ごとに更新します。</li></ul>
- <h4>操作（PC）</h4><ul><li>WASD 移動 ／ マウス 視点（画面クリックで固定）／ E 使う ／ R 通報 ／ Q キル ／ V ベント ／ F 妨害 ／ Tab 地図 ／ T 押して話す ／ M 効果音消音 ／ Esc メニュー</li></ul>
- <h4>操作（スマホ・横画面）</h4><ul><li>左下スティックで移動、画面右側をなぞって視点、右下ボタンで行動、右上のマイクボタンで話す。</li></ul>
+<div id="menu" class="ov modal"><div class="mb menu" style="width:min(380px,100%)"><h2>メニュー</h2><p id="menuNote" style="font-size:12.5px;color:var(--dim)"></p>
+ <button class="btn pri" id="mRes">戻る</button><button class="btn" data-records hidden>投票履歴</button><button class="btn" id="mSet">設定</button><button class="btn" id="mRul">ルール・操作</button><button class="btn" id="mFs">全画面</button><button class="btn" id="mMute2">効果音：オン</button><button class="btn" id="mRe">やり直し</button><button class="btn" id="mTop">退出してタイトルへ</button><button class="btn" id="consoleOpen">/　デバッグ</button></div></div>
+<div id="rules" class="ov modal"><div class="mb"><h2>遊び方</h2>
+ <details open><summary>クルーの勝ち方</summary><ul><li>地図の番号を選び、案内に沿って移動し、全員でタスクを終わらせる。</li><li>または会議の投票で裏切り者を全員追放する。</li></ul></details>
+ <details open><summary>裏切り者の勝ち方</summary><ul><li>ばれないようにクルーを倒し、クルーと同じ人数まで減らす。</li><li>原子炉・酸素の妨害を時間内に直させない。停電・通信妨害で混乱させる。</li><li>ベント（通気口）でワープ。見られると怪しまれる。ベントの中にいる仲間とはこっそり話せる。</li></ul></details>
+ <details><summary>ボイスチャット</summary><ul><li>プレイ中は近くの人の声だけが聞こえる（壁の向こうはこもる）。</li><li>会議中は生きている全員に聞こえる。幽霊の声は幽霊にしか聞こえない。</li><li>マイクをオンにすると常時通話。設定の「ボイス・音」でプッシュトゥトークに切り替えると、Tキーまたはマイクボタンを長押しして話せる。短くタップするとマイクをオフにできる。</li></ul></details>
+ <details><summary>会議</summary><ul><li>倒れた仲間を見つけたら「通報」。展望デッキの赤いボタンで緊急会議。</li><li>議論中にカードを選んで定型文、またはチャットで発言。投票時間に怪しい人へ投票。</li><li>開票した結果はメニューの「投票履歴」や次の会議の「履歴」で見返せます。</li><li>タスクの演出は本人だけに見えます。全体の進捗は会議ごとに更新します。</li></ul></details>
+ <details><summary>操作（PC）</summary><ul><li>WASD 移動 ／ マウス 視点（画面クリックで固定）／ E 使う ／ R 通報 ／ Q キル ／ V ベント ／ F 妨害 ／ Tab 地図 ／ T 押して話す ／ M 効果音消音 ／ Esc メニュー</li></ul></details>
+ <details><summary>操作（スマホ・横画面）</summary><ul><li>左下スティックで移動、画面右側をなぞって視点、右下ボタンで行動、右上のマイクボタンで通話に参加する。</li></ul></details>
  <button class="btn pri" id="rOk" style="width:100%;margin-top:12px">閉じる</button></div></div>
 <div id="result" class="ov modal"></div>
 <div id="rot" class="ov"><b style="font-size:20px">横向きがおすすめです</b><p style="color:var(--dim);margin:0">スマホを横にすると遊びやすくなります</p><button class="btn" id="rotGo">このまま続ける</button></div>
@@ -477,15 +477,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#cfd8ea;transition:transform calc(.2s*var(--a)) var(--e)}
 .sw.on{background:var(--cy)}.sw.on::after{transform:translateX(22px)}
 </style>
-<div id="set"><header><b>設定</b><button class="btn" id="sReset">初期値に戻す</button><button class="btn pri" id="sClose">閉じる</button></header><div id="setBody"></div></div>
+<div id="set"><header><b>設定</b><button class="btn" id="sReset">初期値に戻す</button><button class="btn pri" id="sClose">閉じる</button></header><nav id="settingsNav" aria-label="設定の項目"></nav><div id="setBody"></div></div>
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <link rel="stylesheet" href="motion.css?v=14">
 <link rel="stylesheet" href="navigation.css">
-<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><script src="practice-icons.js?v=8"></script><script src="terminals.js?v=10"></script>
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=16"><script src="practice-icons.js?v=8"></script><script src="terminals.js?v=10"></script>
 <link rel="stylesheet" href="field.css"><link rel="stylesheet" href="cadence.css?v=8">
-<script src="practice-icons.js?v=8"></script><script src="field.js"></script>
+<script src="practice-icons.js?v=8"></script><script src="field.js?v=16"></script>
 <script src="sites.js?v=12"></script><script src="navigation.js"></script><script src="wayfinding.js"></script><script src="decks.js?v=13"></script>
 <script src="hangar.js?v=15"></script><script src="look.js?v=15"></script>
 <script>
@@ -705,7 +705,54 @@ function updParts(dt){let k=0;for(let i=parts.length-1;i>=0;i--){const p=parts[i
 /* ===== キャラ ===== */
 const COLORS=[['あか','#e5484d'],['あお','#3e63dd'],['みどり','#30a46c'],['きいろ','#f5d90a'],['オレンジ','#f76b15'],['ピンク','#e93d82'],['むらさき','#8e4ec6'],['みずいろ','#00b3d7'],['しろ','#e8e8ee'],['ちゃいろ','#8d5a3b'],['ライム','#99d52a'],['くろ','#454552']];
 const NAMES=['ミント','ソラ','ルビー','コハク','ノア','リク','ハル','ユズ','レン','モモ','カイ'];
-const podSVG=(c,dead,cls='')=>`<svg style="--phase:-${(parseInt(c.slice(-2),16)||0)%21/10}s" viewBox="0 0 40 48" class="pod ${cls}"><g fill="${c}" stroke="#10111a" stroke-width="2.2"><rect x="8" y="24" width="24" height="22" rx="8"/><path d="M7 15 8 2 18 10H22L32 2 33 15Z"/><rect x="2" y="9" width="36" height="24" rx="11"/></g><rect x="5" y="15" width="30" height="15" rx="7" fill="#11131e"/><path class="blink" stroke="#ceff38" stroke-width="3.5" stroke-linecap="round" d="M13 20l1 5m13-5-1 5"/><path stroke="#161824" stroke-width="4" d="M9 38h22"/>${dead?'<path d="M7 8 L33 44 M33 8 L7 44" stroke="#ff4d5e" stroke-width="3.5" stroke-linecap="round"/>':''}</svg>`;
+// Small, readable versions of the 30 head silhouettes used by the 3D suits.
+function headDecal(id,c){
+ const gold='#ffbb35',lime='#c5ff36',cream='#fff6e2',blue='#64dcff',dark='#25263b',pink='#ff80a0',red='#ff4e49',leaf='#61dd8f';
+ const line=(d,col=c)=>'<path d="'+d+'" fill="'+col+'"/>';
+ const bead=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
+ const eyes=bead(17,8,1,dark)+bead(23,8,1,dark);
+ switch(hatID(id)){
+  case 0:return line('M6 20 8 6 18 15H22L32 6 34 20Z');
+  case 1:return line('M28 16 32 4','none')+bead(32,5,4,lime);
+  case 2:return line('M5 17Q18 -4 34 16L39 19H4Z');
+  case 3:return bead(9,13,6,c)+bead(31,13,6,c);
+  case 4:return line('M4 17Q20 -6 36 17Z')+bead(20,5,4,lime);
+  case 5:return line('M10 19Q-1 -1 9 2L17 17H23L30 2Q41 -1 30 19Z');
+  case 6:return line('M8 17 5 5 14 10 20 2 26 10 35 5 32 17Z',gold)+bead(20,12,3,red);
+  case 7:return line('M4 17H10L8 3H32L30 17H36V19H4Z',dark)+line('M10 11H30V16H10Z',red);
+  case 8:return line('M2 18 10 15 15 2 31 15 38 18Z','#9b6bff')+bead(15,3,2,gold);
+  case 9:return line('M5 17Q-2 2 32 9L34 16Z',red)+bead(26,12,3,cream);
+  case 10:return line('M10 18V13Q-2 6 12 5Q20 -3 28 5Q42 6 30 13V18Z',cream);
+  case 11:return line('M1 18 8 14Q18 -4 32 14L39 18Z',gold)+line('M9 12H31L33 16H7Z',red);
+  case 12:return line('M20 18V10Q7 12 6 3Q18 2 20 10Q23 2 34 3Q32 12 20 10',leaf);
+  case 13:return [6,13,20,27,34].map((x,i)=>bead(x,9+Math.abs(i-2)*3,5,i%2?pink:cream)+bead(x,9+Math.abs(i-2)*3,1,gold)).join('');
+  case 14:return line('M2 15Q4 -2 25 3Q36 4 38 15Z',red)+bead(15,8,3,cream)+bead(27,10,2,cream);
+  case 15:return line('M15 18V14Q7 14 8 7H12V10H15V3H25V10H28V7H32Q33 14 25 14V18Z',leaf)+bead(24,4,3,pink);
+  case 16:return bead(20,10,9,gold)+eyes+line('M17 11H23L20 14Z',red);
+  case 17:return line('M12 9Q26 -3 35 10Q25 21 12 12L4 16V4Z','#ff7736')+bead(28,9,2,cream);
+  case 18:return line('M20 17V6H2V9H38V6H20',blue)+bead(20,7,4,gold);
+  case 19:return bead(20,10,9,'#b297ff')+line('M3 13 37 4 35 9 6 17Z',gold);
+  case 20:return line('M20 18 19 14Q9 15 6 10L31 3Q29 13 19 14L14 4',cream)+bead(14,4,3,red);
+  case 21:return line('M3 18Q5 -6 34 13L37 18Z',gold)+bead(20,12,5,lime);
+  case 22:return bead(12,15,8,blue)+bead(28,15,8,blue);
+  case 23:return line('M6 17H34L29 15Q29 -5 12 6L10 15Z',red)+line('M15 12 17 7',cream);
+  case 24:return line('M6 19 1 3 16 15H24L39 3 34 19Z',red);
+  case 25:return '<ellipse cx="20" cy="6" rx="14" ry="4" fill="none" stroke="#ffcf56" stroke-width="3"/>';
+  case 26:return line('M10 17 7 5 16 9 20 1 24 9 33 5 30 17Z',pink);
+  case 27:return line('M15 17Q-1 20 1 4L12 12Q20 3 28 12L39 4Q41 20 25 17Z',cream);
+  case 28:return line('M20 10Q-4 -4 6 18L20 13Q43 24 34 4Z',pink)+bead(20,11,5,red);
+  case 29:return bead(20,15,8,cream)+bead(20,7,6,cream)+eyes+line('M12 12H28V15H12Z',red)
+ }
+}
+const podSVG=(c,dead,cls='',hat=0)=>`<svg aria-hidden="true" style="--phase:-${(parseInt(c.slice(-2),16)||0)%21/10}s" viewBox="0 0 40 52" class="pod ${cls}">
+ <g stroke="#10111a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="${c}" d="M9 32H31L36 43H30V50H22L20 45 18 50H10V43H4Z"/>
+ <path fill="none" stroke-width="3" d="M13 36 15 44H25L27 36"/>
+ <rect x="2" y="13" width="36" height="24" rx="11" fill="${c}"/>${headDecal(hat,c)}
+ <rect x="5" y="19" width="30" height="16" rx="7" fill="#141627"/>
+ </g><path d="M10 22H15" stroke="#8ea5bf" stroke-linecap="round" stroke-width="1.8"/>
+ <path class="blink" stroke="#ceff38" stroke-width="3.5" stroke-linecap="round" d="M13 25l1 5m13-5-1 5"/>
+ ${dead?'<path d="M6 10L34 47M34 10L6 47" stroke="#ff4d5e" stroke-width="4" stroke-linecap="round"/>':''}</svg>`;
 const colOf=c=>COLORS[c%COLORS.length][1];
 let MODE='solo',ME=0;
 let G=blankG();
@@ -942,7 +989,7 @@ function dressRack(){
   return '<button data-hat="'+id+'" aria-pressed="'+(id===active)+'" aria-label="'+name+'" style="--col:'+i*20+'%;--row:'+hatPage*25+'%"><i></i><span>'+name+'</span></button>'
  }).join('');
  $('#hats').replaceChildren(page);
- $('#rackStatus').textContent=(hatPage+1)+' / 5　'+hats[active]
+ $('#rackStatus').textContent='装備中　'+hats[active]+'　'+(hatPage+1)+' / 5'
 }
 for(const delta of [-1,1]){
  const b=document.createElement('button');b.className='hatTurn';
@@ -965,7 +1012,7 @@ function showLobby(){linkPhase(0);hatPage=Math.floor(hatID(S.hat)/6);bay?.reset(
 let lchatLog=[];
 function lchat(pl,text){const d=document.createElement('div');if(!pl){d.className='sys';d.textContent=text}else{d.innerHTML=`<b style="color:${colOf(pl.ci)}">${esc(pl.name)}</b>　${esc(text)}`}d.dataset.tip=(pl?pl.name+'：':'')+text;$('#lChat').append(d);$('#lChat').scrollTop=1e6;if(pl)SND.msg()}
 function renderLobby(){const host=MODE==='host';const me=Net.players.find(p=>p.id===Net.myId);
- $('#lobby').classList.toggle('guest',MODE==='client');$('#lPlayers').innerHTML=Net.players.map(p=>{const vc=p.id===Net.myId?'':(VC.calls[p.id]?VC.calls[p.id].st:'—');return`<div class="lp" data-id="${esc(p.id)}">${podSVG(colOf(p.ci))}<span class="nm">${esc(p.name)}${p.id===Net.myId?'（あなた）':''}</span><span class="tag">${p.host?'ホスト':p.wait?'待機中':''}</span><span class="mic" data-tip="マイク${p.mic?'オン':'オフ'}／音声接続：${esc(vc)}／通信 ${p.rtt||0}ms">${p.mic?'マイク':'—'}${vc==='失敗'?'\ue105':''}</span>${host&&!p.host?`<button class="kick" data-k="${esc(p.id)}" aria-label="退出させる" data-tip="この人を退出させる">\ue105</button>`:''}</div>`}).join('');
+ $('#lobby').classList.toggle('guest',MODE==='client');$('#lPlayers').innerHTML=Net.players.map(p=>{const vc=p.id===Net.myId?'':(VC.calls[p.id]?VC.calls[p.id].st:'—');return`<div class="lp" data-id="${esc(p.id)}">${podSVG(colOf(p.ci),false,'',p.hat)}<span class="nm">${esc(p.name)}${p.id===Net.myId?'（あなた）':''}</span><span class="tag">${p.host?'ホスト':p.wait?'待機中':''}</span><span class="mic" data-tip="マイク${p.mic?'オン':'オフ'}／音声接続：${esc(vc)}／通信 ${p.rtt||0}ms">${p.mic?'マイク':'—'}${vc==='失敗'?'\ue105':''}</span>${host&&!p.host?`<button class="kick" data-k="${esc(p.id)}" aria-label="退出させる" data-tip="この人を退出させる">\ue105</button>`:''}</div>`}).join('');
  const humans=Net.players.filter(p=>!p.wait).length;$('#cpuN').max=Math.max(0,10-humans);$('#cpuN').value=Math.min(RU.cpu,10-humans);$('#cpuV').textContent=Math.min(RU.cpu,10-humans);$('#totV').textContent=humans+Math.min(RU.cpu,10-humans);$('#cpuN').disabled=!host;
  dressRack();
  const used=new Set(Net.players.filter(p=>p.id!==Net.myId).map(p=>p.ci));$('#lcols').innerHTML=COLORS.map((c,i)=>`<button style="background:${c[1]}" class="${me&&me.ci===i?'on':''} ${used.has(i)?'taken':''}" data-i="${i}" aria-label="${c[0]}" data-tip="${c[0]}${used.has(i)?'（使用中）':''}"></button>`).join('');
@@ -1216,7 +1263,7 @@ function onEv(y,d){const me=P();
 /* ===== ゲーム開始・役割発表 ===== */
 function showReveal(){const me=P(),el=$('#reveal'),tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i));const who=tr?mates:G.ents.filter(e=>!G.mates.includes(e.i)||!tr);
  const nT=MODE==='client'?'?':G.ents.filter(e=>e.role==='traitor').length;
- el.innerHTML=`<p>${tr?'クルーにまぎれて、ばれずに倒せ':'裏切り者が '+(MODE==='client'?RU.traitors+'人ほど':nT+'人')+' まぎれている'}</p><h2 style="color:${tr?'var(--red)':'var(--cy)'}">${tr?'裏切り者':'クルー'}</h2><div class="who">${who.slice(0,10).map(e=>podSVG(e.color,false,tr?'sus':'')).join('')}</div><p>${tr&&mates.length>1?'仲間：'+esc(mates.filter(e=>e.i!==ME).map(e=>e.name).join('、')):'まもなく開始'}</p>`;
+ el.dataset.side=me.role;el.innerHTML=`<p>${tr?'クルーにまぎれて、ばれずに倒せ':'裏切り者が '+(MODE==='client'?RU.traitors+'人ほど':nT+'人')+' まぎれている'}</p><h2 style="color:${tr?'var(--red)':'var(--cy)'}">${tr?'裏切り者':'クルー'}</h2><div class="who">${who.slice(0,10).map(e=>podSVG(e.color,false,tr?'sus':'',e.hat)).join('')}</div><p>${tr&&mates.length>1?'仲間：'+esc(mates.filter(e=>e.i!==ME).map(e=>e.name).join('、')):MODE==='solo'?'押して開始':'まもなく開始'}</p>`;
  showOv(el);G.revealT=3;$('#hud').classList.remove('ready');$('#hud').classList.add('on');el.onclick=()=>{if(MODE==='solo')startPlay()}}
 function startPlay(){if(G.started)return;cadence.cut(true);G.started=true;$('#hud').classList.add('ready');G.st.t0=now();hideOv($('#reveal'));if(!isTouch)$('#hint').classList.add('on');updTaskList()}
 function showDead(k){
@@ -1224,9 +1271,9 @@ function showDead(k){
  clearTimeout(d.dismiss);
  d.innerHTML=`<div class="cut" aria-hidden="true">
  <div class="streak"></div><div class="impact"></div>
- <div class="hunter">${podSVG(k.color)}<i></i></div>
- <div class="fallen">${podSVG(victim.color,true)}</div>
- <div class="spirit">${podSVG(victim.color)}</div>
+ <div class="hunter">${podSVG(k.color,false,'',k.hat)}<i></i></div>
+ <div class="fallen">${podSVG(victim.color,true,'',victim.hat)}</div>
+ <div class="spirit">${podSVG(victim.color,false,'',victim.hat)}</div>
  <div class="cutword">SIGNAL LOST</div></div>
  <div class="after"><b>${esc(k.name)} に倒された</b>
  <p>幽霊になりました。壁を通り抜けて、残りのタスクを進めよう。</p>
@@ -1451,7 +1498,7 @@ function localUpdate(dt){const me=P();
 function meetStartView(d){records.close();hideOv($('#menu'));const me=P();closePanel();closeCams();$('#sabm').classList.remove('on');hideOv($('#map'));hideOv($('#dead'));$('#ventui').classList.remove('on');unlock();
  if(MODE==='client'){G.sab=null;for(const e of G.ents){e.inVent=null}}me.inVent=null;applyLights();
  VM={caller:d.caller,body:d.body,others:d.others||[],ph:'intro',t:1.8,T:1.8,voted:new Set(),votes:null,out:null,sel:null};VMt.on=true;G.st.meetings++;
- const c=G.ents[d.caller];const sp=$('#splash');sp.innerHTML=`<div>${podSVG(c.color)}<b>${d.body?'倒れた仲間を発見！':'緊急会議！'}</b><small>${esc(c.name)}が${d.body?'通報':'招集'}した</small></div>`;showOv(sp);
+ const c=G.ents[d.caller];const sp=$('#splash');sp.innerHTML=`<div>${podSVG(c.color,false,'',c.hat)}<b>${d.body?'倒れた仲間を発見！':'緊急会議！'}</b><small>${esc(c.name)}が${d.body?'通報':'招集'}した</small></div>`;showOv(sp);
  const intro=VM;
  setTimeout(()=>{if(VM!==intro||VM.ph!=='intro')return;
   if(d.body){SND.report();vib([80,60,80])}else{SND.meeting();vib(80)}
@@ -1495,7 +1542,7 @@ function tallyHTML(item){
   else if(target==='skip')skip.push(i);
   else{if(!groups.has(target))groups.set(target,[]);groups.get(target).push(i)}
  }
- const name=i=>{const e=G.ents[i];return `<span class="ballotName">${podSVG(e.color,false)}${i===ME?'自分':esc(e.name)}</span>`};
+ const name=i=>{const e=G.ents[i];return `<span class="ballotName">${podSVG(e.color,false,'',e.hat)}${i===ME?'自分':esc(e.name)}</span>`};
  const row=(label,ids,kind='')=>`<div class="tally ${kind}">${label}<strong>${ids.length}${kind==='late'?'人':'票'}</strong><div class="names">${item.anon?'':ids.map(name).join('')}</div></div>`;
  const ordered=[...groups].sort(([a,x],[b,y])=>y.length-x.length||a-b);
  return '<div class="tally head"><span>投票先</span><center>票数</center><span>'+(item.anon?'匿名投票':'投票した人')+'</span></div>'
@@ -1512,7 +1559,7 @@ function renderTally(){
 }
 function renderCards(){if(!VM)return;if(VM.votes){renderTally();return}
  const me=P();const order=[...G.ents].sort((a,b)=>(b.alive-a.alive)||(a.i-b.i));
- $('#mCards').innerHTML=order.map(e=>{const mate=me.role==='traitor'&&G.mates.includes(e.i);return`<button class="card ${e.alive?'':'dead'} ${VM.sel===e.i?'sel':''} ${mate?'mate':''}" data-i="${e.i}" data-p="${esc(e.peer||'')}" ${e.alive?'':'disabled'} data-tip="${esc(e.name)}${e.alive?'':'（'+(e.left?'切断':'倒された')+'）'}">${podSVG(e.color,!e.alive)}<span class="nm">${e.i===ME?'自分':esc(e.name)}</span>${VM.caller===e.i?'<span class="rp">通報</span>':''}<span class="vd">${VM.voted.has(e.i)&&VM.ph==='vote'?'投票済み':''}</span></button>`}).join('');$('#mCards').insertAdjacentHTML('afterbegin','<div id="mProgress" role="status" hidden></div>');
+ $('#mCards').innerHTML=order.map(e=>{const mate=me.role==='traitor'&&G.mates.includes(e.i);return`<button class="card ${e.alive?'':'dead'} ${VM.sel===e.i?'sel':''} ${mate?'mate':''}" data-i="${e.i}" data-p="${esc(e.peer||'')}" ${e.alive?'':'disabled'} data-tip="${esc(e.name)}${e.alive?'':'（'+(e.left?'切断':'倒された')+'）'}">${podSVG(e.color,!e.alive,'',e.hat)}<span class="nm">${e.i===ME?'自分':esc(e.name)}</span>${VM.caller===e.i?'<span class="rp">'+(VM.body?'通報':'招集')+'</span>':''}<span class="vd">${VM.voted.has(e.i)&&VM.ph==='vote'?'投票済み':''}</span></button>`}).join('');$('#mCards').insertAdjacentHTML('afterbegin','<div id="mProgress" role="status" hidden></div>');
  $('#mCards').onclick=e=>{const c=e.target.closest('.card');if(!c||c.disabled)return;const i=+c.dataset.i;if(i===ME)return;VM.sel=VM.sel===i?null:i;SND.click();
  $('#mCards').querySelectorAll('.card').forEach(card=>{const selected=+card.dataset.i===VM.sel;card.classList.toggle('sel',selected);card.setAttribute('aria-pressed',selected)});
  updMeetHUD()};updMeetHUD()}
@@ -1542,8 +1589,8 @@ $('#mSend').insertAdjacentHTML('afterend','<button class="btn" id="meetDebug" ar
 $('#meetDebug').onclick=openConsole;
 $('#mSend').onclick=meetSay;$('#mIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();meetSay()}e.stopPropagation()});
 function sysMsg(t){const d=document.createElement('div');d.className='msg sys';d.textContent=t;d.dataset.tip=t;$('#mLog').append(d);$('#mLog').scrollTop=1e6}
-function addMsg(e,text,ghost){const d=document.createElement('div');d.className='msg'+(ghost?' gh':'');d.innerHTML=`${podSVG(e.color,!e.alive)}<div><b style="color:${e.color}">${esc(e.name)}${ghost?'（幽霊）':''}</b>　${esc(text)}</div>`;d.dataset.tip=e.name+'：'+text;$('#mLog').append(d);$('#mLog').scrollTop=1e6;SND.msg()}
-function showEject(d){hideOv($('#meet'));const el=$('#eject');const e=d.out!=null?G.ents[d.out]:null;$('#ejPod').innerHTML=e?podSVG(e.color):'';$('#ejT').textContent='';$('#ejS').textContent='';showOv(el);const voting=VM;setTimeout(()=>{if(VM===voting&&isOn('#eject'))e?SND.eject():SND.skip()},cadence.still()?0:160);VM.ej={txt:d.txt,sub:d.sub,t:0}}
+function addMsg(e,text,ghost){const d=document.createElement('div');d.className='msg'+(ghost?' gh':'');d.innerHTML=`${podSVG(e.color,!e.alive,'',e.hat)}<div><b style="color:${e.color}">${esc(e.name)}${ghost?'（幽霊）':''}</b>　${esc(text)}</div>`;d.dataset.tip=e.name+'：'+text;$('#mLog').append(d);$('#mLog').scrollTop=1e6;SND.msg()}
+function showEject(d){hideOv($('#meet'));const el=$('#eject');const e=d.out!=null?G.ents[d.out]:null;$('#ejPod').innerHTML=e?podSVG(e.color,false,'',e.hat):'';$('#ejT').textContent='';$('#ejS').textContent='';showOv(el);const voting=VM;setTimeout(()=>{if(VM===voting&&isOn('#eject'))e?SND.eject():SND.skip()},cadence.still()?0:160);VM.ej={txt:d.txt,sub:d.sub,t:0}}
 function ejectAnim(dt){const j=VM&&VM.ej;if(!j)return;j.t+=dt;const p=$('#ejPod');const k=Math.min(1,j.t/1);const e5=1-Math.pow(1-k,5);p.style.left=`calc(${-15+e5*60}% + ${j.t*14}px)`;p.style.transform=`rotate(${j.t*70}deg)`;const n=Math.floor(Math.max(0,j.t-.6)*16);$('#ejT').textContent=j.txt.slice(0,n);if(n>=j.txt.length)$('#ejS').textContent=j.sub}
 function meetEndView(d){cadence.cut(true);$('#mIn').blur();hideOv($('#eject'));hideOv($('#meet'));hideOv($('#splash'));VM=null;VMt.on=false;
  for(const[i,x,z,yaw]of d.p){const e=G.ents[i];if(!e)continue;if(i===ME&&!e.alive){e.x=BTN[0];e.z=BTN[1]+3}else{e.x=e.tx=x;e.z=e.tz=z;e.yaw=e.tyaw=yaw}}
@@ -1554,9 +1601,9 @@ function overView(d){records.close();
  G.st.goodVotes=G.st.choices.filter(i=>d.roles[i]==='traitor').length;
  const ended=G,finishing=!!MG.cur?.fin;G.over=true;unlock();if(!finishing)closePanel();closeCams();VM=null;VMt.on=false;d.roles.forEach((r,i)=>{if(G.ents[i])G.ents[i].role=r});const me=P(),win=me.role===d.team;
  setTimeout(()=>{if(G!==ended)return;closePanel();['#meet','#eject','#splash','#dead'].forEach(s=>hideOv($(s)));setTimeout(()=>{if(G===ended&&isOn('#result'))win?SND.win():SND.lose()},cadence.still()?0:205);const tm=Math.floor(now()-(G.st.t0||now()));const el=$('#result');const myDone=me.tasks.filter(t=>t.done).length;
- el.innerHTML=`<div class="mb"><p style="margin:0;color:var(--dim)">${esc(d.why)}</p><h2 style="color:${d.team==='crew'?'var(--cy)':'var(--red)'}">${d.team==='crew'?'クルーの勝利':'裏切り者の勝利'}</h2><p style="font-size:18px;margin:2px 0 6px"><b>${win?'あなたの勝ち！':'あなたの負け…'}</b>（${me.role==='traitor'?'裏切り者':'クルー'}）</p>
- <div class="stats"><div><small>プレイ時間</small><b>${Math.floor(tm/60)}分${tm%60}秒</b></div><div><small>${me.role==='traitor'?'キル数':'自分のタスク'}</small><b>${me.role==='traitor'?G.st.kills:myDone+' / '+me.tasks.length}</b></div><div><small>全体タスク</small><b>${d.td} / ${d.tt}</b></div><div><small>会議の回数</small><b>${G.st.meetings}</b></div><div><small>${me.role==='traitor'?'投票した回数':'裏切り者に投票'}</small><b>${me.role==='traitor'?G.st.votes:G.st.goodVotes+' / '+G.st.votes}</b></div><div><small>生存</small><b>${me.alive?'生き残った':'倒された'}</b></div></div>
- <button class="btn" data-records ${G.records.length?'':'hidden'}>投票履歴</button><div class="roles">${G.ents.map(e=>`<span class="${e.role==='traitor'?'t':''}">${podSVG(e.color,!e.alive)}${esc(e.name)}${e.role==='traitor'?'（裏切り者）':''}${e.ctl==='bot'?'<small style="color:var(--dim)">CPU</small>':''}</span>`).join('')}</div>
+ el.innerHTML=`<div class="mb" data-side="${d.team}"><h2 style="color:${d.team==='crew'?'var(--cy)':'var(--red)'}">${d.team==='crew'?'クルーの勝利':'裏切り者の勝利'}</h2><p class="reason">${esc(d.why)}</p><p style="font-size:18px;margin:2px 0 6px"><b>${win?'あなたの勝ち！':'あなたの負け…'}</b>（${me.role==='traitor'?'裏切り者':'クルー'}）</p>
+ <div class="stats"><div><small>プレイ時間</small><b>${Math.floor(tm/60)}分${tm%60}秒</b></div><div><small>${me.role==='traitor'?'キル数':'自分のタスク'}</small><b>${me.role==='traitor'?G.st.kills:myDone+' / '+me.tasks.length}</b></div><div><small>全体タスク</small><b>${d.td} / ${d.tt}</b></div><div><small>会議の回数</small><b>${G.st.meetings}</b></div><div><small>${me.role==='traitor'?'投票した回数':'裏切り者に投票'}</small><b>${me.role==='traitor'?G.st.votes:G.st.goodVotes+' / '+G.st.votes}</b></div><div><small>最終状態</small><b>${me.alive?'生存':'脱落'}</b></div></div>
+ <button class="btn" data-records ${G.records.length?'':'hidden'}>投票履歴</button><div class="roles">${G.ents.map(e=>`<span class="${e.role==='traitor'?'t':''}">${podSVG(e.color,!e.alive,'',e.hat)}${esc(e.name)}${e.role==='traitor'?'（裏切り者）':''}${e.ctl==='bot'?'<small style="color:var(--dim)">CPU</small>':''}</span>`).join('')}</div>
  <div class="row" style="margin-top:14px">${MODE==='solo'?'<button class="btn pri" id="rAgain">もう一度</button>':MODE==='host'?'<button class="btn pri" id="rLobby">みんなでロビーへ戻る</button>':'<span style="color:var(--dim);flex:1">ホストがロビーに戻すのを待っています</span>'}<button class="btn" id="rTop">${MODE==='solo'?'タイトルへ':'退出'}</button></div></div>`;
  showOv(el);const a=el.querySelector('#rAgain');a&&(a.onclick=()=>{hideOv(el);soloStart()});const l=el.querySelector('#rLobby');l&&(l.onclick=()=>{hideOv(el);Net.inGame=false;Net.players.forEach(p=>p.wait=false);bcast({t:'toLobby'});pushLobby();backToLobby()});el.querySelector('#rTop').onclick=()=>{hideOv(el);if(MODE!=='solo')leaveNet();toTitle()}},cadence.still()?320:finishing?1310:940)}
 
@@ -1635,7 +1682,7 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
  if(sector.textContent!==room){sector.textContent=room;if(S.anim&&!motionPref.matches)sector.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],220)}if(S.minimap)drawMap($('#mini'),false);if(isOn('#map'))refreshPlan(me);if($('#tasks').dataset.score!==(G.field?G.taskDone:G.reportedDone)+'/'+(G.field?G.taskTotal:G.reportedTotal)||me.tasks.some(t=>t.ins&&!t.done))updTaskList();
   const net=$('#net');if(MODE==='client'){net.style.display='block';net.textContent=`通信 ${Net.rtt}ms`;net.style.color=Net.rtt>250?'#ffb3bb':''}else if(MODE==='host'){net.style.display='block';net.textContent='ホスト';}else net.style.display='none';
   const sp=[];if(MODE!=='solo'){if(VC.speaking(Net.myId))sp.push(me);for(const id in VC.calls){if(VC.speaking(id)){const e=G.ents.find(x=>x.peer===id);if(e)sp.push(e)}}}
-  $('#spk').innerHTML=sp.slice(0,5).map(e=>`<div>${podSVG(e.color)}${esc(e.name)}</div>`).join('')}}
+  $('#spk').innerHTML=sp.slice(0,5).map(e=>`<div>${podSVG(e.color,false,'',e.hat)}${esc(e.name)}</div>`).join('')}}
 let mapBase=null;
 function mkMapBase(){const c=document.createElement('canvas');c.width=W*8;c.height=H*8;const x=c.getContext('2d');for(let z=0;z<H;z++)for(let i=0;i<W;i++){if(!grid[z*W+i])continue;const r=rid[z*W+i];x.fillStyle=r>=0?'#'+new THREE.Color(ROOMS[r][5]).getHexString():'#3c4458';x.fillRect(i*8,z*8,8,8)}
  x.strokeStyle='#9ed8ff';x.lineWidth=1.5;const ln=(a,b,c2,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke()};for(let z=0;z<H;z++)for(let i=0;i<W;i++){if(!grid[z*W+i])continue;if(!cell(i+.5,z-.5))ln(i*8,z*8,i*8+8,z*8);if(!cell(i+.5,z+1.5))ln(i*8,z*8+8,i*8+8,z*8+8);if(!cell(i-.5,z+.5))ln(i*8,z*8,i*8,z*8+8);if(!cell(i+1.5,z+.5))ln(i*8+8,z*8,i*8+8,z*8+8)}return c}
@@ -1678,7 +1725,7 @@ $('#tX').onclick=closePanel;
 const MGS={
  ...terminals({
   done:mgDone,send:req,sound:SND,clock:now,shuffle,refresh:updTaskList,
-  portrait:()=>podSVG(P().color),room:i=>roomAt(...ACC[i]),
+  portrait:()=>podSVG(P().color,false,'',P().hat),room:i=>roomAt(...ACC[i]),
   state:()=>G.sab&&{code:G.sab.code,linked:MODE==='client'?G.sab.hh:G.sab.h.map(t=>G.time-t<.5)}
  }),
  fake(el){el.innerHTML=`<p style="text-align:center">あなたは裏切り者。タスクは偽物なので、ここに立って<b>ふり</b>をしよう。<br><small style="color:var(--dim)">他の人にはタスクの成否は見えません。</small></p><button class="btn pri" id="fk">ふりをやめる</button>`;el.querySelector('#fk').onclick=closePanel},
@@ -1748,12 +1795,22 @@ function cascade(root,selector){
   {duration:205,delay:Math.min(i*16,115),fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'})
  })
 }
-function openSet(){buildSet();updateStageName();unlock();showOv($('#set'));cascade($('#setBody'),'details')}
+const settingsNav=$('#settingsNav');
+settingsNav.innerHTML=['ルール','CPU','音声','操作','表示'].map((name,i)=>'<button data-index="'+i+'">'+name+'</button>').join('');
+settingsNav.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const section=$('#setBody').children[+b.dataset.index];
+ section.open=true;section.scrollIntoView({block:'start'});SND.click()
+};
+function openSet(){buildSet();$('#setBody').scrollTop=0;updateStageName();unlock();showOv($('#set'));cascade($('#setBody'),'details')}
 $('#setBody').addEventListener('toggle',e=>{if(e.target.open)cascade(e.target,'.sr')},true);
 function closeSet(){hideOv($('#set'))}
 $('#sClose').onclick=closeSet;$('#sReset').onclick=()=>{if(VC.mic&&S.micMode==='ptt')VC.release();const keep={pname:S.pname,pcol:S.pcol};const ed=canEditRules();for(const k in PDEF)S[k]=PDEF[k];if(ed)for(const k in RDEF){if(k==='site'&&G.started)continue;S[k]=RDEF[k];RU[k]=RDEF[k]}Object.assign(S,keep);save();if(MODE==='host')pushLobby();buildSet();applySettings();VC.ui()};
 function updateStageName(){
- $('#sitePick').textContent='MAP　'+stageInfo(S.site).name;
+ const current=stageInfo(S.site);
+ $('#sitePick').textContent='MAP　'+current.name;
+ document.body.dataset.location=current.code;
+ $('#sitePick').setAttribute('aria-label',current.name+'　押すと次のマップに変更');
  if($('#s_site'))$('#s_site').disabled=G.started||MODE==='client'
 }
 $('#sitePick').onclick=()=>{
@@ -1866,7 +1923,7 @@ addEventListener('keydown',e=>{
 
 // Training never creates a peer, opens the microphone or adds a bot.
 const school=createFieldSchool({
- root:$('#school'),rooms:ROOMS,corridors:CORR,definitions:TD,locate:stepLoc,
+ stageCode:()=>stageInfo(S.site).code,root:$('#school'),rooms:ROOMS,corridors:CORR,definitions:TD,locate:stepLoc,
  spawn:{x:32.5,z:10.5},start:startField
 });
 function showSchool(index){loadStage(S.site);

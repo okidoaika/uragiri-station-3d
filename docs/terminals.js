@@ -80,9 +80,39 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   }
   const game=setup({ctx,tell,progress,finish,rect,dot,line,text,hit,cap,dist,lime,blue,red,sun,white,ink});
   ctx.setTransform(2.5,0,0,2.5,0,0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineCap='round';
+  // Bake the unlit equipment faces once, not on every animation frame.
+  const back=document.createElement('canvas');
+  back.width=canvas.width;back.height=canvas.height;
+  const plate=back.getContext('2d'),unit=c.type;
+  plate.scale(2.5,2.5);
+  const sky=['aster','chart'].includes(unit),fuel=['fill','pour'].includes(unit);
+  const base=plate.createLinearGradient(0,0,45,200);
+  base.addColorStop(0,sky?'#202745':fuel?'#303c48':'#1b2533');
+  base.addColorStop(1,sky?'#060c21':'#0d121d');
+  plate.fillStyle=base;plate.fillRect(0,0,400,200);
+  if(sky){
+   for(let i=0;i<91;i++){
+    const size=i%13?1:2;
+    plate.fillStyle=i%4?'#bbd6ff77':'#fff';
+    plate.fillRect(i*73%397,i*i*19%199,size,size)
+   }
+   plate.strokeStyle='#779edd33';plate.lineWidth=1;
+   for(const r of [98,156,215]){plate.beginPath();plate.arc(280,251,r,0,Math.PI*2);plate.stroke()}
+  }else{
+   plate.fillStyle='#aecbd41c';
+   for(let y=10;y<200;y+=20)for(let x=10;x<400;x+=20)plate.fillRect(x,y,1.5,1.5);
+   if(fuel||unit==='trash'){
+    for(const x of [8,375]){
+     plate.fillStyle='#0a0e15';plate.fillRect(x,0,17,200);
+     for(let y=0;y<200;y+=22){
+      plate.fillStyle='#475565';plate.fillRect(x+3,y,11,15);
+      plate.fillStyle='#8191a1';plate.fillRect(x+3,y,11,2)
+     }
+    }
+   }
+  }
   function draw(){
-   rect(0,0,400,200,'#101622',0);
-   for(let y=10;y<200;y+=20)for(let x=10;x<400;x+=20)dot(x,y,.9,'#303944');
+   ctx.drawImage(back,0,0,400,200);
    game.draw(time);
    while(sparks.length&&time-sparks[0].t>.32)sparks.shift();
    for(const s of sparks){
@@ -144,17 +174,23 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    function move(x){if(drag)flow=cap((x-origin)/115,0,1)}
    return {
     draw(t){
+     rect(276,12,48,15,'#79899a',4);rect(283,12,34,7,ink,2);
      rect(236,22,128,160,'#445166',16);rect(244,30,112,144,ink,9);
      if(level)rect(248,170-136*level,104,136*level,level>.83?red:sun,3);
+     for(let i=0;i<11;i++)line(249,35+13*i,i%5?257:266,35+13*i,'#839aaa',2);
+     rect(333,32,9,139,'#bff3ff1f');
      ctx.strokeStyle=white;ctx.lineWidth=3;ctx.strokeRect(241,57,118,16);
      text(Math.round(level*100)+'%',300,116,level>.54?ink:white,24);
      ctx.save();ctx.translate(83+flow*70,101-flow*20);ctx.rotate(flow*1.49);
      rect(-37,-46,74,99,sun,11);rect(-19,-59,34,24,sun);rect(-12,-53,19,10,ink);
      rect(17,-61,18,23,'#c6cdd5',4);rect(14,-63,24,8,red);rect(-27,-15,54,38,ink);
+     for(let j=0;j<3;j++)rect(-25,-38+j*7,47,4,'#cb7529',2);
+     line(-28,27,-14,43,'#cb7529',5);line(28,27,14,43,'#cb7529',5);
+     rect(-34,-35,4,72,'#ffe799',2);
      text('FUEL',0,4,sun);ctx.restore();
      if(flow>.2){
       const a=flow*1.49,sx=83+flow*70+26*Math.cos(a)+63*Math.sin(a),sy=101-flow*20+26*Math.sin(a)-63*Math.cos(a);
-      ctx.strokeStyle=sun;ctx.lineWidth=flow*6;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(258,-74,293,27);ctx.stroke();
+      ctx.strokeStyle=sun;ctx.lineWidth=flow*6;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(282,3,293,20);ctx.stroke();
       dot(293,31+(t*80%13),flow*4,sun)
      }else text('\ue11b',174,84,blue,32)
     },down(x){if(x>151)return tell('左の缶を右へドラッグ',true);drag=true;origin=x;sound.click()},move,
@@ -395,11 +431,13 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
      rect(198,17,141,169,'#424c5d',17);rect(211,28,115,147,ink,11);
      if(n)rect(216,170-17*n,105,17*n,sun);
      for(let j=0;j<6;j++)line(218,32+j*23,233,32+j*23,'#adbccd',2);
-     text(n+' / 8',270,60,blue,24);
+     rect(236,42,70,34,'#122434',6);text(n+' / 8',270,60,blue,22);
+     for(let j=0;j<8;j++)rect(347,166-j*19,12,11,j<n?sun:'#566375',2);
      rect(110,16,24,169,'#555e6d');rect(114,19,16,162,ink);
      if(n<8)rect(63,stops[n]-14,118,28,'#fffaee');
      text(n%2?'\ue119':'\ue11a',54,99,blue,38);
-     rect(72,y-17,100,34,lime,12);text('PUMP',122,y,ink,17)
+     rect(72,y-15,100,35,'#6e912b',10);rect(72,y-17,100,31,lime,10);text('PUMP',122,y,ink,16);
+     for(const side of [-1,1])for(let i=0;i<3;i++)rect(121+side*(29+i*5),y-9,3,16,'#6a962f',1)
     },down(x,v){held=x>48&&x<195&&Math.abs(y-v)<38;if(!held)tell('黄緑のハンドルをつかむ',true)},move,
     up(x,v){move(x,v);held=false},cancel(){held=false}}
    })
@@ -432,9 +470,21 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
      sat.x=200+133*Math.sin(t*1.47)
     },draw(t){
      for(const {x,y,v} of rocks){
-      line(x-v*.68,y,x,y,'#694537',7);dot(x,y,23,sun);dot(x-6,y-3,8,'#bd6833');dot(x+8,y+8,5,'#874732')
+      const dir=Math.sign(v);
+      for(let j=-1;j<=1;j++)line(x-dir*(j?38:52),y+j*8,x-dir*15,y+j*9,j?'#ad5637':'#ff943d',j?3:6);
+      ctx.save();ctx.translate(x,y);ctx.rotate(t*dir+y);
+      const rock=new Path2D('M-23 -6L-12 -21 7 -23 22 -9 20 10 5 23 -13 20 -23 8Z');
+      ctx.fillStyle='#a24a34';ctx.fill(rock);ctx.lineWidth=2.5;ctx.strokeStyle='#ffbb50';ctx.stroke(rock);
+      ctx.fillStyle='#ef8747';ctx.fill(new Path2D('M-21 -6L-11 -20 6 -21 17 -8 5 1 -9 13 -20 9Z'));
+      ctx.fillStyle='#ffca66';ctx.fill(new Path2D('M-19 -6L-11 -19 5 -20 -5 -12Z'));
+      dot(-6,-2,7,'#ffb958');dot(-7,-4,6,'#884034');dot(9,7,4,'#55283a');dot(7,-11,3,'#9c4b39');
+      ctx.restore()
      }
-     rect(sat.x-36,90,72,20,blue);rect(sat.x-14,83,28,34,'#ecfcff');text('\ue109',sat.x,100,ink);
+     rect(sat.x-36,90,72,20,blue,3);
+     for(const side of [-1,1])for(let k=0;k<3;k++){
+      rect(sat.x+side*(17+k*8)-3,92,6,16,'#244997',1)
+     }
+     rect(sat.x-13,83,26,34,'#ecfcff');dot(sat.x,100,11,'#123157');dot(sat.x,100,7,blue);dot(sat.x-2,98,2,'#fff');
      text(n+' / 9',200,182,blue,16)
     },down(x,y){
      if(Math.abs(x-sat.x)<36&&Math.abs(y-100)<17){tell('衛星には撃たないで！',true);return}
@@ -554,7 +604,10 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     let pos=200,x=64,y=0,n=0;
     const steer=u=>pos=cap(u,44,356);
     return {draw(){
+     rect(0,171,400,11,'#384753',1);
+     for(let j=0;j<17;j++)rect(9+j*24,174,14,5,'#0c111c',2);
      rect(x-2,y,4,163-y,'#475067');dot(x,y,17,sun);text('\ue122',x,y,ink,24);
+     for(const side of [-1,1])rect(pos+side*29-5,150,10,28,lime,3);
      rect(pos-35,166,70,24,lime);rect(pos-26,164,52,10,ink);
      text('\ue113',pos-30,180,ink,12);text('\ue112',pos+30,180,ink,12);text(n+' / 5',200,30,blue)
     },step(dt){
@@ -569,15 +622,32 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    })
   },
   trash(el,c){
-   surface(el,c,'WASTE / EJECT','下のゴミを上の投入口へフリック。3個排出',({line,rect,dot,text,tell,hit,finish,dist,ink,blue,sun})=>{
+   surface(el,c,'WASTE / EJECT','下のゴミを上の投入口へフリック。3個排出',({ctx,line,rect,dot,text,tell,hit,finish,dist,ink,blue,sun})=>{
     let n=0,x=92,y=156,vx=0,vy=0,start=null,flying=false;
     const ports=[217,122,272],starts=[92,273,178];
     const reset=()=>{x=starts[n];y=156;start=null;flying=false};
     return {draw(){
      const p=ports[Math.min(2,n)];
+     rect(p-64+n*9,1,128-n*18,55,'#4f5d6a',10);
+     for(let j=0;j<7;j++)line(p-42+n*7+j*(14-n*2),49,p-39+n*7+j*(14-n*2),53,sun,4);
      rect(p-57+n*9,4,114-n*18,42,blue);rect(p-50+n*9,10,100-n*18,30,ink);text('OUT',p,25,blue);
      if(start)line(x,y,start.x,start.y,blue,3);
-     rect(x-24,y-22,48,44,sun,10);line(x-13,y-12,x+12,y+12,ink);line(x-13,y+12,x+12,y-12,ink)
+     if(!flying)rect(x-23,y+21,46,7,'#090d14');
+     ctx.save();ctx.translate(x,y);ctx.rotate(flying?(156-y)*.047:-.18);
+     // Crushed aluminium can, taped parcel, spent power cell.
+     if(n===0){
+      ctx.fillStyle='#ff784d';ctx.fill(new Path2D('M-18 -21H18L21 -6 14 4 20 21H-19L-14 8 -21 -5Z'));
+      for(const h of [-23,20])rect(-19,h,38,5,'#e9ebdb',2);
+      line(-14,-14,-11,-5,'#ffbd89',4);line(18,-4,6,3,'#993a31',4);
+      text('07',0,1,'#fff',19)
+     }else if(n===1){
+      rect(-24,-21,48,43,'#c47a38',4);rect(-23,-20,46,34,sun,3);rect(-6,-21,12,43,'#ffe8b4',0);
+      rect(2,-8,17,13,'#fff',1);for(let j=0;j<4;j++)rect(4+3*j,-5,2,7,ink,0)
+     }else{
+      rect(-8,-26,16,9,'#c2c9d6',2);rect(-17,-21,34,44,sun,6);
+      rect(-17,-11,34,27,'#4b3638',2);text('\ue122',0,3,sun,21)
+     }
+     ctx.restore()
     },down(u,v,t){if(flying)return;if(dist(x,y,u,v)<42)start={x:u,y:v,t};else tell('ゴミをつかんでから弾く',true)},
     move(u,v){if(start){start.x=u;start.y=v}},
     up(u,v,t){

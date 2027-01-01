@@ -1,5 +1,5 @@
 // Each assignment uses the live task definition, including its follow-up stations.
-function createFieldSchool({root,rooms,corridors,definitions,locate,spawn,start}) {
+function createFieldSchool({stageCode,root,rooms,corridors,definitions,locate,spawn,start}) {
  const courses=[
   {title:'船内の歩き方',tag:'BASIC',icon:'wires',color:'#c2ff27',jobs:[2,3,14]},
   {title:'航行訓練',tag:'FLIGHT',icon:'steer',color:'#70dbff',jobs:[13,11,12]},
@@ -32,7 +32,7 @@ function createFieldSchool({root,rooms,corridors,definitions,locate,spawn,start}
   $('#courseTotal').textContent=stamps.filter(Boolean).length+' / '+courses.length;
   $('#courseTabs').innerHTML=courses.map((c,j)=>
    '<button data-field="'+j+'" aria-label="'+(j+1)+' '+c.title+(stamps[j]?' 修了':'')+'" aria-pressed="'+(j===i)+'" style="--tone:'+c.color+'"><span>'+practiceIcon(c.icon)+'</span><div><small>0'+(j+1)+'　/　'+c.tag+'</small><strong>'+c.title+'</strong></div>'+(stamps[j]?'<b>&#xe111;</b>':'')+'</button>').join('');
-  $('#coursePane').innerHTML='<div class="blueprint">'+plan(tasks)+'<small>01 — 14　/　STATION 07</small></div>'+
+  $('#coursePane').innerHTML='<div class="blueprint">'+plan(tasks)+'<small>01 — 14　/　'+stageCode()+'</small></div>'+
    '<div class="manifest"><small>'+(finished?'&#xe111;　実習クリア　'+meters+' m 歩行':'COURSE　0'+(i+1)+'　/　'+course.tag)+'</small>'+
    '<h2>'+course.title+'</h2><ol>'+tasks.map(t=>{
     const d=definitions[t.d];
