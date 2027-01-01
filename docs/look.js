@@ -389,3 +389,62 @@ function titleStage(renderer){
   renderer.render(stage,camera);
  }
 }
+// Sprite size is constant on screen in a match and world-sized in the hangar.
+// Measure the animated silhouette in the same projection as the next render.
+function attachCallsign(model,tag){
+ const parts=[];
+ model.traverse(o=>{
+  if(!o.isMesh||o===model.userData.shadow)return;
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  parts.push(o)
+ });
+ tag.position.y=1.65;
+ tag.frustumCulled=false;
+ // Keep the same projected position and fog, but put the text in front of
+ // overhead fixtures. Match cameras also require a clear path to the wearer.
+ if(!tag.material.sizeAttenuation)tag.material.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('projectionMatrix * mvPosition;',
+   'projectionMatrix * vec4(mvPosition.xyz * 0.64, 1.0);')
+ };
+ model.add(tag);
+ model.userData.callsign={parts,tag}
+}
+const placeCallsigns=(()=>{
+ const vp=new THREE.Matrix4(),clip=new THREE.Matrix4(),anchor=new THREE.Vector3();
+ return (camera,models,height,enabled=true,clearPath)=>{
+  camera.updateMatrixWorld();
+  vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  for(const model of models){
+   if(!model.visible)continue;
+   const {tag,parts}=model.userData.callsign;
+   tag.visible=false;
+   if(!enabled)continue;
+   if(clearPath&&!clearPath(camera.position.x,camera.position.z,model.position.x,model.position.z))continue;
+   model.updateMatrixWorld(true);
+   anchor.setFromMatrixPosition(tag.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+   const depth=-anchor.z;
+   if(depth<=camera.near||depth>=camera.far)continue;
+   anchor.applyMatrix4(camera.projectionMatrix);
+   if(Math.abs(anchor.x)>1.5||anchor.y>1)continue;
+   let top=-Infinity;
+   // A projected box reaches its highest point at one of its eight corners.
+   // Reuse local boxes even for rotating gear; never include the sprite itself.
+   for(const part of parts){
+    const {min,max}=part.geometry.boundingBox;
+    const e=clip.multiplyMatrices(vp,part.matrixWorld).elements;
+    for(let i=0;i<8;i++){
+     const x=i&1?max.x:min.x,y=i&2?max.y:min.y,z=i&4?max.z:min.z;
+     const w=e[3]*x+e[7]*y+e[11]*z+e[15];
+     if(w>0)top=Math.max(top,(e[1]*x+e[5]*y+e[9]*z+e[13])/w)
+    }
+   }
+   const h=tag.scale.y*camera.projectionMatrix.elements[5]/
+    (camera.isPerspectiveCamera&&tag.material.sizeAttenuation?depth:1);
+   const bottom=top+Math.max(6/height,.12*h);
+   if(!Number.isFinite(bottom)||bottom>=1||bottom+h<=-1)continue;
+   // Move the quad, retaining depth testing at the character's distance.
+   tag.center.y=(anchor.y-bottom)/h;
+   tag.visible=true
+  }
+ }
+})();

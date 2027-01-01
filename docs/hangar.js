@@ -92,7 +92,7 @@ function hangar(canvas,label,send){
    if(!row||row.signature!==signature){
     const model=podModel(p.color,hatID(p.hat));
     const tag=label(p.name,me?'#ccff40':'#fff',1.36);
-    tag.position.y=2.45;model.add(tag);world.add(model);
+    attachCallsign(model,tag);world.add(model);
     const initial=row?.model.position||p.dock||{x:0,z:0};
     model.position.set(initial.x,0,initial.z);
     if(row)drop(p.id);
@@ -124,6 +124,7 @@ function hangar(canvas,label,send){
    if(hello&&!moving)m.rotation.y=0;
    a.y=animate?.20*Math.max(0,1-(t-row.born)*4):0
   });
+  placeCallsigns(camera,Array.from(crew.values(),row=>row.model),h);
   renderer.render(world,camera)
  }}
 }
