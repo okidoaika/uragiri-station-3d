@@ -69,3 +69,54 @@ html[data-still] .focusInk{display:none}
   background-repeat:no-repeat;background-position:left bottom;animation:inkRead .275s .05s cubic-bezier(.22,1,.36,1) both
  }
 }
+
+/* The identity screen borrows the title's orbit, keyed to the crew colour. */
+#reveal.on .orbitID{
+ position:relative;isolation:isolate;line-height:1.25;
+ padding:0 .54em;margin-block:.09em;white-space:nowrap;
+ text-shadow:0 .055em #101116,-.028em .07em #101116;
+}
+#reveal.on .orbitID:after{display:none}
+.orbitID svg{
+ position:absolute;width:142%;height:134%;left:-21%;top:-17%;
+ pointer-events:none;z-index:-1;overflow:visible;fill:none;stroke:currentColor
+}
+.orbitID .track{opacity:.36;stroke-width:1.4}
+.orbitID .wake{stroke-width:4;stroke-dasharray:18 82;stroke-dashoffset:-61}
+.orbitID .orb{fill:currentColor;stroke:none}
+.orbitID .disc{fill:#0d0f16;stroke:none}
+#reveal.on .who{background:linear-gradient(90deg,transparent,#08090d90 24% 76%,transparent);border:0}
+#reveal.on .who .pod{animation-delay:var(--phase)}
+#reveal.on{overflow:hidden}
+#reveal.on p{position:relative;z-index:1}
+@keyframes traceOrbit{from{stroke-dashoffset:7}to{stroke-dashoffset:-61}}
+@keyframes acquire{from{opacity:0;scale:.75;rotate:12deg}to{opacity:1;scale:1;rotate:0deg}}
+@keyframes unitIn{from{opacity:0;translate:0 9px}to{opacity:1;translate:none}}
+@keyframes identify{from{opacity:.25;scale:1.09}to{opacity:1;letter-spacing:-.045em;scale:1}}
+@keyframes radioIn{from{opacity:.15;translate:-9px 0}to{opacity:1;translate:none}}
+@keyframes transmit{from{stroke-dashoffset:22}to{stroke-dashoffset:-100}}
+@keyframes receive{0%{box-shadow:0 0 0 1px #c2ff27}100%{box-shadow:0 0 0 9px #c2ff2700}}
+.voteWire{position:fixed;pointer-events:none;inset:0;width:100%;height:100%;z-index:990;overflow:visible}
+.voteWire path{fill:none;stroke:#11131a;stroke-width:6;stroke-dasharray:21 105;stroke-linecap:round;
+ animation:transmit .245s cubic-bezier(.36,0,.2,1) both}
+.voteWire path+path{stroke:#c2ff27;stroke-width:3}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-still]){
+  --brake:cubic-bezier(.22,1,.36,1)
+ }
+ html:not([data-still]) #reveal.on:not(.off) .orbitID{animation:identify .24s .035s var(--brake) backwards}
+ html:not([data-still]) .orbitID svg{animation:acquire .32s var(--brake) backwards}
+ html:not([data-still]) .orbitID .wake{animation:traceOrbit .35s var(--brake) backwards}
+ html:not([data-still]) #reveal.on .who{animation:none}
+ html:not([data-still]) #reveal.on .who .pod{
+  animation:unitIn .16s calc(88ms + var(--unit)*11ms) var(--brake) backwards,breathe 2.9s ease-in-out var(--phase,0s) infinite
+ }
+ html:not([data-still]) #network[open]:not(.closing){animation:unitIn .155s var(--brake)}
+ html:not([data-still]) #network[open]:not(.closing) .setup>:is(.row,#pcols,div:nth-child(3),#bHost,#fitting){
+  animation:radioIn .18s .035s var(--brake) backwards
+ }
+ html:not([data-still]) #network[open] .setup>div:nth-child(3){animation-delay:65ms}
+ html:not([data-still]) #network[open] .setup>#bHost{animation-delay:95ms}
+ html:not([data-still]) #network[open] .setup>.joinLine,html:not([data-still]) #network[open] .setup>#fitting{animation-delay:124ms}
+ html:not([data-still]) #mVote.receiving:enabled{animation:receive .16s .19s ease-out backwards}
+}

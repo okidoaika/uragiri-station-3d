@@ -1,17 +1,19 @@
 // The anchor of each room is its northwest corner. Terminals, service ducts,
 // glass floors and wall machinery move together with their parent room.
 const STAGES={
- orbit:{name:'軌道ステーション',code:'ORBIT',brief:'外周ルート・監視カメラ4台',tone:0x4a5266,light:0x76ccee},
+ orbit:{name:'軌道ステーション',code:'ORBIT',locks:[[31,16,34,17,'展望南口'],[45,22,46,25,'管理東通路']],brief:'外周ルート・監視カメラ4台',tone:0x4a5266,light:0x76ccee},
  frost:{name:'白夜観測所',code:'FROST',brief:'3つの橋・通過記録25秒',tone:0x528396,light:0x79f8ff,
+  locks:[[5,16,8,17,'西橋南口'],[31,15,33,16,'中央橋北口']],
   anchors:[[24,2],[52,3],[2,3],[3,18],[15,19],[14,5],[14,32],[2,33],[27,20],[40,21],[29,38],[42,5],[52,18],[51,34]],
-  paths:[[11,6,14,9],[21,6,24,9],[40,7,42,10],[50,7,52,10],[5,12,8,18],[5,27,8,33],[21,21,27,24],[11,35,14,38],[22,35,32,38],[30,32,33,35],[32,35,35,38],[31,14,33,20],[37,24,40,27],[54,11,57,18],[55,28,58,34],[36,38,51,41]],
+  paths:[[11,6,14,9],[21,6,24,9],[40,7,42,10],[50,7,52,10],[5,12,8,18],[5,27,8,33],[21,21,27,24],[11,35,14,38],[22,34,32,37],[30,32,33,35],[32,34,35,38],[31,14,33,20],[11,22,15,25],[47,22,52,25],[37,24,40,27],[54,11,57,18],[55,28,58,34],[36,38,51,41]],
   cameras:[],gates:[[5,15,8,'西橋'],[31,17,33,'中央橋'],[54,14,57,'東橋']],
   duct:[0,1,2,0,1,2,0,1,2,0,1,2]},
  forge:{name:'紅蓮採掘場',code:'FORGE',brief:'加速路・会議後は3室に分散',tone:0x81513f,light:0xff9334,
+  locks:[[17,31,20,32,'西搬送路'],[54,28,57,29,'東搬送路']],
   anchors:[[24,2],[3,32],[50,3],[27,19],[41,6],[4,17],[15,4],[51,33],[14,16],[38,21],[4,5],[38,33],[26,34],[51,17]],
-  paths:[[11,7,15,10],[23,7,24,10],[40,8,41,11],[47,8,50,11],[6,11,9,17],[11,18,14,21],[17,11,20,16],[24,21,27,24],[29,14,32,19],[24,16,42,19],[34,23,38,26],[42,12,45,21],[45,22,51,24],[54,12,57,17],[54,24,57,33],[46,35,51,38],[41,27,44,33],[34,36,38,39],[29,28,32,34],[17,28,20,38],[12,35,26,38],[6,23,9,32]],
+  paths:[[11,7,15,10],[23,7,24,10],[40,8,41,11],[47,8,50,11],[6,11,9,17],[11,18,14,21],[17,11,20,16],[24,21,27,24],[29,14,32,19],[24,15,42,18],[34,23,38,26],[34,29,41,31],[32,29,34,31],[42,12,45,21],[45,22,51,24],[54,12,57,17],[54,24,57,33],[46,35,51,38],[41,27,44,33],[34,36,38,39],[29,28,32,34],[17,28,20,38],[12,35,26,38],[6,23,9,32]],
   cameras:[[7.5,23.5,0,'西坑道'],[30.5,18.5,Math.PI,'炉前'],[55.5,24.5,0,'東坑道'],[25.5,36.5,-1.57,'搬送路']],
-  lanes:[[24,16,42,19],[42,12,45,21],[17,28,20,35],[54,24,57,33],[12,35,26,38]],
+  lanes:[[24,15,42,18],[42,12,45,21],[17,28,20,35],[54,24,57,33],[12,35,26,38]],
   duct:[0,1,2,3,4,5,1,0,5,3,4,2]}
 };
 function stageInfo(id){return Object.hasOwn(STAGES,id)?STAGES[id]:STAGES.orbit}
@@ -211,4 +213,62 @@ function revealSite(surface,still){
   if(siteWipes.get(surface)===tween&&tween.update(t))requestAnimationFrame(frame)
  }
  frame(performance.now())
+}
+
+// The same one-tile-deep bay drives the model, the charts and navigation.
+function buildShutters(root,site){
+ const steel=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.32,roughness:.49,side:THREE.DoubleSide});
+ return site.locks.map(([l,t,r,b],index)=>{
+  const frame=new THREE.Group(),leaf=new THREE.Group(),w=Math.max(r-l,b-t);
+  frame.position.set((l+r)/2,0,(t+b)/2);if(r-l===1)frame.rotation.y=Math.PI/2;
+  root.add(frame);frame.add(leaf);
+  const dark=0x151929,silver=0xaebcd0;
+  fixture('bay'+w,frame,steel,({panel})=>{
+   panel(dark,0,2.37,0,w,.46,.98);
+   for(const s of [-1,1]){
+    panel(0x353d51,s*(w/2-.07),1.1,0,.14,2.2,.97);
+    panel(silver,0,.025,s*.45,w,.018,.054);
+    for(let i=-2;i<=2;i++)panel(0xffad39,i*.26,2.33,s*.5,.13,.19,.02,-.44)
+   }
+  });
+  fixture('bulkhead'+w,leaf,steel,({panel})=>{
+   panel(dark,0,1.11,0,w-.13,2.24,.83);
+   for(const s of [-1,1]){
+    for(let i=0;i<5;i++)panel(i===2?0x272d40:0x58657e,0,.24+i*.434,s*.43,w-.24,.404,.066);
+    for(const k of [-1,1]){
+     panel(dark,k*(w*.5-.28),1.1,s*.472,.14,1.97,.04);
+     panel(silver,k*.29,1.12,s*.48,.43,.07,.03,k*.54);
+     panel(silver,k*.29,1.32,s*.48,.43,.07,.03,k*.54)
+    }
+   }
+  });
+  const lights=new THREE.MeshBasicMaterial({color:0x83faff});
+  for(const s of [-1,1]){
+   const led=new THREE.Mesh(new THREE.BoxGeometry(.055,1.76,1),lights);
+   led.position.set(s*(w*.5-.09),1.15,0);frame.add(led)
+  }
+  leaf.position.y=2.19;
+  return (lock,time,dt,animate)=>{
+   const active=lock?.i===index,closed=active&&lock.down;
+   const end=closed?0:2.19;
+   leaf.position.y+=Math.sign(end-leaf.position.y)*Math.min(Math.abs(end-leaf.position.y),animate?dt*10:3);
+   leaf.visible=leaf.position.y<2.18;
+   lights.color.setHex(!active?0x83faff:closed?0xff4024:0xffbc27);
+   if(active&&!closed&&animate)lights.color.multiplyScalar(.72+.28*Math.sin(time*16))
+  }
+ })
+}
+function chartShutters(ctx,X,Z,site,lock){
+ ctx.save();
+ site.locks.forEach(([l,t,r,b],i)=>{
+  const hot=lock?.i===i,x=X((l+r)/2),y=Z((t+b)/2);
+  ctx.translate(x,y);if(r-l===1)ctx.rotate(Math.PI/2);
+  const d=Math.max(4,Math.abs(X(Math.max(r-l,b-t))-X(0))*.5);
+  ctx.fillStyle='#10141e';ctx.fillRect(-d-1,-3,2*d+2,6);
+  ctx.fillStyle=!hot?'#89e6ff':lock.down?'#ff654f':'#ffbe35';
+  if(hot)ctx.fillRect(-d,-2,2*d,4);
+  else for(const s of [-1,1])ctx.fillRect(s*(d-1)-1,-2,2,4);
+  if(r-l===1)ctx.rotate(-Math.PI/2);ctx.translate(-x,-y)
+ });
+ ctx.restore()
 }

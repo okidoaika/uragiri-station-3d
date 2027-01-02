@@ -1,0 +1,56 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>船内経路の比較 | SPACE SPY</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px 14px 56px;background:#121319;color:#f7f5ec;font:15px/1.6 system-ui;max-width:810px}header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}a,b{color:#c2ff27}button{font:inherit;font-weight:800;background:#292b35;border:1px solid #555864;border-radius:30px;padding:8px 13px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#c2ff27;color:#111216}#options button:nth-child(n+3)[aria-pressed=true]{background:#ff8853}
+h1{font-size:clamp(24px,5vw,38px);margin:14px 0}nav{margin:8px 0}svg,img{width:100%;display:block;border-radius:14px;background:#1c1e28}small{color:#cccdda}article{border-left:4px solid #c2ff27;padding-left:12px;margin:16px 0}summary{cursor:pointer;margin:15px 0}text{font:bold 15px system-ui;fill:white;paint-order:stroke;stroke:#151821;stroke-width:4px;stroke-linejoin:round}
+@media(max-width:600px){button{font-size:13px;padding:8px}text{font-size:17px}}
+</style>
+<header><strong>SPACE <b>SPY</b>　/　0.24</strong><a href="./">映像を見る</a><a href="../">プレイ</a></header>
+<h1>隔壁が閉じたら、どこで合流する？</h1>
+<nav id="maps"></nav><p id="point"></p><nav id="options"></nav>
+<svg viewBox="0 0 640 460" id="chart" role="img" aria-label="各部屋を結ぶ経路の集中度"></svg>
+<small>黄色が濃いほど多くの経路が通過。水色は橋または加速路。緑は開放、赤は閉鎖。</small>
+<article id="stats" aria-live="polite"></article>
+<details><summary>隔壁を一人称で見る（各マップの1か所目）</summary><img id="photo" alt="閉鎖した隔壁と船内の目印"></details>
+<p>裏切り者が妨害メニューで選択。1秒間予告し、6秒後に開放します。人や倒れた乗員が通路に残ると最大2秒待って中止。会議開始でも開放します。</p>
+<small>旧版 39681c1 と新版で各14室の代表点を全91組、部屋番号順に片方向ずつ探索。1m格子で速度4m/秒、加速路は1.65倍。閉鎖は固定して迂回を計算。実際には開放を待つ方が早い場合があります。歩行の補間、ベント、プレイヤーの行動頻度は含まない推計です。</small>
+<p>参考にした公式資料　<a href="https://www.innersloth.com/games/among-us/">ドアによる分断</a> ／ <a href="https://www.innersloth.com/airship-map-is-now-live-2/">開始位置の選択と移動手段</a> ／ <a href="https://www.innersloth.com/new-map-the-fungle-out-now-emergency-meeting-38/">ジップラインによる移動</a></p>
+<script>
+const names=['軌道ステーション','白夜観測所','紅蓮採掘場'];
+const notes=['監視と電気室を通る西側のループを追加。東では管理室の前でナビ・酸素・シールドの動線が交わる。','橋の数は3本のまま。西側で原子炉から監視へ、東側で管理からナビへ抜けられ、橋を渡った後に追跡を振り切れる。','加速路へ寄る短時間のルートと南の迂回路。北側の速い合流地点では目撃されやすくなる想定。'];
+let site=0,mode=1;
+const el=id=>document.getElementById(id);
+function buttons(id,items,selected,change){
+ el(id).replaceChildren(...items.map((text,i)=>{
+  const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',i===selected);
+  b.onclick=()=>{change(i);draw();el(id).children[i].focus({preventScroll:true})};return b
+ }))
+}
+let data;
+function draw(){
+ const next=data[1][site],s=mode?next:data[0][site],k=mode-2;
+ buttons('maps',names,site,i=>{site=i;mode=1});
+ buttons('options',['旧版','新版・開放',...next.locks.map(a=>a[4]+' 閉鎖')],mode,i=>mode=i);
+ el('point').textContent=notes[site];el('photo').src=s.name.toLowerCase()+'-lock.jpg';
+ const heat=k<0?s.heat:s.closedHeat[k];
+ const rect=([x,y,r,b],fill,opacity=1)=>'<rect x="'+x*10+'" y="'+y*10+'" width="'+(r-x)*10+'" height="'+(b-y)*10+'" fill="'+fill+'" opacity="'+opacity+'"/>';
+ let svg=s.corr.map(v=>rect(v,'#525769')).join('');
+ for(const [, ...v] of s.rooms)svg+=rect(v,'#'+v[4].toString(16).padStart(6,'0'));
+ for(const v of s.lanes||[])svg+=rect(v,'#52e4ff',.5);
+ for(const [x,y,r] of s.gates||[])svg+=rect([x,y,r,y+1],'#52e4ff');
+ heat.forEach((n,i)=>{if(n){const x=i%64,y=i>>6;svg+=rect([x,y,x+1,y+1],'#ffdf45',Math.min(1,n/23))}});
+ s.locks.forEach((v,i)=>svg+=rect(v,i===k?'#ff553b':'#baff38'));
+ const labels=['展望','武器','上部','原子炉','監視','医務','電気','下部','倉庫','管理','通信','酸素','ナビ','防盾'];
+ s.rooms.forEach(([name,x,y,r,b],i)=>svg+='<text text-anchor="middle" x="'+(x+r)*5+'" y="'+((y+b)*5+5)+'">'+labels[i]+'</text>');
+ el('chart').innerHTML=svg;
+ const times=k<0?s.pairs.map(p=>p[3]):s.detours[k];
+ let detail='';
+ if(k>=0){
+  const delta=times.map((v,i)=>v-s.pairs[i][3]),idx=delta.indexOf(Math.max(...delta)),[a,b]=s.pairs[idx];
+  detail='<br>最大の迂回　'+s.rooms[a][0]+' → '+s.rooms[b][0]+'　<b>+'+delta[idx].toFixed(2)+'秒</b>　全室に到達可能'
+ }
+ el('stats').innerHTML='<b>'+s.name+'</b>　平均 '+(times.reduce((a,b)=>a+b)/91).toFixed(2)+'秒　最長 '+Math.max(...times).toFixed(2)+'秒<br>出入口が1つの部屋 '+s.doors.filter(d=>d.length===1).length+'室　最多通過 '+Math.max(...heat)+' / 91組'+detail
+}
+fetch('routes.json').then(r=>r.json()).then(d=>{data=d;draw()}).catch(()=>el('point').textContent='経路データを取得できませんでした。再読み込みしてください。')
+</script></html>

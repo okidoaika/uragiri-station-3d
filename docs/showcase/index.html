@@ -16,10 +16,18 @@ header a{background:#c2ff27;color:#121319;border-radius:24px;padding:9px 16px;fo
 </style>
 <main>
 <header><strong>SPACE <em>SPY</em></strong><a href="../">ゲームを開く</a></header>
-<h1>視線誘導と船内の質感　0.23</h1>
-<video controls playsinline preload="metadata" style="aspect-ratio:768/448" poster="f229.jpg" src="focus.mp4" aria-label="タイトルから会議までのUI演出"></video>
-<nav><small>12.2秒　音声なし</small><a href="focus.mp4">動画を直接開く</a></nav>
+<h1>軌道線と隔壁　0.24</h1>
+<nav><a href="routes.html">3マップで閉鎖と迂回を比較する</a></nav>
+
+<video controls playsinline preload="metadata" style="aspect-ratio:768/448" poster="orbit.jpg" src="orbit.mp4" aria-label="タイトルから会議までのUI演出"><track label="動きの解説" kind="captions" srclang="ja" src="orbit.vtt"></video>
+<nav><small>12.2秒　音声なし</small><a href="orbit.mp4">動画を直接開く</a></nav>
 <p>0秒からタイトルとオンライン、3秒から役職発表、5秒からタスク、7秒から緊急会議、9秒から投票と開票。ブラウザで時間を制御して撮影した映像です。</p>
+<p>見たい場面から再生　<a href="orbit.mp4#t=1.4">オンライン</a>　<a href="orbit.mp4#t=2.8">役職発表</a>　<a href="orbit.mp4#t=9">投票</a></p>
+<details><summary>動きの設計と参考映像</summary>
+<p>オンラインの入力欄は名前、色、部屋の順に35〜124msずらして表示。文字を入力できる位置は変えません。</p>
+<p><a href="https://store.steampowered.com/app/2161700/">ペルソナ３ リロード</a>のカットインと<a href="https://p4re.jp/resources/video/pc_trailer.D1_Gj5iR.mp4">ペルソナ４ リバイバルの公式サイト映像</a>から、連続するカットの中で一瞬だけ顔に注目させる強弱を参考にしました。役職名を中央に置き、タイトルの軌道線を350msで描きながら、乗員を11msずつずらして登場させます。</p>
+<p><a href="https://store.steampowered.com/app/1687950/">ペルソナ５ ザ・ロイヤル</a>の探索と総攻撃の強弱、<a href="https://store.steampowered.com/app/2679460/">メタファー：リファンタジオ</a>の<a href="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2679460/extras/a597b640376be7f5d751fd03c59720c1.webm">攻撃の軌跡</a>を参考に、投票先から確定ボタンまで245msで信号を送ります。選択だけでは投票されません。ボタンを押すまで何度でも選び直せます。</p>
+<p><a href="https://www.atlus.co.jp/recruit/jobs/designer/">アトラスのイベント担当者の制作記事</a>を参考に、役職発表と通常の操作で演出の大きさを分けました。秒数はこのゲーム独自の設定です。OSの視差効果の低減とゲームの演出オフに対応。</p></details>
 <nav><a href="direction.html">公式画面60点と視線誘導の設計資料</a></nav>
 <h2>船内の床と壁</h2>
 <p>表面の反射、溝の陰影、継ぎ目の凹凸を追加しました。描画の細かさを1倍未満に下げると軽量表示になります。</p>

@@ -239,3 +239,10 @@ Python の Playwright と /usr/bin/chromium がある Linux 環境で、起動�
 ### Cloudflare Pages を利用する場合
 
 [公式ガイド](https://developers.cloudflare.com/pages/get-started/git-integration/) に沿って Workers & Pages から Pages の Git 連携を選び、対象リポジトリだけを許可する。プロジェクト名の第一候補は space-spy、公開ブランチは main、フレームワーク指定なし、ビルドコマンドは空欄、出力先は docs。ルートディレクトリはリポジトリ直下。割り当てられたURLはデプロイ後に確認する。現時点でこの公開先は未設定。旧URLのローカル保存記録は別ドメインに引き継がれない。
+
+## 0.24　隔壁と合流地点
+
+- [経路の比較](docs/showcase/routes.html) は各マップの旧版、開放、隔壁2か所の単独閉鎖を切り替えられる。速度4m/秒で14室91組の代表点を計測。実際の遭遇率や勝率は未計測。
+- 軌道は外周から監視・電気へ、白夜は3本の橋を残して渡った後に分岐、紅蓮は加速路の移動コストを経路探索に反映。裏切り者が妨害から隔壁を指定。予告1秒、閉鎖6秒、通行者や倒れた乗員が残る場合は最大2秒待って中止。会議時に開放する。
+- node tests/routes.cjs と同じコマンドの --baseline で現行、旧版の比較用JSONを出力。旧版にはコミット39681c1が必要。docs/showcase/routes.json は旧版、現行の順の配列。ブラウザテストは docs を 127.0.0.1:3000 で配信し python tests/bulkheads.py を実行。
+- [映像と設計資料](docs/showcase/index.html) にオンラインの段階表示、役職発表、投票選択の動きを収録。

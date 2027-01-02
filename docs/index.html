@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.23</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.24</footer>
 
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
@@ -204,7 +204,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #ventui{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 50px);transform:translateX(-50%);display:none;gap:8px;flex-wrap:wrap;justify-content:center;max-width:60vw}
 #ventui.on{display:flex}
 #sabm{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 3*64px*var(--u) + 24px);bottom:max(12px,env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--red);border-radius:14px;padding:10px;display:none;gap:6px;flex-direction:column;width:210px}
-#sabm.on{display:flex}
+#sabm.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(354px,94vw);max-height:86dvh;overflow:auto;touch-action:pan-y;z-index:4;right:50%;transform:translateX(50%);bottom:7dvh}
+#sabm.on .btn{white-space:normal;font-size:clamp(12px,2vw,15px);padding:8px 10px}
+#sabm.on [data-lock]{border:1px solid #ff9562}
+#sabm.on [data-lock] small{color:#ffc69b}
+#sabm.on .btn small{font-size:11px}
 #sabm .btn{text-align:left;line-height:1.25}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:25;opacity:0}
 .tip{position:fixed;z-index:90;max-width:320px;background:#0b1222;border:1px solid var(--cy);border-radius:8px;padding:6px 10px;font-size:13px;pointer-events:none;display:none;white-space:pre-wrap}
@@ -491,10 +495,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="lib/peerjs.min.js"></script>
 <link rel="stylesheet" href="motion.css?v=22">
 <link rel="stylesheet" href="navigation.css?v=18">
-<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="portraits.js?v=22"></script><script src="controls.js?v=23"></script><link rel="stylesheet" href="direction.css?v=23"><script src="direction.js?v=23"></script><link rel="stylesheet" href="interface.css?v=22"><link rel="stylesheet" href="dock.css?v=22"><script src="practice-icons.js?v=22"></script><script src="terminals.js?v=23"></script>
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="portraits.js?v=22"></script><script src="controls.js?v=23"></script><link rel="stylesheet" href="direction.css?v=24"><script src="direction.js?v=24"></script><link rel="stylesheet" href="interface.css?v=22"><link rel="stylesheet" href="dock.css?v=22"><script src="practice-icons.js?v=22"></script><script src="terminals.js?v=23"></script>
 <link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=22">
 <script src="field.js?v=18"></script>
-<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=22"></script>
+<script src="lib/tween.umd.js"></script><script src="sites.js?v=24"></script><script src="navigation.js?v=24"></script><script src="wayfinding.js"></script><script src="decks.js?v=22"></script>
 <script src="kit/models.js?v=22"></script><script src="kit/equipment.js?v=22"></script><script src="equipment.js?v=22"></script><script src="kit/pose.js?v=22"></script><script src="kit.js?v=23"></script><script src="hangar.js?v=22"></script><script src="look.js?v=22"></script>
 <script>
 {
@@ -543,9 +547,23 @@ document.addEventListener('click',e=>{
 /* ===== マップ ===== */
 const W=64,H=46,grid=new Uint8Array(W*H),rid=new Int8Array(W*H).fill(-1);
 const ROOMS=[['展望デッキ',24,2,40,14,0x6a7896],['武器庫',46,2,55,10,0x7a6a58],['上部エンジン',2,3,11,12,0x7c6262],['原子炉',1,17,8,26,0x557a78],['セキュリティ',14,18,20,24,0x62627c],['医務室',17,10,24,16,0x5a7a66],['電気室',16,27,24,34,0x7a7858],['下部エンジン',2,30,11,39,0x7c6262],['倉庫',28,24,38,36,0x6c6858],['管理室',38,21,45,27,0x62697c],['通信室',36,39,43,45,0x58697a],['酸素',44,14,52,20,0x587a70],['ナビ',55,17,63,27,0x58647a],['シールド',44,28,52,35,0x68587a]];
-const CORR=[[11,4,14,39],[14,5,24,8],[14,36,55,39],[52,10,55,39],[40,5,46,8],[8,20,11,23],[19,8,22,10],[19,34,22,36],[31,14,34,24]];
+// ORBIT: sight breaks at the engine bends. The eastern loop runs through
+// navigation and shields, with a shorter crossing by the admin terminals.
+const CORR=[
+ [11,5,24,8],[12,8,15,17],[19,8,22,10],
+ [11,17,13,21],[8,20,14,23],[11,23,13,29],[8,28,13,30],
+ [11,33,14,36],[12,36,31,39],[19,34,22,36],[31,14,34,24],
+ [20,20,25,23],[25,18,31,21],[23,18,26,23],[21,23,24,27],
+ [24,29,28,32],[35,36,38,39],[43,40,48,43],[46,35,49,40],
+ [40,5,46,8],[49,10,52,14],[52,16,55,19],[45,22,55,25],
+ [48,20,51,22],[46,25,49,28],[55,27,58,33],[52,30,55,33]
+];
 const BTN=[32,8],pass=grid.slice();
-function raster(){
+const effort=new Float32Array(W*H);
+let fastest=1;
+function raster(site){
+ effort.fill(1);fastest=site?.lanes?1/1.65:1;
+ for(const [l,t,r,b] of site?.lanes||[])for(let z=t;z<b;z++)effort.fill(fastest,z*W+l,z*W+r);
  grid.fill(0);rid.fill(-1);
  ROOMS.forEach((r,i)=>{for(let z=r[2];z<r[4];z++)for(let x=r[1];x<r[3];x++){grid[z*W+x]=1;rid[z*W+x]=i}});
 CORR.forEach(c=>{for(let z=c[1];z<c[3];z++)for(let x=c[0];x<c[2];x++)grid[z*W+x]=1});
@@ -567,10 +585,10 @@ function astar(ax,az,bx,bz){
  const N=W*H,gs=new Float32Array(N).fill(1e9),fr=new Int32Array(N).fill(-1),cl=new Uint8Array(N),hp=[];
  const push=(i,f)=>{hp.push([f,i]);let k=hp.length-1;while(k>0){const p=(k-1)>>1;if(hp[p][0]<=hp[k][0])break;[hp[p],hp[k]]=[hp[k],hp[p]];k=p}};
  const pop=()=>{const top=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===k)break;[hp[m],hp[k]]=[hp[k],hp[m]];k=m}}return top[1]};
- const gx=g%W,gz=(g/W)|0,h=i=>{const dx=Math.abs(i%W-gx),dz=Math.abs(((i/W)|0)-gz);return dx+dz-.586*Math.min(dx,dz)};
+ const gx=g%W,gz=(g/W)|0,h=i=>{const dx=Math.abs(i%W-gx),dz=Math.abs(((i/W)|0)-gz);return fastest*(dx+dz-.586*Math.min(dx,dz))};
  gs[s]=0;push(s,h(s));
  while(hp.length){const c=pop();if(c===g)break;if(cl[c])continue;cl[c]=1;const cx=c%W,cz=(c/W)|0;
-  for(const[dx,dz,co]of DIRS){const nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=W||nz>=H)continue;const n=nz*W+nx;if(!pass[n]||cl[n])continue;if(dx&&dz&&(!pass[cz*W+nx]||!pass[nz*W+cx]))continue;const ng=gs[c]+co;if(ng<gs[n]){gs[n]=ng;fr[n]=c;push(n,ng+h(n))}}}
+  for(const[dx,dz,co]of DIRS){const nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=W||nz>=H)continue;const n=nz*W+nx;if(!pass[n]||cl[n])continue;if(dx&&dz&&(!pass[cz*W+nx]||!pass[nz*W+cx]))continue;const ng=gs[c]+co*(effort[c]+effort[n])*.5;if(ng<gs[n]){gs[n]=ng;fr[n]=c;push(n,ng+h(n))}}}
  if(fr[g]<0)return null;
  const out=[];for(let i=g;i!==s&&i>=0;i=fr[i])out.push({x:i%W+.5,z:((i/W)|0)+.5});out.reverse();
  if(canStand(bx,bz))out[out.length-1]={x:bx,z:bz};return out}
@@ -601,7 +619,7 @@ function taskLabel(t){const d=TD[t.d],l=stepLoc(t);if(t.done)return roomAt(...fi
 function firstXZ(t){const s=TD[t.d].st[0];if(s[1]==='dl')return DL[t.loc];if(s[1]==='acc')return ACC[t.loc];return[s[1],s[2]]}
 const SABS={lights:{name:'停電',crit:false,type:'switches',panels:[[23.4,30.5]],how:'電気室でブレーカーを戻す'},reactor:{name:'原子炉メルトダウン',crit:true,type:'hand',panels:[[1.4,20.5],[1.4,24.8]],how:'原子炉の手形2か所を同時に押す'},o2:{name:'酸素供給停止',crit:true,type:'code',panels:[[51.4,19.4],[44.4,26.4]],how:'酸素と管理室の2か所でコード入力'},comms:{name:'通信妨害',crit:false,type:'dial',panels:[[42.4,41]],how:'通信室で周波数を合わせる'}};
 const CAMCON=[19.4,21],ADMCON=[41.5,24.6];
-const CAMS=[[12.5,4.6,0,'左通路'],[32.5,14.6,0,'倉庫通路'],[53.5,10.6,0,'右通路'],[14.6,37.5,Math.PI/2,'下通路']];
+const CAMS=[[13.5,6.6,0,'西の分岐'],[32.5,14.6,0,'倉庫通路'],[53.5,23.5,-Math.PI/2,'東の分岐'],[14.6,37.5,Math.PI/2,'下通路']];
 
 /* ===== 3D ===== */
 const ports=[[9.5,10.5,0],[5,24.5,0],[9.5,31.5,0],[22.5,15.2,1],[18.5,22.5,1],[22.5,32.5,1],[38.5,12.5,2],[43.5,25.5,2],[53.5,8.5,2],[61.5,18.5,3],[45.5,33.5,3],[50.5,18.5,3]];
@@ -616,7 +634,7 @@ const cCam=new THREE.PerspectiveCamera(80,1.6,.05,60);cCam.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xfff7eb,0x6d799e,1.95);scene.add(hemi);
 const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(8,20,4);scene.add(dl);
 const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V3=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),COL=new THREE.Color(),EUL=new THREE.Euler();
-let transitMat,shell,stage,decks,ventM,camM,VENTS,panelM,updateObservatory;
+let shutters=[],transitMat,shell,stage,decks,ventM,camM,VENTS,panelM,updateObservatory;
 function inst(geo,mat,list,colorOf){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{EUL.set(o.rx||0,o.ry||0,0);Q.setFromEuler(EUL);V3.set(o.x,o.y,o.z);M4.compose(V3,Q,SC);m.setMatrixAt(i,M4);if(colorOf)m.setColorAt(i,COL.set(colorOf(o)))});shell.add(m);return m}
 function makeLabel(text,color,sc=1,fixed=false){const c=document.createElement('canvas');c.width=320;c.height=72;const x=c.getContext('2d');x.font='800 36px ZenShip,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.75)';const t=new THREE.CanvasTexture(c);
  const paint=()=>{x.clearRect(0,0,320,72);x.strokeText(text,160,38,306);x.fillStyle=color;x.fillText(text,160,38,306);t.needsUpdate=true};
@@ -702,9 +720,9 @@ function loadStage(id){
  for(const [id,well] of Object.entries(deckWindows)){
   const [dx,dz]=offsets[id];well[0]=baseWells[id][0]+dx;well[1]=baseWells[id][1]+dz
  }
- raster();build();transitMat=transitLights(shell,stage);
+ raster(stage);build();shutters=buildShutters(shell,stage);transitMat=transitLights(shell,stage);
  $('#routeBoard h2').textContent=stage.name;
- $('#mapKey').textContent=stage.gates?'通過記録　西・中央・東の橋':stage.lanes?'加速路　移動速度 ×1.65':'監視カメラ　4地点';
+ $('#mapKey').textContent=$('#mapKey').dataset.legend=stage.gates?'通過記録　西・中央・東の橋':stage.lanes?'加速路　移動速度 ×1.65':'監視カメラ　4地点';
  $('#mapKey').style.color=stage.gates?'#75e4ff':stage.lanes?'#ffaf68':'#c2ff27';
  $('#routeBoard header small').textContent=stage.code;
  hemi.color.setHex(stage===STAGES.frost?0xc8f1ff:stage===STAGES.forge?0xffddbc:0xfff7eb);
@@ -743,7 +761,7 @@ function blankG(){return{ents:[],bodies:[],started:false,over:false,meet:null,sa
 const P=()=>G.ents[ME];
 function mkEnt(i,name,ci,role,ctl,peer,hat=ci%3){const color=colOf(ci);hat=hatID(hat);const m=podModel(color,hat);scene.add(m);const lb=makeLabel(name,'#ffffff',1,true);attachCallsign(m,lb);
  return{i,name,ci,hat,color,role,ctl,peer:peer||null,alive:true,left:false,x:BTN[0],z:BTN[1],tx:BTN[0],tz:BTN[1],tyaw:0,yaw:0,pitch:0,m,lb,tasks:[],state:'idle',path:[],think:Math.random()*.3,killCd:0,emerg:RU.emerg,seen:[],lastSeen:{},susp:{},trust:{},witness:null,ventSaw:null,walk:0,hist:[],histT:0,inVent:null,kills:0,stuckT:0,lx:0,lz:0,ghostT:0,moving:false,watching:false}}
-function clearWorld(){pinned=-1;route.clear();for(const e of G.ents)scene.remove(e.m);for(const b of G.bodies)scene.remove(b.m)}
+function clearWorld(){syncLock(null,true);pinned=-1;route.clear();for(const e of G.ents)scene.remove(e.m);for(const b of G.bodies)scene.remove(b.m)}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const lightsOut=()=>G.sab&&G.sab.kind==='lights';
 const commsOut=()=>G.sab&&G.sab.kind==='comms';
@@ -866,7 +884,8 @@ function hRecv(c,d){if(!d||typeof d!=='object')return;const id=c.peer;const _p=N
  if(d.t==='chat'){const text=String(d.text||'').slice(0,60);if(!text)return;bcast({t:'chat',name:pl.name,ci:pl.ci,text});lchat(pl,text);return}
  if(d.t==='ping'){pl.rtt=d.rtt|0;c.send({t:'pong',ts:d.ts});return}
  if(!Net.inGame)return;const e=G.ents.find(x=>x.peer===id);if(!e)return;
- if(d.t==='pos'){if(G.meet||e.inVent!=null)return;const x=+d.x,z=+d.z;if(!isFinite(x)||!isFinite(z))return;if(!e.alive||canStand(x,z,.25)){e.x=x;e.z=z}e.yaw=+d.yaw||0;e.moving=!!d.mv;return}
+ if(d.t==='pos'){if(G.meet||e.inVent!=null)return;const x=+d.x,z=+d.z;if(!isFinite(x)||!isFinite(z))return;if(crossesBay(e,x,z))return;
+ if(!e.alive||canStand(x,z,.25)){e.x=x;e.z=z}e.yaw=+d.yaw||0;e.moving=!!d.mv;return}
  if(d.t==='act')hAct(e,d.k,d)}
 function hDrop(id){const pl=Net.players.find(p=>p.id===id);delete Net.conns[id];VC.drop(id);if(!pl)return;Net.players=Net.players.filter(p=>p!==pl);lchat(null,pl.name+' が退出しました');bcast({t:'chat',sys:pl.name+' が退出しました'});pushLobby();
  if(Net.inGame){const e=G.ents.find(x=>x.peer===id);if(e&&!e.left){e.left=true;if(e.role==='crew'){const u=e.tasks.filter(t=>!t.done).length;G.taskTotal-=u}const restart=e.alive&&G.meet?.phase==='vote';
@@ -1096,18 +1115,69 @@ function viewStart(d){clearWorld();closePanel();G=blankG();RU={...RDEF,...d.rule
  d.meta.forEach(([name,ci,peer,hat],i)=>{const role=i===d.me?d.role:(d.mates.includes(i)?'traitor':'crew');const e=mkEnt(i,name,ci,role,i===d.me?'local':(peer?'net':'bot'),peer,hat);const p=d.pos[i];e.x=e.tx=p[0];e.z=e.tz=p[1];e.yaw=e.tyaw=p[2];G.ents.push(e)});
  P().tasks=d.tasks.map(([di,loc])=>({d:di,step:0,done:false,loc}));G.mates=d.mates;afterStart()}
 function afterStart(){$('#tasks').classList.remove('expanded');$('#hud').classList.toggle('offline',MODE==='solo'||G.field);if(atlas.open)atlas.close();closeSet();NEAR={};hideOv($('#lobby'));hideOv($('#title'));applySettings();applyLights();showReveal()}
+// Only the host may close a bulkhead. Wait for the opening to clear rather
+// than displacing people. A blocked sensor aborts the cycle after 2 seconds.
+function inBay(e,[l,t,r,b]){
+ return e.x>=l-.34&&e.z>=t-.34&&e.x<=r+.34&&e.z<=b+.34
+}
+// Intersect the reported motion segment with the closed bay only.
+function crossesBay(e,x,z){
+ if(!e.alive||!G.lock?.down)return false;
+ const [l,t,r,b]=stage.locks[G.lock.i];
+ let lo=0,hi=1;
+ for(const [a,d,min,max] of [[e.x,x-e.x,l,r],[e.z,z-e.z,t,b]]){
+  if(!d){if(a<min||a>max)return false;continue}
+  const u=(min-a)/d,v=(max-a)/d;
+  lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))
+ }
+ return lo<=hi
+}
+function syncLock(lock,silent=false){
+ const old=G.lock;G.lock=lock;
+ if(old?.i===lock?.i&&old?.down===lock?.down)return;
+ if(old?.down||lock?.down){
+  // Rebuild from the static layout so reconnects and meetings cannot strand a tile.
+  raster(stage);
+  if(lock?.down){
+   const [l,t,r,b]=stage.locks[lock.i];
+   for(let z=t;z<b;z++)for(let x=l;x<r;x++)pass[z*W+x]=grid[z*W+x]=0
+  }
+  route.clear();mapBase=null;
+  if(!silent&&MODE!=='client')for(const bot of G.ents){
+   const goal=bot.path?.at(-1);
+   if(bot.ctl==='bot'&&goal)goTo(bot,goal.x,goal.z)
+  }
+ }
+ if(silent||!P())return;
+ const bay=stage.locks[(lock||old).i],near=Math.hypot(P().x-(bay[0]+bay[2])/2,P().z-(bay[1]+bay[3])/2)<9;
+ if(near||P().role==='traitor'){
+  toast(bay[4]+(lock?(lock.down?'　閉鎖中・6秒で開放':'　隔壁が閉まります'):old.down?'　開放':'　通行中のため閉鎖中止'));
+  if(near)SND.vent(.56,spatialPan(P(),bay[0],bay[1]))
+ }
+}
+function tickLock(){
+ const a=G.lock;if(!a||G.time<a.until)return;
+ if(a.down){syncLock(null);return}
+ const bay=stage.locks[a.i];
+ if(G.ents.some(e=>e.alive&&!e.left&&e.inVent==null&&inBay(e,bay))||G.bodies.some(e=>inBay(e,bay))){
+  if(G.time>=a.until+2){syncLock(null);G.sabCd=Math.min(G.sabCd,3)}
+  return
+ }
+ syncLock({i:a.i,down:true,until:G.time+6})
+}
 function hUpdate(dt){
- G.time+=dt;if(G.emergT>0)G.emergT-=dt;if(G.sabCd>0)G.sabCd-=dt;
+ G.time+=dt;tickLock();if(G.emergT>0)G.emergT-=dt;if(G.sabCd>0)G.sabCd-=dt;
  for(const e of G.ents)if(e.alive&&e.role==='traitor'&&e.killCd>0&&e.inVent==null)e.killCd-=dt;
  hSab(dt);if(G.over)return;
  for(const e of G.ents)if(e.ctl==='bot')updBot(e,dt);
  scanBridges(G,stage,commsOut());
  G.camsOn=G.ents.some(e=>e.watching&&e.alive)?1:0;
  if(MODE==='host'){Net.snapT=(Net.snapT||0)-dt;if(Net.snapT<=0){Net.snapT=1/12;for(const e of G.ents)if(e.ctl==='remote'&&!e.left)hsend(e.peer,snapFor(e))}}}
-function snapFor(e){return{t:'snap',tm:G.time,e:G.ents.map(o=>[o.i,+o.x.toFixed(2),+o.z.toFixed(2),+o.yaw.toFixed(2),(o.alive?1:0)|(o.inVent!=null?2:0)|(o.moving||o.path&&o.path.length&&o.state!=='doing'?8:0)|(o.left?16:0)]),
+function snapFor(e){return{t:'snap',lock:G.lock||null,tm:G.time,e:G.ents.map(o=>[o.i,+o.x.toFixed(2),+o.z.toFixed(2),+o.yaw.toFixed(2),(o.alive?1:0)|(o.inVent!=null?2:0)|(o.moving||o.path&&o.path.length&&o.state!=='doing'?8:0)|(o.left?16:0)]),
  b:G.bodies.map(b=>[b.pid,b.x,b.z,b.ry]),s:G.sab?{k:G.sab.kind,t:G.sab.t,T:G.sab.T,f:G.sab.fixed,c:G.sab.code,h:G.sab.h.map(x=>G.time-x<.5)}:null,td:G.reportedDone,tt:G.reportedTotal,et:G.emergT,sc:G.sabCd,me:{kc:e.killCd,em:e.emerg,iv:e.inVent,al:e.alive},cam:G.camsOn,log:stage.gates&&e.watching&&e.alive&&!commsOut()&&Math.hypot(e.x-CAMCON[0],e.z-CAMCON[1])<2.4?G.passLog:undefined}}
-function applySnap(s){if(!G.started&&!isOn('#reveal'))return;G.time=s.tm;G.passLog=s.log||[];
- for(const[i,x,z,yaw,f]of s.e){const o=G.ents[i];if(!o)continue;o.alive=!!(f&1);o.left=!!(f&16);if(i!==ME)o.inVent=(f&2)?(o.inVent??-1):null;if(i!==ME){o.tx=x;o.tz=z;o.tyaw=yaw;o.moving=!!(f&8);if(Math.hypot(o.x-x,o.z-z)>6){o.x=x;o.z=z}}}
+function applySnap(s){if(!G.started&&!isOn('#reveal'))return;G.time=s.tm;syncLock(s.lock||null);G.passLog=s.log||[];
+ for(const[i,x,z,yaw,f]of s.e){const o=G.ents[i];if(!o)continue;o.alive=!!(f&1);o.left=!!(f&16);if(crossesBay(o,x,z)||(G.lock?.down&&o.alive&&inBay(o,stage.locks[G.lock.i])&&!canStand(o.x,o.z))){o.x=x;o.z=z}
+ if(i!==ME)o.inVent=(f&2)?(o.inVent??-1):null;if(i!==ME){o.tx=x;o.tz=z;o.tyaw=yaw;o.moving=!!(f&8);if(Math.hypot(o.x-x,o.z-z)>6){o.x=x;o.z=z}}}
  const me=P();me.killCd=s.me.kc;me.emerg=s.me.em;me.alive=s.me.al;if(s.me.iv==null&&me.inVent!=null){me.inVent=null;$('#ventui').classList.remove('on')}else if(s.me.iv!=null)me.inVent=s.me.iv;
  const key=s.b.map(b=>b[0]).join(',');if(key!==G.bkey){G.bkey=key;for(const b of G.bodies)scene.remove(b.m);G.bodies=s.b.map(([pid,x,z,ry])=>mkBodyMesh(pid,x,z,ry))}
  const wasL=lightsOut(),wasC=commsOut();G.sab=s.s?{kind:s.s.k,t:s.s.t,T:s.s.T,fixed:s.s.f,code:s.s.c,hh:s.s.h}:null;if(wasL!==lightsOut())applyLights();if(wasC!==commsOut())updTaskList();
@@ -1127,7 +1197,11 @@ function hAct(e,k,d){if(G.over||!G.started&&k!=='say')return;
  if(k==='rep'){const b=G.bodies.find(x=>x.pid===d.pid);if(!b||!e.alive||dist(e,b)>RU.reportDist+1.2||!los(e.x,e.z,b.x,b.z))return;hStartMeeting(e,b);return}
  if(k==='btn'){if(!e.alive||Math.hypot(e.x-BTN[0],e.z-BTN[1])>2.8||emergWhy(e))return;hStartMeeting(e,null);return}
  if(k==='vent'){if(e.role!=='traitor'||!e.alive||!RU.vents)return;if(d.op==='in'){const v=VENTS[d.v];if(!v||e.inVent!=null||Math.hypot(e.x-v.x,e.z-v.z)>1.8)return;hVent(e,v,'in')}else if(d.op==='mv'){const v=VENTS[d.v];if(!v||e.inVent==null||VENTS[e.inVent].g!==v.g)return;hVent(e,v,'mv')}else if(d.op==='out'){if(e.inVent==null)return;hVent(e,VENTS[e.inVent],'out')}return}
- if(k==='sab'){if(e.role!=='traitor'||G.sab||G.sabCd>0||!SABS[d.kind])return;hStartSab(d.kind,e);return}
+ if(k==='lock'){
+  if(e.role!=='traitor'||e.left||G.sab||G.lock||G.sabCd>0||!Number.isInteger(d.i)||!stage.locks[d.i])return;
+  G.sabCd=Math.max(11,RU.sabCd*.5);syncLock({i:d.i,down:false,until:G.time+1});return
+ }
+ if(k==='sab'){if(G.lock||e.role!=='traitor'||G.sab||G.sabCd>0||!SABS[d.kind])return;hStartSab(d.kind,e);return}
  if(k==='task'){const t=e.tasks[d.ti];if(!t||t.done)return;t.done=true;t.step=TD[t.d].st.length;if(e.role==='crew'){G.taskDone++;hCheckWin()}return}
  if(k==='fix'){if(!G.sab||G.sab.kind==='reactor')return;const p=SABS[G.sab.kind].panels[d.i];if(!p||Math.hypot(e.x-p[0],e.z-p[1])>2.6)return;if(G.sab.kind==='o2'&&String(d.code)!==G.sab.code)return;hFix(d.i);return}
  if(k==='hold'){if(!G.sab||G.sab.kind!=='reactor')return;const p=SABS.reactor.panels[d.i];if(!p||!e.alive||Math.hypot(e.x-p[0],e.z-p[1])>2.6)return;G.sab.h[d.i]=G.time;return}
@@ -1135,7 +1209,7 @@ function hAct(e,k,d){if(G.over||!G.started&&k!=='say')return;
  if(k==='cams'){e.watching=!!d.on;return}}
 function hVent(e,v,op){if(op==='in'){e.inVent=v.i;e.x=v.x;e.z=v.z;ventWitness(e,v)}else if(op==='mv'){e.inVent=v.i;e.x=v.x;e.z=v.z}else{e.inVent=null;ventWitness(e,v)}emitEv('vent',{i:e.i,v:v.i,op})}
 function ventWitness(e,v){const B=BOT();for(const o of G.ents){if(!o.alive||o.ctl!=='bot'||o===e||o.role==='traitor')continue;if(canSee(o,v.x,v.z,B.vis)&&Math.random()<B.see){o.ventSaw={k:e.i,t:G.time};o.susp[e.i]=Math.max(o.susp[e.i]||0,90);if(o.emerg>0&&o.state!=='report'){o.state='emerg';goTo(o,BTN[0]+1.6,BTN[1])}}}}
-function hStartSab(kind,by){if(G.sab||G.meet)return;const s=SABS[kind];G.sab={kind,t:RU.sabTime,T:RU.sabTime,fixed:s.panels.map(()=>false),h:s.panels.map(()=>-9),hold:0,code:String(10000+ri(90000))};G.sabCd=RU.sabCd;
+function hStartSab(kind,by){if(G.lock||G.sab||G.meet)return;const s=SABS[kind];G.sab={kind,t:RU.sabTime,T:RU.sabTime,fixed:s.panels.map(()=>false),h:s.panels.map(()=>-9),hold:0,code:String(10000+ri(90000))};G.sabCd=RU.sabCd;
  const free=G.ents.filter(e=>e.ctl==='bot'&&e.alive&&e.role==='crew'&&!['report','emerg'].includes(e.state));
  s.panels.forEach((p,i)=>{const cand=free.filter(e=>e.state!=='fix').sort((a,b)=>Math.hypot(a.x-p[0],a.z-p[1])-Math.hypot(b.x-p[0],b.z-p[1]));cand.slice(0,s.crit?2:1).forEach(e=>{e.state='fix';e.fixI=i;e.fixT=0;e.cur=null;goTo(e,p[0],p[1])})});
  emitEv('sab',{k:kind,by:by.i})}
@@ -1168,7 +1242,7 @@ function think(b){
  if(b.path.length){if(Math.hypot(b.x-b.lx,b.z-b.lz)<.05){b.stuckT+=.25;if(b.stuckT>1.5){const l=b.path[b.path.length-1];goTo(b,l.x,l.z)}}else b.stuckT=0}
  b.lx=b.x;b.lz=b.z;
  if(b.role==='crew'&&b.state!=='report'){for(const bd of G.bodies){if(Math.hypot(bd.x-b.x,bd.z-b.z)<vis&&los(b.x,b.z,bd.x,bd.z)){b.state='report';b.rep=bd;goTo(b,bd.x,bd.z);break}}}
- if(b.state==='report'){if(!G.bodies.includes(b.rep)){b.state='idle';return}if(Math.hypot(b.rep.x-b.x,b.rep.z-b.z)<RU.reportDist*.8)return hStartMeeting(b,b.rep);if(!b.path.length)goTo(b,b.rep.x,b.rep.z);return}
+ if(b.state==='report'){if(!G.bodies.includes(b.rep)){b.state='idle';return}if(Math.hypot(b.rep.x-b.x,b.rep.z-b.z)<RU.reportDist*.8&&los(b.x,b.z,b.rep.x,b.rep.z))return hStartMeeting(b,b.rep);if(!b.path.length)goTo(b,b.rep.x,b.rep.z);return}
  if(b.state==='emerg'){if(Math.hypot(b.x-BTN[0],b.z-BTN[1])<2.1){if(!emergWhy(b))return hStartMeeting(b,null);b.state='idle'}else if(!b.path.length)goTo(b,BTN[0]+1.6,BTN[1]);return}
  if(b.state==='fix'){if(!G.sab||G.sab.fixed[b.fixI]){b.state='idle';b.path=[];return}const p=SABS[G.sab.kind].panels[b.fixI];if(!p){b.state='idle';return}if(Math.hypot(b.x-p[0],b.z-p[1])<1.4){if(G.sab.kind==='reactor')G.sab.h[b.fixI]=G.time;else{b.fixT+=.25;if(b.fixT>2.6)hFix(b.fixI)}}else if(!b.path.length)goTo(b,p[0],p[1]);return}
  if(b.role==='traitor'&&traitorThink(b,vis,B))return;
@@ -1190,12 +1264,12 @@ function traitorThink(b,vis,B){
   }else if(!b.path.length)goTo(b,b.trail.x,b.trail.z);
   return true}
  if(b.killCd<=0&&G.time>8&&!['report','emerg'].includes(b.state)){for(const c of G.ents){if(!c.alive||c.role==='traitor'||c.inVent!=null)continue;if(dist(b,c)<vis&&los(b.x,b.z,c.x,c.z)&&witnessesOf(b,c)===0&&Math.random()<B.aggr*.12){b.state='hunt';b.prey=c;b.huntT=G.time;b.trail={x:c.x,z:c.z,t:G.time};goTo(b,c.x,c.z);return true}}}
- if(!G.sab&&G.sabCd<=0&&G.time>15&&Math.random()<B.aggr*.006){const r=Math.random();hStartSab(r<.45?'lights':r<.6?'comms':pick(['reactor','o2']),b)}
+ if(!G.sab&&G.sabCd<=0&&G.time>15&&Math.random()<B.aggr*.006){const r=Math.random();if(r<.18)hAct(b,'lock',{i:ri(stage.locks.length)});else hStartSab(r<.45?'lights':r<.6?'comms':pick(['reactor','o2']),b)}
  return false}
 
 /* ===== 会議（ホスト） ===== */
 const W8={kill:70,vent:65,near:22,sus:14,alibi:-30};
-function hStartMeeting(caller,body){if(G.meet||G.over)return;
+function hStartMeeting(caller,body){if(G.meet||G.over)return;syncLock(null,true);
  G.passLog=[];for(const e of G.ents){e.bridgePos=null;if(e.inVent!=null)e.inVent=null;e.watching=false}
  G.reportedDone=G.taskDone;G.reportedTotal=G.taskTotal;if(!body)caller.emerg--;G.sab=null;
  G.meet={caller:caller.i,body,claims:[],votes:{},phase:'intro',t:1.8,T:1.8,sched:[],reacted:new Set()};
@@ -1314,7 +1388,7 @@ function onEv(y,d){const me=P();
 function showReveal(){const me=P(),el=$('#reveal'),tr=me.role==='traitor';const mates=G.ents.filter(e=>G.mates.includes(e.i));const who=tr?mates:G.ents.filter(e=>!G.mates.includes(e.i)||!tr);
  const nT=MODE==='client'?'?':G.ents.filter(e=>e.role==='traitor').length;
  el.dataset.side=me.role;el.innerHTML=`<div class="assignment">${siteBadge(stage,sitesBase)}<div><b>${stage.name}</b>　${stage.code}<br>${stage.brief}</div></div><p>${tr?'クルーにまぎれて、ばれずに倒せ':'裏切り者が '+(MODE==='client'?RU.traitors+'人ほど':nT+'人')+' まぎれている'}</p><h2 style="color:${tr?'var(--red)':'var(--cy)'}">${tr?'裏切り者':'クルー'}</h2><div class="who">${who.slice(0,10).map(e=>podSVG(e.color,false,tr?'sus':'',e.hat)).join('')}</div><p>${tr&&mates.length>1?'仲間：'+esc(mates.filter(e=>e.i!==ME).map(e=>e.name).join('、')):MODE==='solo'?'押して開始':'まもなく開始'}</p>`;
- showOv(el);revealSite(el.firstChild,!S.anim||motionPref.matches);G.revealT=3;$('#hud').classList.remove('ready');$('#hud').classList.add('on');el.onclick=()=>{if(MODE==='solo')startPlay()}}
+ direction.identify(el);showOv(el);revealSite(el.firstChild,!S.anim||motionPref.matches);G.revealT=3;$('#hud').classList.remove('ready');$('#hud').classList.add('on');el.onclick=()=>{if(MODE==='solo')startPlay()}}
 function startPlay(){if(G.started)return;cadence.cut(true);G.started=true;$('#hud').classList.add('ready');G.st.t0=now();hideOv($('#reveal'));if(!isTouch)$('#hint').classList.add('on');updTaskList()}
 function showDead(k){
  const d=$('#dead'),victim=P();
@@ -1496,7 +1570,10 @@ function refreshPlan(me){
  });
  if(!rows)rows='<p>すべてのタスクを完了しました</p>';
  if(panel._rows!==rows){panel._rows=rows;panel.innerHTML=rows}
- paintPlan(me,route.state,pins,me.role==='traitor'&&RU.vents?VENTS:[],S.anim&&!motionPref.matches?now():0,stage,decks.colors,CAMS)
+ const key=$('#mapKey'),lock=G.lock;
+ const label=lock?stage.locks[lock.i][4]+(lock.down?'　閉鎖残り '+Math.max(1,Math.ceil(lock.until-G.time))+'秒':'　閉鎖予告'):key.dataset.legend;
+ if(key.textContent!==label)key.textContent=label;
+ paintPlan(me,route.state,pins,me.role==='traitor'&&RU.vents?VENTS:[],S.anim&&!motionPref.matches?now():0,stage,decks.colors,CAMS,G.lock)
 }
 
 function toggleMenu(force){$('#menu [data-records]').hidden=!G.records.length;cancelWalk();$('#consoleOpen').hidden=MODE!=='solo'||!!G.field;if(isOn('#menu')&&!force){if(now()-(window._mT||0)<.4)return;hideOv($('#menu'));return}window._mT=now();unlock();$('#menuNote').textContent=stage.name+'　'+stage.brief+'\n'+(G.field?'船内実習を一時停止中です。案内は長押しで使えます。':MODE==='solo'?'ひとりで遊んでいる間は一時停止します。':'オンライン中はゲームは止まりません。');$('#mRe').style.display=MODE==='solo'?'':'none';showOv($('#menu'))}
@@ -1526,8 +1603,8 @@ function act(k){const me=P(),n=NEAR;
  if(k==='kill'){if(me.role!=='traitor'||!me.alive)return;if(me.inVent!=null)return toast('ベントの中ではキルできない');if(me.killCd>0)return toast(`キルの待ち時間 あと${Math.ceil(me.killCd)}秒`);if(!n.kill)return toast('キルできる距離にクルーがいない');return req('kill',{tg:n.kill.i})}
  if(k==='vent'){if(me.role!=='traitor')return;if(!RU.vents)return toast('ベントはオフになっている');if(!me.alive)return toast('幽霊はベントを使えない');if(me.inVent!=null)return req('vent',{op:'out'});if(!n.vent)return toast('近くにベントがない');return req('vent',{op:'in',v:n.vent.i})}
  if(k==='sab'){if(me.role!=='traitor')return;const m=$('#sabm');if(m.classList.contains('on')){m.classList.remove('on');return}if(G.sab)return toast('ほかの妨害が進行中');if(G.sabCd>0)return toast(`妨害の待ち時間 あと${Math.ceil(G.sabCd)}秒`);
-  m.innerHTML=Object.entries(SABS).map(([k,s])=>`<button class="btn" data-k="${k}">${s.name}<br><small style="color:var(--dim);font-weight:500">${s.crit?'時間切れで勝利':k==='lights'?'クルーの視界を狭める':'タスク表示・カメラを止める'}</small></button>`).join('');m.classList.add('on');
-  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.classList.remove('on');req('sab',{kind:b.dataset.k})}}}
+  m.innerHTML=Object.entries(SABS).map(([k,s])=>`<button class="btn" data-k="${k}">${s.name}<br><small style="color:var(--dim);font-weight:500">${s.crit?'時間切れで勝利':k==='lights'?'クルーの視界を狭める':'タスク表示・カメラを止める'}</small></button>`).join('');m.insertAdjacentHTML('beforeend',stage.locks.map((bay,i)=>`<button class="btn" data-lock="${i}">${bay[4]}<br><small>隔壁を6秒閉じる</small></button>`).join(''));m.classList.add('on');
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.classList.remove('on');if(b.hasAttribute('data-lock'))return req('lock',{i:+b.dataset.lock});req('sab',{kind:b.dataset.k})}}}
 function renderVentUI(){const me=P(),cur=VENTS[me.inVent];if(!cur)return;const u=$('#ventui');const others=VENTS.filter(v=>v.g===cur.g&&v.i!==cur.i);
  u.innerHTML=others.map((v,i)=>`<button class="btn" data-v="${v.i}">${i+1}：${esc(v.room)}へ</button>`).join('')+`<button class="btn pri" data-x="1">出る（V）</button>`;u.classList.add('on');
  u.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)req('vent',{op:'out'});else req('vent',{op:'mv',v:+b.dataset.v})}}
@@ -1557,7 +1634,7 @@ function localUpdate(dt){const me=P();
  G.alarmT=(G.alarmT||0)-dt;if(G.sab&&G.alarmT<=0){G.alarmT=SABS[G.sab.kind].crit?1:2.2;SND.alarm(SABS[G.sab.kind].crit)}}
 
 /* ===== 会議（表示） ===== */
-function meetStartView(d){records.close();hideOv($('#menu'));const me=P();closePanel();closeCams();$('#sabm').classList.remove('on');hideOv($('#map'));hideOv($('#dead'));$('#ventui').classList.remove('on');unlock();
+function meetStartView(d){syncLock(null,true);records.close();hideOv($('#menu'));const me=P();closePanel();closeCams();$('#sabm').classList.remove('on');hideOv($('#map'));hideOv($('#dead'));$('#ventui').classList.remove('on');unlock();
  if(MODE==='client'){G.sab=null;for(const e of G.ents){e.inVent=null}}me.inVent=null;applyLights();
  VM={caller:d.caller,body:d.body,others:d.others||[],ph:'intro',t:1.8,T:1.8,voted:new Set(),votes:null,out:null,sel:null};VMt.on=true;G.st.meetings++;
  const c=G.ents[d.caller];const sp=$('#splash');sp.innerHTML=`<div>${podSVG(c.color,false,'',c.hat)}<b>${d.body?'倒れた仲間を発見！':'緊急会議！'}</b><small>${esc(c.name)}が${d.body?'通報':'招集'}した</small></div>`;showOv(sp);
@@ -1625,7 +1702,7 @@ function renderCards(){if(!VM)return;if(VM.votes){renderTally();return}
  $('#mCards').onclick=e=>{const c=e.target.closest('.card');if(!c||c.disabled)return;const i=+c.dataset.i;if(i===ME)return;VM.sel=VM.sel===i?null:i;SND.click();
  $('#mCards').querySelectorAll('.card').forEach(card=>{const selected=+card.dataset.i===VM.sel;card.classList.toggle('sel',selected);card.setAttribute('aria-pressed',selected)});
  updMeetHUD();
- direction.cue(VM.sel!=null&&VM.ph==='vote'?'#mVote':c)
+ if(VM.sel!=null&&VM.ph==='vote')direction.vote(c,$('#mVote'));else direction.cue(c)
  };updMeetHUD()}
 function updMeetHUD(){if(!VM)return;const me=P();
  const lab={intro:'',discuss:'議論中',vote:'投票中',reveal:'開票',eject:''}[VM.ph];if($('#mPhase').textContent!==lab){$('#mPhase').textContent=lab;cascade($('#meet'),'#mPhase')}const tm=VM.ph==='discuss'||VM.ph==='vote';$('#mSec').textContent=tm?Math.ceil(Math.max(0,VM.t))+'秒':'';$('#mBar').style.width=(tm?Math.max(0,VM.t)/VM.T:0)*100+'%';
@@ -1759,6 +1836,7 @@ function mkMapBase(){const c=document.createElement('canvas');c.width=W*8;c.heig
  x.strokeStyle='#9ed8ff';x.lineWidth=1.5;const ln=(a,b,c2,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke()};for(let z=0;z<H;z++)for(let i=0;i<W;i++){if(!grid[z*W+i])continue;if(!cell(i+.5,z-.5))ln(i*8,z*8,i*8+8,z*8);if(!cell(i+.5,z+1.5))ln(i*8,z*8+8,i*8+8,z*8+8);if(!cell(i-.5,z+.5))ln(i*8,z*8,i*8,z*8+8);if(!cell(i+1.5,z+.5))ln(i*8+8,z*8,i*8+8,z*8+8)}return c}
 function drawMap(c,big,admin){const me=P();if(!me)return;if(!mapBase)mapBase=mkMapBase();const dpr=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
  const pad=big?14:4,s=Math.min((w-pad*2)/W,(h-pad*2)/H),ox=(w-W*s)/2,oy=(h-H*s)/2;x.globalAlpha=big?1:.85;x.drawImage(mapBase,ox,oy,W*s,H*s);x.globalAlpha=1;const X=v=>ox+v*s,Z=v=>oy+v*s;
+ chartShutters(x,X,Z,stage,G.lock);
  if(big){x.font=`700 ${Math.max(10,s*1.3)}px ZenShip`;x.textAlign='center';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=4;ROOMS.forEach((r,i)=>{const c2=roomC(i);x.fillText(r[0],X(c2.x),Z(c2.z)-(admin?s*1.2:0))});x.shadowBlur=0}
  if(admin){const cnt={};for(const e of G.ents){if(!e.alive||e.inVent!=null)continue;const r=rid[Math.floor(e.z)*W+Math.floor(e.x)];if(r>=0)cnt[r]=(cnt[r]||0)+1}for(const r in cnt){const c2=roomC(+r);for(let k=0;k<cnt[r];k++){x.fillStyle='#e8eef8';x.beginPath();x.arc(X(c2.x)+(k-(cnt[r]-1)/2)*s*1.2,Z(c2.z)+s*.6,Math.max(4,s*.5),0,7);x.fill()}}return}
  if((G.field||S.guide)&&route.state.target){
@@ -1848,7 +1926,9 @@ function syncMeshes(dt){const me=P();const t=now();
  if(transitMat)transitMat.color.setScalar(stage.gates&&commsOut() ? .16 : S.anim&&!motionPref.matches ? .84+.16*Math.sin(t*4) : 1);
  camM.forEach(m=>m.material.color.setHex(G.camsOn&&(t*2%1<.5)?0xff2030:0x330000))}
 const drawTitle=titleStage(R),motionPref=matchMedia('(prefers-reduced-motion: reduce)');
-function render(dt){syncResolution(isOn('#title'));if(isOn('#school'))return;if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
+function render(dt){
+ for(const update of shutters)update(G.lock,G.time,dt,S.anim&&!motionPref.matches);
+ syncResolution(isOn('#title'));if(isOn('#school'))return;if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
  if(me&&(G.started||VM)){vis=visionOf(me);let cy=me.inVent!=null?.45:1.45;cy+=Math.sin(me.walk*9)*.035*S.bob*(me.inVent==null&&me.moving?1:0);
   cam.rotation.set(me.pitch,me.yaw+Math.PI,0);let cx=me.x,cz=me.z;
   if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
@@ -1913,9 +1993,9 @@ $('#setBody').addEventListener('toggle',e=>{if(e.target.open)cascade(e.target,'.
 function closeSet(){hideOv($('#set'))}
 $('#sClose').onclick=closeSet;$('#sReset').onclick=()=>{if(VC.mic&&S.micMode==='ptt')VC.release();const keep={pname:S.pname,pcol:S.pcol};const ed=canEditRules();for(const k in PDEF)S[k]=PDEF[k];if(ed)for(const k in RDEF){if(k==='site'&&G.started)continue;S[k]=RDEF[k];RU[k]=RDEF[k]}Object.assign(S,keep);save();if(MODE==='host')pushLobby();buildSet();applySettings();VC.ui()};
 const tactics=[
- '外周を回るか、中央の倉庫を抜けるか。監視室のカメラで4地点を見比べよう。',
- '水色の橋を渡ると名前と方向が残る。監視室で直近25秒の8件を確認。通信妨害や会議で消去される。',
- '橙の加速路は両方向に1.65倍速。会議後は展望デッキ・倉庫・ナビに分かれるので、合流場所を決めておこう。'
+ '西は電気室、東は管理室が近道。展望南口と管理東通路の隔壁に注意。',
+ '橋を渡ると名前と方向が残る。監視室で直近25秒の8件を確認。西と中央の閉鎖時は東橋へ。',
+ '橙の搬送路は1.65倍速。会議後は展望デッキ・倉庫・ナビに分散。隔壁を避けるなら炉の南へ。'
 ];
 $('#stageGuide').innerHTML=Object.values(STAGES).map((s,i)=>`<section>${siteBadge(s,sitesBase)}<div><b>${s.name}</b><br>${tactics[i]}</div></section>`).join('');
 function updateStageName(){

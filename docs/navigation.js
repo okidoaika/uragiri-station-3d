@@ -13,7 +13,7 @@ function stationPlan(canvas,rooms,corridors,width,height,colors,onSelect){
   if(candidate)onSelect(candidate.index)
  });
  const names=['展望','武器庫','上部機関','原子炉','監視','医務室','電気室','下部機関','倉庫','管理室','通信室','酸素','ナビ','シールド'];
- function paint(me,route,targets,vents,t,site,palette=colors,cameras){
+ function paint(me,route,targets,vents,t,site,palette=colors,cameras,lock){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(w<1||h<1)return;
   const dpr=Math.min(2,devicePixelRatio||1);
@@ -67,6 +67,7 @@ function stationPlan(canvas,rooms,corridors,width,height,colors,onSelect){
    ctx.lineWidth=4;ctx.strokeStyle=tone;ctx.stroke();
    ctx.setLineDash([3,15]);ctx.lineDashOffset=-t*21;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([])
   }
+  chartShutters(ctx,X,Z,site,lock);
   for(const v of vents)trace(X(v.x)-4,Z(v.z)-3,8,6,1,'#321a1a','#ff8891');
   const radius=Math.max(9,Math.min(15,scale*1.7));
   pins=targets.map(g=>({...g,x:X(g.x),y:Z(g.z)}));
