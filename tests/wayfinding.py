@@ -43,12 +43,12 @@ with sync_playwright() as pw:
  r=capture('turn','32.4,18.1,.12,-.19')
  assert r['guide'] and r['lamps'] and r['highlight'] and r['steps']>1
  capture('threshold','34.9,25.6,1.86,-.094')
- r=capture('guide','42,26.3,Math.PI,-.18')
- assert r['goal']=='42,21.6' and r['lamps']
+ r=capture('guide','40.5,25.5,1.95,-.18')
+ assert r['goal']=='43.5,21.5' and r['lamps']
  assert p.locator("#guide.locked").count()==1
  assert p.locator("#aUse.secondary").count()==1
  capture("approach","42.6,25.1,3.28,-.20")
- r=capture('use','42,23.19,Math.PI,-.32')
+ r=capture('use','43.5,23.09,Math.PI,-.32')
  assert not r['guide'] and not r['lamps'] and r['action']=='task'
  p.evaluate('fault()')
  r=capture('failure','20,31.2,1.77,-.2')

@@ -272,3 +272,54 @@ function chartShutters(ctx,X,Z,site,lock){
  });
  ctx.restore()
 }
+
+// Each console has a solid footprint and an adjacent, reserved working tile.
+// Fixing the pose here keeps meshes, interaction points and route goals together.
+function fitRooms(rooms,cell,offsets,stage){
+ const layout=[
+ null,
+ [50.5,2,0,0xff9a35,'ARMORY','rack'],
+ [2,7.5,1,0xff593c,'DRIVE A','fan'],
+ [4.5,17,0,0x44fbed,'REACTOR','core'],
+ [17,18,0,0x94aaff,stage?.gates?'GATE LOG':'WATCH','cams'],
+ [19.65,16,2,0x54ffbc,'MEDICAL','med'],
+ [24,30.6,3,0xffd738,'POWER','grid'],
+ [2,34.5,1,0xff8051,'DRIVE B','jets'],
+ [28,30,1,0xffa656,'FREIGHT','cargo'],
+ [41.5,21,0,0xdabcff,'CONTROL','map'],
+ [39.5,45,2,0x49cdff,'RADIO','wave'],
+ [48,20,2,0x81f892,'OXYGEN','plants'],
+ [59,17,0,0x64baff,'NAV','space'],
+ [48,35,2,0xf489ff,'BARRIER','shield']
+ ];
+ if(offsets)layout.forEach((fixture,i)=>{
+  if(!fixture)return;
+  fixture[0]+=offsets[i][0];fixture[1]+=offsets[i][1];
+
+  // Fit the wall display to a continuous span. Never put a cabinet across a doorway.
+  const [,l,t,r,b]=rooms[i],fits=(x,z,s,width)=>{
+   const a=s*Math.PI/2;
+   for(let j=.5-width/2;j<width/2;j++){
+    const u=x+j*Math.cos(a),v=z-j*Math.sin(a);
+    if(cell(u-.5*Math.sin(a),v-.5*Math.cos(a)))return false;
+    const X=u+.5*Math.sin(a),Z=v+.5*Math.cos(a);
+    if((X<l+1&&cell(l-.5,Z))||(X>r-1&&cell(r+.5,Z))||(Z<t+1&&cell(X,t-.5))||(Z>b-1&&cell(X,b+.5)))return false
+   }
+   return true
+  };
+  // Align the five metre housing with the same tiles used for collision.
+  {
+   let best=0;
+   for(let side=0;side<4;side++){
+    const len=side%2?b-t:r-l;
+    for(let width=5;width>=2;width--)for(let j=width/2;j<=len-width/2;j++){
+     const x=[l+j,l,r-j,r][side],z=[t,b-j,b,t+j][side];
+     const score=20*width-Math.hypot(x-fixture[0],z-fixture[1]);
+     if(score>best&&fits(x,z,side,width)){best=score;fixture[6]=width;fixture.splice(0,3,x,z,side)}
+    }
+   }
+  }
+  if(i===3&&stage.anchors)fixture[3]=stage.code==='FROST'?0x9befff:0xff542c
+ });
+ return layout
+}

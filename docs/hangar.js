@@ -1,7 +1,7 @@
 // Lobby coordinates are independent of match positions. One renderer is reused on re-entry.
 const hats=['ネコミミ','アンテナ','キャップ','ベア','ニット','ラビット','王冠','シルク帽','魔法使い','ベレー','コック','麦わら','発芽','花かんむり','キノコ','サボテン','ひよこ','金魚','プロペラ','土星','レーダー','作業帽','ゴーグル','ビーコン','デビル','天使','パンク','バイキング','リボン','雪だるま'];
 const hatID=n=>Number.isInteger(n)&&n>=0&&n<hats.length?n:0;
-const dockPoint=(x,z)=>({x:Math.min(6,Math.max(-6,+x||0)),z:Math.min(3.8,Math.max(-2.72,+z||0))});
+const dockPoint=(x,z)=>({x:Math.min(6,Math.max(-6,+x||0)),z:Math.min(3.8,Math.max(-2.38,+z||0))});
 function hangar(canvas,label,send,onPanel){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}),world=new THREE.Scene();
 

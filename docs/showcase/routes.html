@@ -6,11 +6,11 @@ button[aria-pressed=true]{background:#c2ff27;color:#111216}#options button:nth-c
 h1{font-size:clamp(24px,5vw,38px);margin:14px 0}nav{margin:8px 0}svg,img{width:100%;display:block;border-radius:14px;background:#1c1e28}small{color:#cccdda}article{border-left:4px solid #c2ff27;padding-left:12px;margin:16px 0}summary{cursor:pointer;margin:15px 0}text{font:bold 15px system-ui;fill:white;paint-order:stroke;stroke:#151821;stroke-width:4px;stroke-linejoin:round}
 @media(max-width:600px){button{font-size:13px;padding:8px}text{font-size:17px}}
 </style>
-<header><strong>SPACE <b>SPY</b>　/　0.24</strong><a href="./">映像を見る</a><a href="../">プレイ</a></header>
+<header><strong>SPACE <b>SPY</b>　/　0.25</strong><a href="./">映像を見る</a><a href="../">プレイ</a></header>
 <h1>隔壁が閉じたら、どこで合流する？</h1>
 <nav id="maps"></nav><p id="point"></p><nav id="options"></nav>
 <svg viewBox="0 0 640 460" id="chart" role="img" aria-label="各部屋を結ぶ経路の集中度"></svg>
-<small>黄色が濃いほど多くの経路が通過。水色は橋または加速路。緑は開放、赤は閉鎖。</small>
+<small>黒い部分は据え付け設備。黄色が濃いほど多くの経路が通過。水色は橋または加速路。緑は開放、赤は閉鎖。</small>
 <article id="stats" aria-live="polite"></article>
 <details><summary>隔壁を一人称で見る（各マップの1か所目）</summary><img id="photo" alt="閉鎖した隔壁と船内の目印"></details>
 <p>裏切り者が妨害メニューで選択。1秒間予告し、6秒後に開放します。人や倒れた乗員が通路に残ると最大2秒待って中止。会議開始でも開放します。</p>
@@ -40,6 +40,9 @@ function draw(){
  for(const v of s.lanes||[])svg+=rect(v,'#52e4ff',.5);
  for(const [x,y,r] of s.gates||[])svg+=rect([x,y,r,y+1],'#52e4ff');
  heat.forEach((n,i)=>{if(n){const x=i%64,y=i>>6;svg+=rect([x,y,x+1,y+1],'#ffdf45',Math.min(1,n/23))}});
+ for(const i of s.solids||[]){
+  const x=i%64,y=i>>6;svg+=rect([x,y,x+1,y+1],'#0b0d13')
+ }
  s.locks.forEach((v,i)=>svg+=rect(v,i===k?'#ff553b':'#baff38'));
  const labels=['展望','武器','上部','原子炉','監視','医務','電気','下部','倉庫','管理','通信','酸素','ナビ','防盾'];
  s.rooms.forEach(([name,x,y,r,b],i)=>svg+='<text text-anchor="middle" x="'+(x+r)*5+'" y="'+((y+b)*5+5)+'">'+labels[i]+'</text>');

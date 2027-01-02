@@ -5,12 +5,11 @@ const read=p=>baseline?require('node:child_process').execFileSync('git',['show',
 const html=read('docs/index.html');
 const stageCode=read('docs/sites.js');
 const context={assert,console,THREE:require('../docs/lib/three.min.js')};
-const stats=vm.runInNewContext(stageCode+'\n'+html.slice(html.indexOf('const W=64'),html.indexOf('/* ===== タスク定義'))+'\n('+evaluate+')()',context);
+const stats=vm.runInNewContext(stageCode+'\n'+html.slice(html.indexOf('const W=64'),html.indexOf('const cv='))+'\n('+evaluate+')()',context);
 console.log(JSON.stringify(stats));
 function evaluate(){
- const base={rooms:ROOMS.map(r=>r.slice()),paths:CORR.slice(),cams:[]};
  return Object.values(STAGES).map(site=>{
-  translateStage(site,base,ROOMS,CORR,[],[]);raster(site);
+  const offsets=translateStage(site,sitesBase,ROOMS,CORR,anchors,CAMS);raster(site,offsets);
   const doors=ROOMS.map(([,l,t,r,b])=>{
    const out=[];
    for(const [d,s,e,line,h] of [['N',l,r,t,true],['S',l,r,b,true],['W',t,b,l,false],['E',t,b,r,false]]){
@@ -60,6 +59,6 @@ function evaluate(){
    assert.equal(locks.length,2);
    assert(detours.every(d=>d.some((sec,i)=>sec>pairs[i][3]+1)),site.code);
   }
-  return {locks,detours,closedHeat,lanes:site.lanes,gates:site.gates,name:site.code,rooms:ROOMS.map(r=>r.slice()),corr:CORR.slice(),doors,pairs,heat};
+  return {solids:typeof fixtures==='undefined'?[]:[...fixtures.keys()].filter(i=>fixtures[i]),locks,detours,closedHeat,lanes:site.lanes,gates:site.gates,name:site.code,rooms:ROOMS.map(r=>r.slice()),corr:CORR.slice(),doors,pairs,heat};
  })
 }

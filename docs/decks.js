@@ -19,47 +19,9 @@ function solidFloor(tile){
 }
 // Local coordinates: +Z faces the aisle, Y is elevation in metres.
 // Scenic hardware is mounted along the solid perimeter, clear of traversable cells.
-function buildDecks(scene,rooms,cell,offsets,stage){
- const layout=[
- null,
- [50.5,2,0,0xff9a35,'ARMORY','rack'],
- [2,7.5,1,0xff593c,'DRIVE A','fan'],
- [4.5,17,0,0x44fbed,'REACTOR','core'],
- [17,18,0,0x94aaff,stage?.gates?'GATE LOG':'WATCH','cams'],
- [19.65,16,2,0x54ffbc,'MEDICAL','med'],
- [24,30.6,3,0xffd738,'POWER','grid'],
- [2,34.5,1,0xff8051,'DRIVE B','jets'],
- [28,30,1,0xffa656,'FREIGHT','cargo'],
- [41.5,21,0,0xdabcff,'CONTROL','map'],
- [39.5,45,2,0x49cdff,'RADIO','wave'],
- [48,20,2,0x81f892,'OXYGEN','plants'],
- [59,17,0,0x64baff,'NAV','space'],
- [48,35,2,0xf489ff,'BARRIER','shield']
- ];
- if(offsets)layout.forEach((fixture,i)=>{
-  if(!fixture)return;
-  fixture[0]+=offsets[i][0];fixture[1]+=offsets[i][1];
-  if(!stage?.anchors)return;
-  // Fit the wall display to a continuous span. Never put a cabinet across a doorway.
-  const [,l,t,r,b]=rooms[i],fits=(x,z,s)=>{
-   const a=s*Math.PI/2;
-   for(let j=-2.4;j<=2.41;j+=.2)if(cell(x+j*Math.cos(a)-.45*Math.sin(a),z-j*Math.sin(a)-.45*Math.cos(a)))return false;
-   return true
-  };
-  if(!fits(...fixture)){
-   let best=0;
-   for(let side=0;side<4;side++){
-    const len=side%2?b-t:r-l;
-    for(let j=2.5;j<=len-2.5;j+=.5){
-     const x=[l+j,l,r-j,r][side],z=[t,b-j,b,t+j][side];
-     const score=100-Math.abs(len/2-j);
-     if(score>best&&fits(x,z,side)){best=score;fixture.splice(0,3,x,z,side)}
-    }
-   }
-  }
-  if(i===3)fixture[3]=stage.code==='FROST'?0x9befff:0xff542c
- });
- const gates=[],views=[],zones=buildInteriors(scene,rooms,layout,cell,gates,stage);
+function buildDecks(scene,rooms,cell,stage,terminals){
+ const layout=stage.fittings;
+ const gates=[],views=[],zones=buildInteriors(scene,rooms,layout,cell,gates,stage,terminals);
  const colors=layout.map(l=>'#'+(l?.[3]??0x6feafb).toString(16).padStart(6,'0'));
  const signal=doorSignal(scene,gates);
  const geo={box:new THREE.BoxGeometry(),tube:new THREE.CylinderGeometry(.5,.5,1,16),orb:new THREE.SphereGeometry(.5,16,10),ring:new THREE.TorusGeometry(.5,.039,6,32),hex:new THREE.CylinderGeometry(.5,.5,1,6)};
@@ -72,7 +34,7 @@ function buildDecks(scene,rooms,cell,offsets,stage){
  for(let id=1;id<layout.length;id++){
   const [x,z,turn,color,name,kind]=layout[id],a=turn*Math.PI/2;
   const root=new THREE.Group(),moving=[];
-  root.position.set(x,0,z);root.rotation.y=a;scene.add(root);
+  root.position.set(x,0,z);root.rotation.y=a;root.scale.x=layout[id][6]/5;scene.add(root);
   const dist=id===9?3.85:3.65;
   views[id]={x:x+dist*Math.sin(a),z:z+dist*Math.cos(a),yaw:a+Math.PI};
   zones.push({root,moving});
@@ -90,7 +52,14 @@ function buildDecks(scene,rooms,cell,offsets,stage){
   const prop=(name,x,y,z,w,h,d)=>kitPart(root,name,x,y,z,w,h,d,color);
   const tint='#'+color.toString(16).padStart(6,'0');
   box(0,1.27,.14,4.84,2.5,.12,ink);
-  box(0,.1,.29,4.54,.075,.1,color,true);
+  // Plinth and recessed sill tie the display to the floor.
+  box(0,.085,.47,4.86,.17,.92,ink);
+  box(0,.17,.51,4.72,.045,.8,metal);
+  box(0,.115,.939,4.48,.024,.018,color,true);
+  for(const side of [-1,1]){
+   box(2.32*side,.36,.48,.19,.47,.83,metal);
+   box(2.32*side,.4,.907,.135,.17,.022,ink)
+  }
   for(const side of [-1,1]){
    const brace=box(2.075*side,1.88,.29,.46,.115,.14,metal);brace.rotation.z=-side*.71
   }
@@ -515,6 +484,8 @@ function buildDecks(scene,rooms,cell,offsets,stage){
   }
   // A different silhouette at each station. The aisle-side signs and task hitboxes stay clear.
   if(kind==='space'||kind==='map'){
+   part('tube',1.17,.28,.59,.83,.19,.72,metal);
+   part('tube',1.17,.386,.59,.67,.024,.61,color,true);
    const vehicle=prop(kind==='space'?'spaceCraft5':'basemodule_E',1.17,.95,.64,1.24,.61,.64);
    vehicle.rotation.x=.41;
    moving.push(t=>{vehicle.position.y=1+.057*Math.sin(t*1.6);vehicle.rotation.y=.43*Math.sin(t*.55)})
@@ -558,7 +529,7 @@ function buildDecks(scene,rooms,cell,offsets,stage){
 
 // Per-room batches share materials and geometry. Wall kits stay within the
 // player's collision margin. Open spans instead get a two-sided gateway.
-function buildInteriors(scene,rooms,layout,cell,gates,stage){
+function buildInteriors(scene,rooms,layout,cell,gates,stage,terminals){
  const geo={box:new THREE.BoxGeometry(),tube:new THREE.CylinderGeometry(.5,.5,1,10),leaf:new THREE.OctahedronGeometry(.5)};
  const paint=[new THREE.MeshLambertMaterial(),new THREE.MeshBasicMaterial()];
  const dark=0x171d2b,iron=0x41495c,porcelain=0xcedde4;
@@ -583,6 +554,19 @@ function buildInteriors(scene,rooms,layout,cell,gates,stage){
    batches.get(key).items.push([temp.matrix.clone(),tint])
   }
   const box=(...args)=>piece('box',...args),tube=(...args)=>piece('tube',...args);
+  // Bake contact shadows and terminal brackets into the existing per-room batches.
+  for(const {u,v,dx,dz} of terminals){
+   if(u<L||u>=R||v<T||v>=B)continue;
+   x=u;z=v;a=Math.atan2(dx,dz);
+   piece('shade',0,.013,.47,1.02,.9,1,0xffffff,false,0,-Math.PI/2);
+   box(0,.92,-.025,.37,.32,.18,dark);
+   box(0,.88,.078,.39,.048,.039,iron);
+   for(const s of [-1,1])box(s*.32,.117,.424,.105,.034,.016,accent,true)
+  }
+  if(id){
+   x=hx;z=hz;a=layout[id][2]*Math.PI/2;
+   piece('shade',0,.011,1.1,layout[id][6],.77,1,0xffffff,false,0,-Math.PI/2)
+  }
   function portal(width){
    gates.push({width,x,z,a,sin:Math.sin(a),cos:Math.cos(a)});
    box(0,2.33,0,width,.47,.35,dark);

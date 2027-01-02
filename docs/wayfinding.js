@@ -79,7 +79,7 @@ function createRoute(scene,plan,straight,smooth){
 function focusMarker(camera,goal,steps,me,range,consoles,los){
  const guide=document.getElementById('guide');
  if(!guide.classList.contains('on'))return;
- const p=goal&&steps===1&&(goal.fix?goal:consoles[goal.id]);
+ const p=goal&&steps===1&&(goal.fix?goal.screen:consoles[goal.id]);
  let lock=false;
  if(p&&Math.hypot(p.x-me.x,p.z-me.z)<Math.min(range*.9,7.5)&&los(me.x,me.z,p.x,p.z)){
   camera.updateMatrixWorld();

@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.24</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.25</footer>
 
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
@@ -498,11 +498,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="portraits.js?v=22"></script><script src="controls.js?v=23"></script><link rel="stylesheet" href="direction.css?v=24"><script src="direction.js?v=24"></script><link rel="stylesheet" href="interface.css?v=22"><link rel="stylesheet" href="dock.css?v=22"><script src="practice-icons.js?v=22"></script><script src="terminals.js?v=23"></script>
 <link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=22">
 <script src="field.js?v=18"></script>
-<script src="lib/tween.umd.js"></script><script src="sites.js?v=24"></script><script src="navigation.js?v=24"></script><script src="wayfinding.js"></script><script src="decks.js?v=22"></script>
-<script src="kit/models.js?v=22"></script><script src="kit/equipment.js?v=22"></script><script src="equipment.js?v=22"></script><script src="kit/pose.js?v=22"></script><script src="kit.js?v=23"></script><script src="hangar.js?v=22"></script><script src="look.js?v=22"></script>
+<script src="lib/tween.umd.js"></script><script src="sites.js?v=25"></script><script src="navigation.js?v=24"></script><script src="wayfinding.js?v=25"></script><script src="decks.js?v=25"></script>
+<script src="kit/models.js?v=22"></script><script src="kit/equipment.js?v=22"></script><script src="equipment.js?v=22"></script><script src="kit/pose.js?v=22"></script><script src="kit.js?v=23"></script><script src="hangar.js?v=25"></script><script src="look.js?v=22"></script>
 <script>
 {
-const VER=8;
+const VER=9;
 for(const [id,icon] of [['bSolo','solo'],['online','online'],['bPractice','training']]){
  document.querySelector('#'+id+' svg').outerHTML=practiceIcon(icon)
 }
@@ -561,7 +561,8 @@ const CORR=[
 const BTN=[32,8],pass=grid.slice();
 const effort=new Float32Array(W*H);
 let fastest=1;
-function raster(site){
+const fixtures=new Uint8Array(W*H),facesByKey=new Map(),repairBases=new Map();
+function raster(site,offsets){
  effort.fill(1);fastest=site?.lanes?1/1.65:1;
  for(const [l,t,r,b] of site?.lanes||[])for(let z=t;z<b;z++)effort.fill(fastest,z*W+l,z*W+r);
  grid.fill(0);rid.fill(-1);
@@ -570,15 +571,53 @@ CORR.forEach(c=>{for(let z=c[1];z<c[3];z++)for(let x=c[0];x<c[2];x++)grid[z*W+x]
 
 // Leave room for the observation window and braces.
 for(let x=26;x<38;x++)grid[2*W+x]=0;
-pass.set(grid);[[31,7],[32,7],[31,8],[32,8]].forEach(([x,z])=>pass[z*W+x]=0);
+if(offsets)furnish(site,offsets);
+pass.set(grid);
+for(let i=0;i<pass.length;i++)if(fixtures[i])pass[i]=0;
+[[31,7],[32,7],[31,8],[32,8]].forEach(([x,z])=>pass[z*W+x]=0);
 }
 raster();
 const roomC=i=>({x:(ROOMS[i][1]+ROOMS[i][3])/2,z:(ROOMS[i][2]+ROOMS[i][4])/2});
 const roomAt=(x,z)=>{const i=rid[Math.floor(z)*W+Math.floor(x)];return i>=0?ROOMS[i][0]:'通路'};
 const cell=(x,z)=>{const ix=Math.floor(x),iz=Math.floor(z);return ix>=0&&iz>=0&&ix<W&&iz<H&&grid[iz*W+ix]===1};
-const canStand=(x,z,r=.3)=>cell(x-r,z-r)&&cell(x+r,z-r)&&cell(x-r,z+r)&&cell(x+r,z+r)&&Math.hypot(x-BTN[0],z-BTN[1])>1+r;
+const walkCell=(x,z)=>cell(x,z)&&!fixtures[Math.floor(z)*W+Math.floor(x)];
+const canStand=(x,z,r=.3)=>walkCell(x-r,z-r)&&walkCell(x+r,z-r)&&walkCell(x-r,z+r)&&walkCell(x+r,z+r)&&Math.hypot(x-BTN[0],z-BTN[1])>1+r;
 function los(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.25);for(let i=1;i<n;i++){const t=i/n;if(!cell(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
-function clearLine(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.2);for(let i=1;i<=n;i++){const t=i/n;if(!canStand(ax+(bx-ax)*t,az+(bz-az)*t,.32))return false}return true}
+// Sweep the whole body, including the middle of a long frame or a network step.
+// A tiny tolerance allows sliding tangentially along a tile boundary.
+function clearLine(ax,az,bx,bz,r=.3){
+ if(!canStand(bx,bz,r))return false;
+ const dx=bx-ax,dz=bz-az,len=dx*dx+dz*dz;
+ const t=len?Math.min(1,Math.max(0,((BTN[0]-ax)*dx+(BTN[1]-az)*dz)/len)):0;
+ if((ax+dx*t-BTN[0])**2+(az+dz*t-BTN[1])**2<=(1+r)**2)return false;
+ r-=1e-7;
+ for(let z=Math.floor(Math.min(az,bz)-r);z<=Math.max(az,bz)+r;z++){
+  for(let x=Math.floor(Math.min(ax,bx)-r);x<=Math.max(ax,bx)+r;x++){
+   if(walkCell(x,z))continue;
+   let lo=0,hi=1;
+   if(dx){
+    const a=(x-r-ax)/dx,b=(x+1+r-ax)/dx;
+    lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))
+   }
+   if(dz){
+    const a=(z-r-az)/dz,b=(z+1+r-az)/dz;
+    lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))
+   }
+   if(lo<=hi)return false
+  }
+ }
+ return true
+}
+function slideBody(me,vx,vz){
+ const steps=Math.max(1,Math.ceil(Math.hypot(vx,vz)/.15));
+ vx/=steps;vz/=steps;
+ for(let n=0;n<steps;n++){
+  const x=me.x,z=me.z;
+  if(clearLine(x,z,x+vx,z+vz)){me.x+=vx;me.z+=vz}
+  else if(vx&&clearLine(x,z,x+vx,z))me.x+=vx;
+  else if(vz&&clearLine(x,z,x,z+vz))me.z+=vz
+ }
+}
 const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function astar(ax,az,bx,bz){
  const s=Math.floor(az)*W+Math.floor(ax),g=Math.floor(bz)*W+Math.floor(bx);if(!pass[g])return null;if(s===g)return[{x:bx,z:bz}];
@@ -591,7 +630,10 @@ function astar(ax,az,bx,bz){
   for(const[dx,dz,co]of DIRS){const nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=W||nz>=H)continue;const n=nz*W+nx;if(!pass[n]||cl[n])continue;if(dx&&dz&&(!pass[cz*W+nx]||!pass[nz*W+cx]))continue;const ng=gs[c]+co*(effort[c]+effort[n])*.5;if(ng<gs[n]){gs[n]=ng;fr[n]=c;push(n,ng+h(n))}}}
  if(fr[g]<0)return null;
  const out=[];for(let i=g;i!==s&&i>=0;i=fr[i])out.push({x:i%W+.5,z:((i/W)|0)+.5});out.reverse();
- if(canStand(bx,bz))out[out.length-1]={x:bx,z:bz};return out}
+ // Keep the tile centre when an off-centre start or goal would cut a corner.
+ if(!clearLine(ax,az,out[0].x,out[0].z))out.unshift({x:s%W+.5,z:(s/W|0)+.5});
+ if(canStand(bx,bz)&&(bx!==gx+.5||bz!==gz+.5))out.push({x:bx,z:bz});
+ return out}
 function smooth(pts,sx,sz){const out=[];let cx=sx,cz=sz,i=0;while(i<pts.length){let j=Math.min(pts.length-1,i+18);while(j>i&&!clearLine(cx,cz,pts[j].x,pts[j].z))j--;out.push(pts[j]);cx=pts[j].x;cz=pts[j].z;i=j+1}return out}
 
 /* ===== タスク定義 ===== */
@@ -626,6 +668,72 @@ const ports=[[9.5,10.5,0],[5,24.5,0],[9.5,31.5,0],[22.5,15.2,1],[18.5,22.5,1],[2
 const sitesBase={rooms:ROOMS.map(r=>r.slice()),paths:CORR.slice(),cams:CAMS.slice()};
 const anchors=[...ACC,...DL,...Object.values(SABS).flatMap(s=>s.panels),CAMCON,ADMCON,...ports].map(p=>[p,0,p[0],p[1]]);
 for(const {st} of TD)for(const s of st)if(typeof s[1]==='number')anchors.push([s,1,s[1],s[2]]);
+function furnish(site,offsets){
+ fixtures.fill(0);facesByKey.clear();repairBases.clear();
+ const index=(x,z)=>Math.floor(z)*W+Math.floor(x);
+ const reserved=new Set();
+ const layout=site.fittings=fitRooms(ROOMS,cell,offsets,site);
+ for(const item of layout.slice(1)){
+  const [x,z,t]=item,a=t*Math.PI/2;
+  for(let j=.5-item[6]/2;j<item[6]/2;j++)fixtures[index(x+j*Math.cos(a)+.5*Math.sin(a),z-j*Math.sin(a)+.5*Math.cos(a))]=1
+ }
+ // Keep clear approaches on both sides of every doorway and around the button.
+ for(const [,l,t,r,b] of ROOMS)for(let z=t;z<b;z++)for(let x=l;x<r;x++){
+  if((x===l&&cell(x-1,z))||(x===r-1&&cell(x+1,z))||(z===t&&cell(x,z-1))||(z===b-1&&cell(x,z+1))||Math.hypot(x+.5-32,z+.5-8)<4)reserved.add(index(x,z))
+ }
+ for(const [x,z] of CAMS)reserved.add(index(x,z));
+ function candidates(x,z){
+  const id=rid[index(x,z)],[,l,t,r,b]=ROOMS[id],spots=[];
+  for(let v=t+.5;v<b;v++)for(let u=l+.5;u<r;u++){
+   const i=index(u,v);
+   if(!grid[i]||fixtures[i]||reserved.has(i))continue;
+   spots.push({u,v,i,id,cost:Math.hypot(u-x,v-z)})
+  }
+  return spots
+ }
+ for(const v of ports){
+  const {u,v:z,i}=candidates(...v).sort((a,b)=>a.cost-b.cost)[0];
+  v[0]=u;v[1]=z;reserved.add(i)
+ }
+ // A station must never seal off a corner or another working tile.
+ function connected(id,skip){
+  const [,l,t,r,b]=ROOMS[id],tiles=[];
+  for(let x=l;x<r;x++)for(let z=t;z<b;z++){
+   const n=index(x,z);
+   if(n!==skip&&grid[n]&&!fixtures[n])tiles.push(n)
+  }
+  const seen=new Set([tiles[0]]);
+  for(const n of seen)for(const j of [n+1,n-1,n+W,n-W]){
+   if(j!==skip&&rid[j]===id&&grid[j]&&!fixtures[j])seen.add(j)
+  }
+  return seen.size===tiles.length
+ }
+ const placed=new Map(),panels=new Set(Object.values(SABS).flatMap(s=>s.panels));
+ for(const [p,k] of anchors){
+  if(ports.includes(p))continue;
+  const x=p[k],z=p[k+1],key=x+','+z;
+  let slot=placed.get(key);
+  if(!slot){
+   let score=Infinity;
+   for(const {u,v,i,id,cost} of candidates(x,z)){
+    for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]]){
+     const front=index(u+dx,v+dz);
+     if(!grid[front]||rid[front]!==id||fixtures[front]||reserved.has(front))continue;
+     const penalty=cost+(cell(u-dx,v-dz)?3:0)+(fixtures[index(u+2*dx,v+2*dz)]?2:0);
+     if(penalty<score&&connected(id,i)){score=penalty;slot={u,v,i,dx,dz,front}}
+    }
+   }
+   if(!slot)throw Error('No station space '+site.code+' '+key);
+   placed.set(key,slot);fixtures[slot.i]=2;reserved.add(slot.front)
+  }
+  const {u,v,dx,dz}=slot;
+  if(panels.has(p)){
+   repairBases.set(p,slot);p[k]=u+dx;p[k+1]=v+dz
+  }else{
+   p[k]=u;p[k+1]=v;facesByKey.set(u+','+v,slot)
+  }
+ }
+}
 const cv=$('#cv');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060c);scene.fog=new THREE.Fog(0x04060c,4,14);
@@ -693,7 +801,7 @@ const route=createRoute(scene,astar,clearLine,smooth),caseMesh=consoleShell();
 const inkMaps=new Map();
 const conFrame=new THREE.BoxGeometry(.72,.48,.09),conTrim=new THREE.BoxGeometry(.5,.034,.02);
 const conBlack=new THREE.MeshLambertMaterial({color:0x141820}),conFace=new THREE.BoxGeometry(.53,.54,.04);
-function addCon(x,z,kind,type){const k=x+','+z;if(CON[k])return CON[k];const r=rid[Math.floor(z)*W+Math.floor(x)],c=roomC(r),dx=c.x-x,dz=c.z-z,d=Math.hypot(dx,dz)||1;
+function addCon(x,z,kind,type){const k=x+','+z;if(CON[k])return CON[k];const {dx,dz}=facesByKey.get(k);
  const g=new THREE.Group();const base=new THREE.Mesh(caseMesh,edgePaint(kind==='cams'?0x30384c:0x3a4560));base.position.y=0;g.add(base);
  const glyph=kind||type||'link';
  if(!inkMaps.has(glyph))inkMaps.set(glyph,displayInk(glyph));
@@ -702,7 +810,7 @@ function addCon(x,z,kind,type){const k=x+','+z;if(CON[k])return CON[k];const r=r
  kitPart(g,'console',0,.47,.12,.57,.72,.37,stage.light).rotation.y=Math.PI;
  kitPart(g,'dock',0,.088,0,.9,.176,.85,stage.light);
  const line=new THREE.Mesh(conTrim,new THREE.MeshBasicMaterial());line.position.set(0,.64,.26);g.add(line);
- g.position.set(x,0,z);g.rotation.y=Math.atan2(dx,dz);shell.add(g);return CON[k]={x,z,base,line,sx:x+dx/d*.9,sz:z+dz/d*.9,scr,kind}}
+ g.position.set(x,0,z);g.rotation.y=Math.atan2(dx,dz);shell.add(g);return CON[k]={x,z,base,line,sx:x+dx,sz:z+dz,scr,kind}}
 function loadStage(id){
  const next=stageInfo(id);if(next===stage)return;
  if(shell){
@@ -720,7 +828,7 @@ function loadStage(id){
  for(const [id,well] of Object.entries(deckWindows)){
   const [dx,dz]=offsets[id];well[0]=baseWells[id][0]+dx;well[1]=baseWells[id][1]+dz
  }
- raster(stage);build();shutters=buildShutters(shell,stage);transitMat=transitLights(shell,stage);
+ raster(stage,offsets);build();shutters=buildShutters(shell,stage);transitMat=transitLights(shell,stage);
  $('#routeBoard h2').textContent=stage.name;
  $('#mapKey').textContent=$('#mapKey').dataset.legend=stage.gates?'通過記録　西・中央・東の橋':stage.lanes?'加速路　移動速度 ×1.65':'監視カメラ　4地点';
  $('#mapKey').style.color=stage.gates?'#75e4ff':stage.lanes?'#ffaf68':'#c2ff27';
@@ -730,10 +838,20 @@ function loadStage(id){
 addCon(CAMCON[0],CAMCON[1],'cams');addCon(ADMCON[0],ADMCON[1],'admin');
 VENTS=ports.map(([x,z,g],i)=>({i,x,z,g:stage.duct?.[i]??g,room:roomAt(x,z)}));
 ventM=VENTS.map(v=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.95,.05,.95),new THREE.MeshLambertMaterial({color:0x4a5268}));g.add(b);for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.8,.06,.08),new THREE.MeshLambertMaterial({color:0x1a1e2a}));s.position.set(0,.01,-.3+i*.2);g.add(s)}g.position.set(v.x,.025,v.z);shell.add(g);return b});
-panelM={};Object.entries(SABS).forEach(([k,s])=>{panelM[k]=s.panels.map(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.5),edgePaint(0x50586e));m.position.set(p[0],1.2,p[1]);shell.add(m);return m})});
+panelM={};Object.entries(SABS).forEach(([k,s])=>{panelM[k]=s.panels.map(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.5),edgePaint(0x50586e));const {u,v,dx,dz}=repairBases.get(p);
+ const stand=new THREE.Group();stand.position.set(u,0,v);stand.rotation.y=Math.atan2(dx,dz);
+ const support=new THREE.Mesh(caseMesh,edgePaint(0x333c52));stand.add(support);
+ const housing=new THREE.Mesh(conFrame,conBlack);
+ housing.rotation.x=-.66;housing.position.set(0,1.08,.05);stand.add(housing);
+ kitPart(stand,'dock',0,.088,0,.9,.176,.85,stage.light);
+ const glyph='repair-'+k;
+ if(!inkMaps.has(glyph))inkMaps.set(glyph,displayInk(({lights:'divert',reactor:'aster',o2:'scan',comms:'link'})[k]));
+ m.material.map=inkMaps.get(glyph);
+ m.scale.set(1.15,.62,.06);m.rotation.x=-.66;m.position.set(0,1.13,.112);stand.add(m);
+ shell.add(stand);return m})});
 camM=CAMS.map(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0x330000}));m.position.set(c[0],2.4,c[1]);shell.add(m);return m});
 updateObservatory=buildObservatory(shell,stage);
- decks=buildDecks(shell,ROOMS,cell,offsets,stage);
+ decks=buildDecks(shell,ROOMS,cell,stage,[...facesByKey.values(),...repairBases.values()]);
 }
 const baseWells=JSON.parse(JSON.stringify(deckWindows));
 loadStage(S.site);
@@ -884,8 +1002,10 @@ function hRecv(c,d){if(!d||typeof d!=='object')return;const id=c.peer;const _p=N
  if(d.t==='chat'){const text=String(d.text||'').slice(0,60);if(!text)return;bcast({t:'chat',name:pl.name,ci:pl.ci,text});lchat(pl,text);return}
  if(d.t==='ping'){pl.rtt=d.rtt|0;c.send({t:'pong',ts:d.ts});return}
  if(!Net.inGame)return;const e=G.ents.find(x=>x.peer===id);if(!e)return;
- if(d.t==='pos'){if(G.meet||e.inVent!=null)return;const x=+d.x,z=+d.z;if(!isFinite(x)||!isFinite(z))return;if(crossesBay(e,x,z))return;
- if(!e.alive||canStand(x,z,.25)){e.x=x;e.z=z}e.yaw=+d.yaw||0;e.moving=!!d.mv;return}
+ if(d.t==='pos'){if(G.meet||e.inVent!=null)return;const x=+d.x,z=+d.z;if(!isFinite(x)||!isFinite(z))return;if(e.alive&&!clearLine(e.x,e.z,x,z)){
+  hsend(e.peer,{t:'correct',x:e.x,z:e.z});return
+ }
+ e.x=x;e.z=z;e.yaw=+d.yaw||0;e.moving=!!d.mv;return}
  if(d.t==='act')hAct(e,d.k,d)}
 function hDrop(id){const pl=Net.players.find(p=>p.id===id);delete Net.conns[id];VC.drop(id);if(!pl)return;Net.players=Net.players.filter(p=>p!==pl);lchat(null,pl.name+' が退出しました');bcast({t:'chat',sys:pl.name+' が退出しました'});pushLobby();
  if(Net.inGame){const e=G.ents.find(x=>x.peer===id);if(e&&!e.left){e.left=true;if(e.role==='crew'){const u=e.tasks.filter(t=>!t.done).length;G.taskTotal-=u}const restart=e.alive&&G.meet?.phase==='vote';
@@ -903,6 +1023,9 @@ function cRecv(d){if(!d||typeof d!=='object')return;Net.hseen=now();
  if(d.t==='chat'){lchat(d.sys?null:{name:d.name,ci:d.ci},d.sys||d.text);if(d.name&&G.started&&!G.meet)toast(d.name+'：'+d.text);return}
  if(d.t==='pong'){Net.rtt=Math.round((now()-d.ts)*1000);return}
  if(d.t==='start'){hideOv($('#wait'));viewStart(d);return}
+ if(d.t==='correct'){
+  const me=P();if(me?.alive&&!G.meet&&me.inVent==null){me.x=d.x;me.z=d.z;route.clear()}return
+ }
  if(d.t==='snap'){applySnap(d);return}
  if(d.t==='ev'){onEv(d.y,d.d);return}
  if(d.t==='toLobby'){backToLobby();return}}
@@ -1177,7 +1300,7 @@ function snapFor(e){return{t:'snap',lock:G.lock||null,tm:G.time,e:G.ents.map(o=>
  b:G.bodies.map(b=>[b.pid,b.x,b.z,b.ry]),s:G.sab?{k:G.sab.kind,t:G.sab.t,T:G.sab.T,f:G.sab.fixed,c:G.sab.code,h:G.sab.h.map(x=>G.time-x<.5)}:null,td:G.reportedDone,tt:G.reportedTotal,et:G.emergT,sc:G.sabCd,me:{kc:e.killCd,em:e.emerg,iv:e.inVent,al:e.alive},cam:G.camsOn,log:stage.gates&&e.watching&&e.alive&&!commsOut()&&Math.hypot(e.x-CAMCON[0],e.z-CAMCON[1])<2.4?G.passLog:undefined}}
 function applySnap(s){if(!G.started&&!isOn('#reveal'))return;G.time=s.tm;syncLock(s.lock||null);G.passLog=s.log||[];
  for(const[i,x,z,yaw,f]of s.e){const o=G.ents[i];if(!o)continue;o.alive=!!(f&1);o.left=!!(f&16);if(crossesBay(o,x,z)||(G.lock?.down&&o.alive&&inBay(o,stage.locks[G.lock.i])&&!canStand(o.x,o.z))){o.x=x;o.z=z}
- if(i!==ME)o.inVent=(f&2)?(o.inVent??-1):null;if(i!==ME){o.tx=x;o.tz=z;o.tyaw=yaw;o.moving=!!(f&8);if(Math.hypot(o.x-x,o.z-z)>6){o.x=x;o.z=z}}}
+ if(i!==ME)o.inVent=(f&2)?(o.inVent??-1):null;if(i!==ME){o.tx=x;o.tz=z;o.tyaw=yaw;o.moving=!!(f&8);if(Math.hypot(o.x-x,o.z-z)>6||o.alive&&!clearLine(o.x,o.z,x,z,.29)){o.x=x;o.z=z}}}
  const me=P();me.killCd=s.me.kc;me.emerg=s.me.em;me.alive=s.me.al;if(s.me.iv==null&&me.inVent!=null){me.inVent=null;$('#ventui').classList.remove('on')}else if(s.me.iv!=null)me.inVent=s.me.iv;
  const key=s.b.map(b=>b[0]).join(',');if(key!==G.bkey){G.bkey=key;for(const b of G.bodies)scene.remove(b.m);G.bodies=s.b.map(([pid,x,z,ry])=>mkBodyMesh(pid,x,z,ry))}
  const wasL=lightsOut(),wasC=commsOut();G.sab=s.s?{kind:s.s.k,t:s.s.t,T:s.s.T,fixed:s.s.f,code:s.s.c,hh:s.s.h}:null;if(wasL!==lightsOut())applyLights();if(wasC!==commsOut())updTaskList();
@@ -1203,8 +1326,8 @@ function hAct(e,k,d){if(G.over||!G.started&&k!=='say')return;
  }
  if(k==='sab'){if(G.lock||e.role!=='traitor'||G.sab||G.sabCd>0||!SABS[d.kind])return;hStartSab(d.kind,e);return}
  if(k==='task'){const t=e.tasks[d.ti];if(!t||t.done)return;t.done=true;t.step=TD[t.d].st.length;if(e.role==='crew'){G.taskDone++;hCheckWin()}return}
- if(k==='fix'){if(!G.sab||G.sab.kind==='reactor')return;const p=SABS[G.sab.kind].panels[d.i];if(!p||Math.hypot(e.x-p[0],e.z-p[1])>2.6)return;if(G.sab.kind==='o2'&&String(d.code)!==G.sab.code)return;hFix(d.i);return}
- if(k==='hold'){if(!G.sab||G.sab.kind!=='reactor')return;const p=SABS.reactor.panels[d.i];if(!p||!e.alive||Math.hypot(e.x-p[0],e.z-p[1])>2.6)return;G.sab.h[d.i]=G.time;return}
+ if(k==='fix'){if(!G.sab||G.sab.kind==='reactor')return;const p=SABS[G.sab.kind].panels[d.i];if(!p||!atRepair(e,p,2.6))return;if(G.sab.kind==='o2'&&String(d.code)!==G.sab.code)return;hFix(d.i);return}
+ if(k==='hold'){if(!G.sab||G.sab.kind!=='reactor')return;const p=SABS.reactor.panels[d.i];if(!p||!e.alive||!atRepair(e,p,2.6))return;G.sab.h[d.i]=G.time;return}
 
  if(k==='cams'){e.watching=!!d.on;return}}
 function hVent(e,v,op){if(op==='in'){e.inVent=v.i;e.x=v.x;e.z=v.z;ventWitness(e,v)}else if(op==='mv'){e.inVent=v.i;e.x=v.x;e.z=v.z}else{e.inVent=null;ventWitness(e,v)}emitEv('vent',{i:e.i,v:v.i,op})}
@@ -1233,7 +1356,9 @@ function updBot(b,dt){
  if(b.state==='doing'){b.tm-=dt;if(b.tm<=0){if(b.role==='crew'&&b.cur&&!b.cur.done){b.cur.step++;if(b.cur.step>=TD[b.cur.d].st.length){b.cur.done=true;G.taskDone++;hCheckWin()}}b.state='idle';b.cur=null}return}
  if(b.state==='fix'&&!b.path.length)return;
  if(b.path.length){const p=b.path[0],dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz),sp=RU.speed*RU.botSpeed*dt*stagePace(stage,b)*(b.state==='hunt'?1.05:1);
-  if(d<=sp){b.x=p.x;b.z=p.z;b.path.shift()}else{b.x+=dx/d*sp;b.z+=dz/d*sp}
+  const f=d>sp?sp/d:1,x=b.x+dx*f,z=b.z+dz*f;
+  if(!b.alive||clearLine(b.x,b.z,x,z)){b.x=x;b.z=z;if(f===1)b.path.shift()}
+  else{const goal=b.path.at(-1);goTo(b,goal.x,goal.z)}
   if(d>.01){let ty=Math.atan2(dx,dz),dy=ty-b.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));b.yaw+=dy*Math.min(1,dt*10)}b.walk+=dt}}
 function think(b){
  const B=BOT(),vis=visionOf(b)*B.vis;
@@ -1580,8 +1705,12 @@ function toggleMenu(force){$('#menu [data-records]').hidden=!G.records.length;ca
 
 /* ===== 行動（自分） ===== */
 let NEAR={};const VIEW={cams:false};
+function atRepair(e,p,range){
+ const base=repairBases.get(p);
+ return !!base&&Math.hypot(e.x-base.u,e.z-base.v)<range&&los(e.x,e.z,base.u,base.v)
+}
 function scanNear(){const me=P(),o={};if(me.inVent!=null)return o;
- if(G.sab&&me.alive){const s=SABS[G.sab.kind];s.panels.forEach((p,i)=>{if(!G.sab.fixed[i]&&Math.hypot(me.x-p[0],me.z-p[1])<1.8&&los(me.x,me.z,p[0],p[1]))o.use={kind:'fix',i,label:'修理：'+s.name}})}
+ if(G.sab&&me.alive){const s=SABS[G.sab.kind];s.panels.forEach((p,i)=>{if(!G.sab.fixed[i]&&atRepair(me,p,1.8))o.use={kind:'fix',i,label:'修理：'+s.name}})}
  if(!o.use){let best=null,bd=1.8;me.tasks.forEach((t,ti)=>{if(t.done)return;const l=stepLoc(t);const d=Math.hypot(me.x-l.x,me.z-l.z);const priority=ti===pinned||ti===route.state.target?.index;
  if(d<1.8&&(!best||priority&&!best.priority||priority===best.priority&&d<bd)&&(!me.alive||los(me.x,me.z,l.x,l.z))){bd=d;best={t,ti,l,priority}}});if(best)o.use={kind:'task',...best,label:(me.role==='traitor'?'（ふり）':'')+TD[best.t.d].name+'（'+best.l.room+'）'}}
  if(!o.use&&me.alive&&!G.field){
@@ -1621,12 +1750,12 @@ function localUpdate(dt){const me=P();
  const guided=walking&&assistedMove(me,dt,sp);
  const vx=guided?guided.x:(fx*iz+rx*ix)*sp*dt,vz=guided?guided.z:(fz*iz+rz*ix)*sp*dt;
  const beforeX=me.x,beforeZ=me.z;me.moving=!!(vx||vz);
- if(vx||vz){if(!me.alive){me.x=clamp(me.x+vx,0,W);me.z=clamp(me.z+vz,0,H)}else if(canStand(me.x+vx,me.z+vz))me.x+=vx,me.z+=vz;else if(canStand(me.x+vx,me.z))me.x+=vx;else if(canStand(me.x,me.z+vz))me.z+=vz;
+ if(vx||vz){if(!me.alive){me.x=clamp(me.x+vx,0,W);me.z=clamp(me.z+vz,0,H)}else slideBody(me,vx,vz);
   const traveled=Math.hypot(me.x-beforeX,me.z-beforeZ);
   if(G.field)G.field.distance+=traveled;
   const stride=guided?traveled/sp:dt*il;
   me.walk+=Math.min(dt,stride);if(me.alive){G.stepT=(G.stepT||0)-stride;if(G.stepT<=0){G.stepT=.42;[0,5,9].includes(rid[Math.floor(me.z)*W+Math.floor(me.x)])?SND.soft():SND.step()}}}
- if(MODE==='client'){Net.posT-=dt;if(Net.posT<=0){Net.posT=1/15;csend({t:'pos',x:+me.x.toFixed(2),z:+me.z.toFixed(2),yaw:+me.yaw.toFixed(2),mv:me.moving?1:0})}
+ if(MODE==='client'){Net.posT-=dt;if(Net.posT<=0){Net.posT=1/15;csend({t:'pos',x:me.x,z:me.z,yaw:+me.yaw.toFixed(2),mv:me.moving?1:0})}
   for(const e of G.ents){if(e.i===ME)continue;const k=Math.min(1,dt*12);e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k;let dy=e.tyaw-e.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));e.yaw+=dy*k;if(e.moving)e.walk+=dt}
 }
  NEAR=scanNear();
@@ -1784,7 +1913,11 @@ function updHUD(dt){const me=P();if(!me||!G.started)return;hudT-=dt;const tr=me.
  const allow=(G.field||S.guide)&&me.inVent==null&&!VIEW.cams&&!VM&&!G.over&&!MG.cur;
  if(allow&&G.sab&&me.role==='crew'&&me.alive){
   const sab=SABS[G.sab.kind];
-  sab.panels.forEach(([x,z],i)=>{if(!G.sab.fixed[i])options.push({id:G.sab.kind+i,x,z,label:'修理 '+sab.name,fix:true})})
+  sab.panels.forEach((p,i)=>{
+   if(G.sab.fixed[i])return;
+   const {u,v}=repairBases.get(p);
+   options.push({id:G.sab.kind+i,x:p[0],z:p[1],screen:{x:u,z:v},label:'修理 '+sab.name,fix:true})
+  })
  }
  if(allow&&!options.length&&!(commsOut()&&me.alive)){
   me.tasks.forEach((t,i)=>{
@@ -1922,7 +2055,7 @@ function syncMeshes(dt){const me=P();const t=now();
  }
  ventM.forEach((m,i)=>m.material.color.setHex(me.role==='traitor'&&me.alive&&RU.vents&&S.hl&&NEAR.vent&&NEAR.vent.i===i?0x8a3040:0x4a5268));
  const s=G.sab;Object.entries(panelM).forEach(([k,arr])=>arr.forEach((m,i)=>{const on=s&&s.kind===k&&!s.fixed[i];m.material.userData.light(0xff572c,on&&S.hl?1+pulse:0);
-  m.material.emissive.setHex(on?0xf43810:0)}));
+  m.material.color.setHex(on?0xff9a42:0x94aec6);m.material.emissive.setHex(on?0x731900:0)}));
  if(transitMat)transitMat.color.setScalar(stage.gates&&commsOut() ? .16 : S.anim&&!motionPref.matches ? .84+.16*Math.sin(t*4) : 1);
  camM.forEach(m=>m.material.color.setHex(G.camsOn&&(t*2%1<.5)?0xff2030:0x330000))}
 const drawTitle=titleStage(R),motionPref=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1931,7 +2064,7 @@ function render(dt){
  syncResolution(isOn('#title'));if(isOn('#school'))return;if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
  if(me&&(G.started||VM)){vis=visionOf(me);let cy=me.inVent!=null?.45:1.45;cy+=Math.sin(me.walk*9)*.035*S.bob*(me.inVent==null&&me.moving?1:0);
   cam.rotation.set(me.pitch,me.yaw+Math.PI,0);let cx=me.x,cz=me.z;
-  if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
+  if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&canStand(me.x-fx*(d+.3),me.z-fz*(d+.3),.14))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
   const s=G.shake*.12*S.shake;cam.position.set(cx+rnd(-s,s),cy+rnd(-s,s),cz+rnd(-s,s));syncMeshes(dt);focusMarker(cam,route.state.target,route.state.points.length,me,vis,CON,los)}
  else{const t=now()/9;cam.position.set(BTN[0]+Math.sin(t)*5,1.7,BTN[1]+Math.cos(t)*3.2);cam.rotation.set(-.05,t*1.4+Math.PI,0);vis=18}
  updateObservatory(!S.anim||motionPref.matches?0:now(),lightsOut());decks.tick(cam.position,(!S.anim||motionPref.matches)?0:now(),lightsOut(),VIEW.cams,me,route);updParts(dt);

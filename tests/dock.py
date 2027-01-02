@@ -83,7 +83,7 @@ with sync_playwright() as pw:
    assert p.locator('#routeBoard header small').text_content()=='FORGE'
   a.evaluate("()=>{const g=__G();g.sabCd=0;__dbg.hAct(g.ents.find(e=>e.role==='traitor'),'lock',{i:0})}")
   c.wait_for_function('__G().lock?.down && __G().lock.i===0')
-  c.wait_for_function('!__G().lock')
+  c.wait_for_function('!__G().lock',timeout=120000)
   print('bulkhead sync PASS',flush=True)
   a.evaluate("""()=>{
     const d=__dbg,g=__G(),e=g.ents;

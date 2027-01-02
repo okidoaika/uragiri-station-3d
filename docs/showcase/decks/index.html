@@ -1,0 +1,54 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPACE SPY | 船内の点検記録</title>
+<style>
+*{box-sizing:border-box}body{background:#111218;color:#f6f5ef;font:15px/1.65 system-ui;margin:0 auto;padding:20px 14px 56px;max-width:900px}
+header,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+a,b,strong{color:#c2ff27}header strong{font:italic 1000 22px system-ui}h1{font-size:clamp(24px,4vw,34px);margin-bottom:0}h2{font-size:20px}
+nav{justify-content:start;margin:18px 0}button{cursor:pointer;background:#272932;color:white;border:1px solid #595a64;border-radius:28px;padding:10px 13px;font:800 14px system-ui}
+[aria-pressed=true]{background:#c2ff27;color:#121319}img{width:100%;display:block;border-radius:12px;background:#23262e}figure{margin:0}figcaption{padding:5px 2px 12px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr));gap:12px}
+#pair img,main img{aspect-ratio:760/428}#pair{position:relative}#pair strong{position:absolute;left:12px;top:12px;background:#111218;padding:4px 12px;border-radius:24px}small{color:#bebfc8}
+@media(max-width:490px){button{font-size:13px;padding:9px}nav{gap:4px}}
+</style>
+<header><strong>SPACE SPY　/　0.25</strong><a href="../routes.html">経路の比較</a><a href="../../">ゲームへ</a></header>
+<h1>船内設備と足元の点検</h1>
+<p>管理室では端末を展示から離し、原子炉では修理パネルに台座を追加しました。通常端末40台と修理端末6台には、操作するための立ち位置をそれぞれ確保しています。</p>
+<nav id="examples"></nav>
+<figure id="pair"><img id="detail" alt="設備の比較"><strong id="state"></strong></figure>
+<nav id="switcher"></nav>
+<small>撮影は各版の設備の正面から。展示を動かした部屋ではカメラも移動しています。</small>
+<h2>3マップの全42室</h2>
+<nav id="stages"></nav><main id="rooms"></main>
+<h2>ロビーと縦画面</h2>
+<main><figure><img src="dock.jpg" loading="lazy" alt="ロビー"><figcaption>ロビーのカウンター前</figcaption></figure>
+<figure><img src="mobile.jpg" loading="lazy" alt="縦画面の管理室" style="aspect-ratio:390/844;max-width:270px"><figcaption>紅蓮採掘場　縦画面の描画確認</figcaption></figure></main>
+<h2>当たり判定の確認</h2>
+<p>3マップで正面からの接触 <b>1,910件</b>、斜めに角を横切る移動 <b>788件</b>、各室から端末・ベント・カメラまでの経路 <b>7,644件</b> を検証。経路には各隔壁を単独で閉じた場合も含みます。</p>
+<small>画像は操作表示を隠したブラウザ描画です。縦画面は390×844のエミュレーションです。数値は移動処理と経路探索の自動試験で、実機でのプレイ回数には含めていません。</small>
+<script>
+const names=['展望デッキ','武器庫','上部エンジン','原子炉','セキュリティ','医務室','電気室','下部エンジン','倉庫','管理室','通信室','酸素','ナビ','シールド'];
+const sites=['orbit','frost','forge'],examples=[9,3,6,11];
+let stage=0,example=0,old=0;
+function options(id,items,fn){
+ const el=document.getElementById(id);
+ items.forEach((label,i)=>{
+  const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>{for(const c of el.children)c.setAttribute('aria-pressed',c===b);fn(i)};
+  el.append(b)
+ });
+ el.firstChild.click()
+}
+function compare(){
+ document.getElementById('state').textContent=old?'調整前':'調整後';
+ document.getElementById('detail').src=(old?'before-':'')+sites[stage]+examples[example]+'.jpg'
+}
+options('examples',examples.map(i=>names[i]),i=>{example=i;compare()});
+options('switcher',['調整後','調整前'],i=>{old=i;compare()});
+options('stages',['軌道ステーション','白夜観測所','紅蓮採掘場'],i=>{
+ stage=i;compare();
+ document.getElementById('rooms').innerHTML=names.map((n,j)=>{
+  const url=sites[i]+j+'.jpg';
+  return '<figure><a href="'+url+'"><img src="'+url+'" loading="lazy" alt="'+n+'"></a><figcaption>'+String(j+1).padStart(2,'0')+'　'+n+'</figcaption></figure>'
+ }).join('')
+})
+</script></html>
