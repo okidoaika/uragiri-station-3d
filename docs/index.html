@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.18</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.19</footer>
  <dialog id="atlas" aria-labelledby="atlasHeading"><header><h2 id="atlasHeading">マップ選択</h2><button aria-label="閉じる" id="atlasClose">&#xe106;</button></header><div id="routes"></div></dialog>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
@@ -487,16 +487,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<link rel="stylesheet" href="motion.css?v=18">
+<link rel="stylesheet" href="motion.css?v=19">
 <link rel="stylesheet" href="navigation.css?v=18">
-<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=18"><script src="practice-icons.js?v=18"></script><script src="terminals.js?v=18"></script>
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=19"><script src="practice-icons.js?v=19"></script><script src="terminals.js?v=18"></script>
 <link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=8">
-<script src="practice-icons.js?v=18"></script><script src="field.js?v=18"></script>
-<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=18"></script>
-<script src="hangar.js?v=15"></script><script src="look.js?v=15"></script>
+<script src="field.js?v=18"></script>
+<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=19"></script>
+<script src="kit/models.js?v=19"></script><script src="kit.js?v=19"></script><script src="hangar.js?v=19"></script><script src="look.js?v=19"></script>
 <script>
 {
 const VER=8;
+for(const [id,icon] of [['bSolo','solo'],['online','online'],['bPractice','training']]){
+ document.querySelector('#'+id+' svg').outerHTML=practiceIcon(icon)
+}
 const PAGES_URL='https://space-spy.largemap33.chatgpt.site/';
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
@@ -634,6 +637,7 @@ function hull(floor){
  }
  for(let x of [11,w-14])for(let y of [12,h-14])rect(x,y,4,4,'#777b83');
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ finishPlate(canvas,tex,floor);
  return new THREE.MeshLambertMaterial({map:tex});
 }
 function build(){
@@ -673,7 +677,8 @@ function addCon(x,z,kind,type){const k=x+','+z;if(CON[k])return CON[k];const r=r
  if(!inkMaps.has(glyph))inkMaps.set(glyph,displayInk(glyph));
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.58,.36),new THREE.MeshBasicMaterial({color:0x2a5a80,map:inkMaps.get(glyph)}));scr.position.set(0,1.13,.11);scr.rotation.x=-.66;g.add(scr);
  const frame=new THREE.Mesh(conFrame,conBlack);frame.rotation.x=-.66;frame.position.set(0,1.08,.05);g.add(frame);
- const face=new THREE.Mesh(conFace,conBlack);face.position.set(0,.49,.231);g.add(face);
+ kitPart(g,'console',0,.47,.12,.57,.72,.37,stage.light).rotation.y=Math.PI;
+ kitPart(g,'containers_B',0,.11,0,.68,.22,.59,stage.light);
  const line=new THREE.Mesh(conTrim,new THREE.MeshBasicMaterial());line.position.set(0,.64,.26);g.add(line);
  g.position.set(x,0,z);g.rotation.y=Math.atan2(dx,dz);shell.add(g);return CON[k]={x,z,base,line,sx:x+dx/d*.9,sz:z+dz/d*.9,scr,kind}}
 function loadStage(id){

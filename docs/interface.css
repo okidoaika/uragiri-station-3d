@@ -204,3 +204,15 @@ html:not([data-still]) #orbit .planet{transition:background-color .26s ease-out}
 #sitePick small{font-weight:700}
 @media(min-width:365px){#title .mast #sitePick{font-size:clamp(13px,3vw,16px)}#title #sitePick small{font-size:clamp(10px,2vw,12px)}}
 @media(min-width:471px) and (max-width:590px){#title .mast{gap:4px}#title .mast #sitePick{padding-inline:8px}}
+/* Tint the highlights from Kenney's UI Pack with the existing department inks. */
+#hub .decal,.schoolBoard #courseTabs button span,.machine[data-unit] header svg,#score svg{
+ color:#131620}
+#hub .decal,.schoolBoard #courseTabs button span,.machine[data-unit] header svg{
+ background-image:url(kit/square.png);background-size:100% 100%;background-blend-mode:multiply}
+#title .play>svg{position:relative;z-index:1;fill:none;stroke:currentColor;stroke-width:2.55;flex-shrink:0}
+#launch .play svg g{animation:none}
+#title #bSolo>svg{stroke-width:3.2;stroke:#101115}
+#title #bSolo,#title #bPractice,.btn.pri,#hub #run>b{
+ background-image:url(kit/rectangle.png);background-blend-mode:multiply;background-size:100% 100%}
+#hud .ab:not(.no),#routeClose,#atlasClose{
+ background-image:url(kit/round.png);background-blend-mode:multiply;background-size:100% 100%}

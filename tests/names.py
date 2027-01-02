@@ -5,10 +5,10 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     page = browser.new_page()
-    for f in ['lib/three.min.js','hangar.js','look.js']:
+    for f in ['lib/three.min.js','kit/models.js','kit.js','hangar.js','look.js']:
         page.add_script_tag(path='docs/'+f)
-    page.add_script_tag(content=next(line for line in Path('docs/index.html').read_text().splitlines()
-                                     if line.startswith('function makeLabel(')))
+    html=Path('docs/index.html').read_text()
+    page.add_script_tag(content=html[html.index('function makeLabel('):html.index('// Shared panel texture')])
     print(page.evaluate("""()=>{
       const lobby=new THREE.OrthographicCamera(-6,6,3.32,-3.32,.1,60);
       lobby.position.set(0,11,13);lobby.lookAt(0,1,0);

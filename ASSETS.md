@@ -1,0 +1,36 @@
+# SPACE SPY 0.19 素材台帳
+
+配布先はゲームと公開ソースの両方。素材単体の再配布や抽出に制限がある [Fab Standard License](https://www.fab.com/eula) の商品は今回使っていない。実行時には加工済みファイルだけを自サイトから読む。
+
+| 入力 | 作者・利用条件 | ゲームで使う部分と変更 |
+|---|---|---|
+| [RobotExpressive.glb](https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb) → bot.glb | Tomás Laulhé (Quaternius) / Don McCurdy [CC0](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive) | 頭・胴・左右の肩、腕、手、腿、すね、足の14メッシュを分離。表情部分を外し、横幅と頭身、胴のテーパー、手足の軸を変更。独自の発光バイザー、装備30種、歩行と呼吸の関節に接続 |
+| [Space Kit](https://opengameart.org/content/space-kit) [zip](https://opengameart.org/sites/default/files/space-kit-1.0.zip) → spacefiles | Kenney CC0 | 操作卓、船、パラボラ、配管などを部屋の識別色と共通の塗装に変換 |
+| [Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/tree/6dfbcac9927d06283752c4defd4882cfe0d29666) → kayfiles | Kay Lousberg CC0 | 外装・荷物・照明・着陸船を格納庫や設備へ。コンテナを縮小して無線機、背負い装備、靴底へ転用 |
+| [UI Pack](https://opengameart.org/content/ui-pack) [zip](https://opengameart.org/sites/default/files/kenney_ui-pack.zip) → uifiles | Kenney CC0 | ボタン3形状の反射と縁を既存のインク色で乗算合成 |
+| [metal_plate](https://polyhaven.com/a/metal_plate) → plate.jpg / [blue_metal_plate](https://polyhaven.com/a/blue_metal_plate) → blue.jpg | Poly Haven [CC0](https://polyhaven.com/license) | Diffuse 1K JPG を384pxグレースケールWebPへ。床34%、壁19%の濃度で擦れを合成 |
+| [lucide-static 0.468.0](https://registry.npmjs.org/lucide-static/-/lucide-static-0.468.0.tgz) → package | [ISC / MIT 同梱](docs/kit/lucide-LICENSE.txt) | 練習29種とメインメニュー3種。線幅と余白を調整してローカルSVG化 |
+
+ロゴ・帽子・視線・動作・案内サインとマップ構造は独自制作。既存の書体は [lib](docs/lib) の各ライセンス、既存の効果音については [試聴と出典](docs/se/index.html) も参照。
+
+## 再生成
+
+上表の入力ファイルと各展開先を一つのディレクトリに置く。Python 3.10 以降、NumPy、Pillow、ImageMagick の convert、Python Playwright と Chromium を使用する。リポジトリのルートから以下を実行する。
+
+```sh
+python tools/kit.py /path/to/sources
+python tests/gear.py
+python tests/names.py
+```
+
+三角形ごとに座標9バイトと塗装番号1バイトを格納し、実行時に色ごとにジオメトリを共有する。素材の更新時は下記入力の SHA-256 とライセンスを再確認する。
+
+```
+047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319  bot.glb
+9b96df4925fffb1b460d6479766fb977b604d391a7d7f4f074beab1cc9104512  space.zip
+b6b384378f38f60fbfb0bb187b71387885261dd67beba4ccfcc4a681d820a6e8  kay.zip
+a8a14a234911eb648c062622915c93e79e94e97cb7f9f375a70f6617f1174318  ui.zip
+d87c47325f0b2ac3ad2d6f056889da32b8f1216eafe4ed6534bc02786effe8cc  lucide
+a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750  blue.jpg
+c6b6739eac2c75ccc898e753d7833df24eafbdb9aa92fb6eabfb92abd1a680a5  plate.jpg
+```

@@ -87,6 +87,7 @@ function buildDecks(scene,rooms,cell,offsets,stage){
    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
    m.position.set(X,Y,Z);root.add(m);return m
   }
+  const prop=(name,x,y,z,w,h,d)=>kitPart(root,name,x,y,z,w,h,d,color);
   const tint='#'+color.toString(16).padStart(6,'0');
   box(0,1.27,.14,4.84,2.5,.12,ink);
   box(0,.1,.29,4.54,.075,.1,color,true);
@@ -259,8 +260,8 @@ function buildDecks(scene,rooms,cell,offsets,stage){
     [-.37,1.594,.78,.54],[.78,.423,1.14,.51],[.69,.955,.96,.526],[1.78,.773,.8,1.22]];
    for(const [n,[x,y,w,h]] of loads.entries()){
     const z=.327+.024*(n%3);
-    box(x,y,z,w,h,.258,ink);
-    const lid=panel(x,y,z+.131,w-.03,h-.03,(c,W,H)=>{
+    prop(n%2?'cargo_A':'cargo_B_packed',x,y,z,w,h,.31);
+    const lid=panel(x,y,z+.158,w*.68,h*.64,(c,W,H)=>{
      c.scale(W/360,H/300);
      c.fillStyle=['#ad5424','#ec9745','#335673','#617785','#d79e57','#e2732c','#264864'][n];
      c.fillRect(0,0,360,300);
@@ -509,6 +510,35 @@ function buildDecks(scene,rooms,cell,offsets,stage){
     band.rotation.x=Math.PI/2;
     moving.push(t=>band.position.z=.5+3.2*drive(t,.46,side<0?.18:0))
    }
+  }
+  // A different silhouette at each station. The aisle-side signs and task hitboxes stay clear.
+  if(kind==='space'||kind==='map'){
+   const vehicle=prop(kind==='space'?'spaceCraft5':'basemodule_E',1.17,.95,.64,1.24,.61,.64);
+   vehicle.rotation.x=.41;
+   moving.push(t=>{vehicle.position.y=1+.057*Math.sin(t*1.6);vehicle.rotation.y=.43*Math.sin(t*.55)})
+  }else if(kind==='wave'){
+   const antenna=prop('satelliteDish',.92,1.14,.69,1.47,1.23,.58);
+   moving.push(t=>antenna.rotation.y=.46*Math.sin(t*.85))
+  }else if(kind==='core'){
+   const unit=prop(stage===STAGES.forge?'drill_structure':'drill_structure_drill_module',0,1.02,.57,1.21,1.52,.49);
+   moving.push(t=>unit.position.y=1.055+.074*Math.sin(t*1.8))
+  }else if(kind==='shield'){
+   const brace=prop('portal',0,1.11,.54,1.95,1.82,.33);
+   moving.push(t=>brace.rotation.z=.12*Math.sin(t))
+  }else if(kind==='cams'){
+   prop('roofmodule_solarpanels',0,.195,.52,2.53,.27,.47)
+  }else if(kind==='cargo'){
+   prop('cargo_A_stacked',1.44,.46,.61,1.16,.88,.5)
+  }else if(kind==='rack'){
+   prop('containers_B',0,.209,.508,3.72,.26,.38)
+  }else if(kind==='grid'){
+   prop('solarpanel',0,1.884,.42,2.76,.269,.24)
+  }
+  for(const side of [-1,1]){
+   if(kind==='fan'||kind==='jets')prop('pipeSplit',side*1.99,1.11,.37,.4,1.66,.32);
+   if(kind==='fan')prop('metalStructureCross',side*1.43,1.09,.32,.54,1.68,.27);
+   if(kind==='med')prop('barrelLarge',side*1.78,.31,.45,.54,.53,.43);
+   if(kind==='plants')prop('rocksOre',side*1.19,.32,.52,1.58,.44,.46)
   }
   const batch=new THREE.InstancedMesh(geo.orb,mat(white,true),studs.length);
   const tmp=new THREE.Object3D();tmp.scale.setScalar(.046);

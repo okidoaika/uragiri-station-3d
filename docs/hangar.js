@@ -27,11 +27,14 @@ function hangar(canvas,label,send){
   panel(0,.01,s*2.73,10.6,.02,.036,0xb8e9ed);
   panel(s*5.24,.01,0,.04,.02,5.46,0xb8e9ed);
   for(let j=-2;j<=2;j++){
-   panel(5.87*s,.27,j*1.08,.98,.56,1,0x86501e);
-   panel(5.87*s,.57,j*1.08,.82,.05,.78,0xf59836);
-   panel(5.87*s,.61,j*1.08,.18,.035,.78,0x15192a)
+   kitPart(world,j%2?'cargo_A':'cargo_B_packed',5.87*s,.33,j*1.08,.98,.68,.98,j%2?0xff782b:0xb9ec42)
   }
  }
+ for(const side of [-1,1]){
+  kitPart(world,'lights',side*4.64,1.19,-2.92,.83,2.38,.61);
+  kitPart(world,'basemodule_E',side*3.36,1.03,-3.02,1.7,1.74,.46,0xff7732);
+ }
+ kitPart(world,'spaceCraft5',0,1.35,-3.01,3.31,1.29,.55,0xc0ff38).rotation.x=.39;
  for(const r of [1.93,2.07]){
   const ring=new THREE.Mesh(new THREE.RingGeometry(r,r+.05,64),new THREE.MeshBasicMaterial({color:0x9cacc9}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.012;world.add(ring)
