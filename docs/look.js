@@ -76,8 +76,17 @@ function podModel(color,variant){
  const armor=suitPaint(0xffffff);armor.vertexColors=true;
  const mount=(root,id,x,y,z,w,h,d)=>kitPart(root,id,x,y,z,w,h,d,color,armor);
  const body=kitPart(g,'PilotTorso',0,.664,0,.798,.78,.58,0xffffff,torsoPaint);
- mount(g,'cargo_B_packed',0,.691,-.353,.597,.663,.319);
- mount(g,'containers_B',0,.709,-.494,.477,.099,.46).rotation.x=Math.PI/2;
+ fixture('flight-pack',g,armor,({kit,panel,arc})=>{
+  panel(enamelInk,0,.67,-.316,.575,.55,.188);
+  kit('battery',amber,0,.676,-.424,.43,.212,.47,0,Math.PI/2);
+  for(const side of [-1,1]){
+   panel(alloy,side*.25,.676,-.39,.079,.391,.16);
+   arc(amber,[[side*.235,.834,-.4],[side*.285,.833,-.49],[side*.28,.64,-.51],[side*.22,.568,-.49]],.018);
+   panel(enamelInk,side*.193,.524,-.477,.063,.13,.1);
+  }
+  panel(enamelInk,0,.692,-.53,.258,.146,.04);
+  for(let i=-1;i<=1;i++)panel(i?pearl:amber,.062*i,.692,-.555,.041,.089,.014,-.36)
+ });
  shell(g,'belt',dark,0,.445,0,.735,.13,.596,visor);
  part(g,'box',metal,0,.45,.299,.11,.071,.028);
  part(g,'box',dark,0,.679,.282,.042,.36,.041);
@@ -96,8 +105,6 @@ function podModel(color,variant){
  part(g,'box',brass,-.175,.588,.336,.13,.042,.016);
  part(g,'box',dark,.16,.58,.287,.15,.085,.045);
  for(let k=0;k<3;k++)part(g,'box',metal,.12+k*.04,.583,.314,.014,.043,.01).rotation.z=-.35;
- shell(g,'cuff',dark,0,.67,-.52,.32,.29,.056,visor);
- for(let k=-1;k<=1;k++)part(g,'box',k?metal:brass,0,.67+k*.059,-.55,.21,.026,.015);
  for(const s of [-1,1]){
   const eye=part(head,'round',led,s*.149,-.034,.521,.077,.173,.029);
   eye.rotation.z=-s*.18;eyes.push(eye);
@@ -136,7 +143,11 @@ function podModel(color,variant){
   const boot=new THREE.Group();boot.position.set(.181*s,.13,.04);g.add(boot);feet.push(boot);
   mount(boot,'PilotLowerLeg'+side,0,.075,-.052,.262,.239,.271);
   mount(boot,'PilotFoot'+side,0,-.023,.037,.318,.182,.452);
-  mount(boot,'cargo_B_packed',0,-.092,.035,.33,.074,.465);
+  fixture('sole',boot,armor,({panel})=>{
+   panel(enamelInk,0,-.081,.035,.331,.067,.464);
+   panel(alloy,0,-.046,.244,.225,.056,.048);
+   for(let i=0;i<5;i++)panel(0x343345,0,-.116,i*.09-.143,.309,.026,.064)
+  });
   part(boot,'box',metal,0,.055,.178,.155,.037,.041).rotation.x=-.54;
   part(boot,'box',brass,s*.148,.003,-.041,.037,.06,.091)
  }
@@ -146,267 +157,9 @@ function podModel(color,variant){
  // Each accessory is attached to the head joint. Share primitives between suits.
  const gear=new THREE.Group();head.add(gear);
  const flex=[1,5,12,15,16,17,19,28,29].includes(variant);
- const gold=0xffb035,ivory=0xfff2ce,red=0xff404e,mint=0x52dc80,sky=0x58ceff,pink=0xff759d;
- const palette=new Map([["armor",armor],["brass",brass],["metal",metal],["lens",lens]]),rotors=[];
- function add(kind,col,x,y,z,w,h,d,rz=0,parent=gear){
-  if(typeof col==='number'){
-   if(!palette.has(col))palette.set(col,suitPaint(col));
-   col=palette.get(col)
-  }
-  if(!suitParts.has(kind)&&kind==='disc')suitParts.set(kind,new THREE.CylinderGeometry(.5,.5,1,24));
-  if(!suitParts.has(kind)&&kind==='hoop')suitParts.set(kind,new THREE.TorusGeometry(.46,.04,7,32));
-  const a=part(parent,kind,col,x,y,z,w,h,d);a.rotation.z=rz;return a
- }
- const ball=(...args)=>add('round',...args),plate=(...args)=>add('disc',...args);
- const pair=f=>[-1,1].forEach(f);
- function brim(col,size=1.1){plate(col,0,.338,0,size,.06,size*.96)}
- function eyesOn(y,z){pair(s=>ball(dark,s*.079,y,z,.047,.061,.036))}
- // Bevelled silhouettes and cutouts for equipment that reads at icon scale.
- function cut(key,outline,col,x,y,z,w,h,d,angle=0){
-  if(!suitParts.has(key)){
-   const shape=new THREE.Shape(outline.map(([a,b])=>new THREE.Vector2(a,b)));
-   const mesh=new THREE.ExtrudeGeometry(shape,{depth:.78,bevelEnabled:true,bevelSegments:2,bevelThickness:.11,bevelSize:.045});
-   mesh.center();suitParts.set(key,mesh)
-  }
-  return add(key,col,x,y,z,w,h,d,angle)
- }
- const tooth=[[-.49,-.4],[-.32,.1],[-.12,.44],[0,.49],[.12,.44],[.32,.1],[.49,-.4],[.31,-.48],[-.31,-.48]];
- const tab=[[-.5,-.35],[-.38,.29],[-.2,.47],[.17,.47],[.41,.3],[.5,-.35],[.26,-.46],[-.29,-.46]];
- const star=[0,1,2,3,4,5,6,7,8,9].map(i=>[Math.sin(i*.2*Math.PI)*(i%2?.23:.47),Math.cos(i*.2*Math.PI)*(i%2?.23:.47)]);
- function brooch(x,y,z,size,col=gold){
-  ball(dark,x,y,z,size,size,size*.32);
-  cut('pinStar',star,col,x,y,z+size*.17,size*.77,size*.77,.022)
- }
- function band(col,y,width,height,depth){
-  plate(dark,0,y-.017,0,width+.014,height+.024,depth+.014);
-  plate(col,0,y,0,width,height,depth)
- }
- function clasp(x,y,z,w=.17){
-  add('box',dark,x,y,z,w,.095,.038);
-  for(let i=-1;i<=1;i++)add('box',i===1?gold:ivory,x+i*w*.24,y,z+.022,w*.13,.051,.014,-.33)
- }
- function stem(width=.37){
-  band(0x737989,.42,width,.054,width);
-  plate(dark,0,.462,0,width*.71,.039,width*.71)
- }
- switch(variant){
-  case 0:
-   pair(s=>{
-    const a=-s*.31;
-    cut('tooth',tooth,dark,s*.308,.426,0,.308,.455,.194,a);
-    cut('tooth',tooth,mat,s*.308,.428,.073,.253,.392,.113,a);
-    cut('tooth',tooth,dark,s*.303,.419,.13,.151,.251,.035,a);
-    cut('tooth',tooth,brass,s*.296,.4,.15,.095,.163,.021,a);
-    add('box',metal,s*.403,.34,.11,.084,.039,.078,a)
-   });break;
-  case 1:
-   band(0x565c75,.357,.63,.068,.647);
-   pair(s=>{add('box',dark,.337*s,.42,0,.095,.207,.116,-s*.27);ball(brass,.355*s,.486,0,.09,.09,.09)});
-   add('box',dark,.395,.635,0,.029,.34,.029,-.21);
-   ball(dark,.427,.8,0,.175,.175,.175);ball(led,.43,.811,.02,.141,.14,.14);
-   add('hoop',brass,.427,.81,0,.211,.211,.66).rotation.x=1.18;break;
-  case 2:
-   ball(0x202238,0,.358,0,1.01,.501,.929);
-   ball(mat,0,.398,0,.971,.451,.899);
-   ball(dark,0,.297,.322,1.023,.083,.674).rotation.x=.125;
-   ball(mat,0,.32,.326,.991,.066,.648).rotation.x=.125;
-   ball(brass,0,.624,0,.104,.059,.104);
-   pair(s=>ball(dark,s*.307,.474,.31,.05,.046,.04));
-   brooch(0,.455,.435,.195);break;
-  case 3:
-   pair(s=>{ball(dark,s*.353,.401,0,.387,.37,.223);
-    ball(mat,s*.353,.41,.039,.319,.316,.21);
-    ball(0xff9f94,s*.353,.414,.116,.215,.206,.076);
-    ball(ivory,s*.353-.052,.46,.152,.042,.04,.014)});
-   clasp(0,.345,.352);break;
-  case 4:
-   ball(mat,0,.365,0,.968,.68,.931);
-   band(mat,.343,1.037,.17,.982);
-   for(let j=0;j<20;j++){
-    const a=j*Math.PI/10;
-    ball(mat,.509*Math.sin(a),.344,.483*Math.cos(a),.049,.152,.047)
-   }
-   clasp(.018,.344,.508,.24);ball(ivory,0,.718,0,.235,.229,.22);break;
-  case 5:
-   pair(s=>{
-    const a=-s*(s>0?.21:.34);
-    cut('tab',tab,dark,.313*s,.557,0,.198,.652,.155,a);
-    cut('tab',tab,mat,.32*s,.594,.059,.15,.487,.079,a);
-    cut('tab',tab,led,.323*s,.612,.102,.064,.315,.018,a);
-    ball(dark,.241*s,.353,.036,.235,.184,.207);ball(brass,.241*s,.365,.125,.086,.079,.037)
-   });break;
 
-  case 6:
-   plate(gold,0,.411,0,.74,.15,.74);
-   for(let j=0;j<7;j++){
-    const a=j*Math.PI*2/7;
-    add('ear',gold,.299*Math.sin(a),.54,.299*Math.cos(a),.22,.27,.2);
-    ball(ivory,.299*Math.sin(a),.66,.299*Math.cos(a),.064,.064,.064)
-   }
-   add('box',red,0,.43,.382,.096,.096,.04,.785);break;
-  case 7:
-   brim(dark);plate(dark,0,.56,0,.67,.45,.67);plate(red,0,.426,0,.69,.092,.69);plate(dark,0,.79,0,.74,.04,.74);break;
-  case 8:
-   brim(0x602db3,1.24);add('ear',0x522991,-.043,.58,0,.85,.69,.85,.23);
-   plate(gold,0,.4,0,.75,.058,.75);ball(gold,-.147,.873,0,.11,.11,.11);break;
-  case 9:
-   ball(red,-.07,.374,0,.99,.307,.84,.24);plate(dark,0,.3,0,.78,.065,.79);
-   ball(ivory,.213,.397,.35,.112,.11,.05);break;
-  case 10:
-   plate(ivory,0,.45,0,.74,.26,.71);
-   for(let j=-1;j<2;j++)ball(ivory,j*.27,.635-.05*Math.abs(j),0,.49,.46,.7);break;
-  case 11:
-   brim(0xe6a83a,1.35);ball(0xffcb6c,0,.4,0,.81,.52,.8);plate(red,0,.422,0,.819,.084,.82);break;
-  case 12:
-   add('box',mint,0,.565,0,.05,.34,.05);
-   pair(s=>ball(s>0?mint:0xc0fb43,s*.16,.7,0,.41,.16,.22,s*.49));break;
-  case 13:
-   for(let j=-2;j<=2;j++){
-    const x=j*.19,y=.49-j*j*.054,z=.33-j*j*.041;
-    for(let k=0;k<5;k++)ball(j%2?pink:ivory,x+.088*Math.sin(k*1.257),y+.088*Math.cos(k*1.257),z,.115,.115,.1);
-    ball(gold,x,y,z+.057,.125,.125,.079)
-   }break;
-  case 14:
-   plate(ivory,0,.436,0,.52,.18,.5);ball(red,0,.617,0,1.13,.49,.97);
-   for(let j=-1;j<=1;j++)ball(ivory,j*.279,.703,.426-Math.abs(j)*.063,.161,.146,.061);break;
-  case 15:
-   plate(0xd47c4a,0,.452,0,.55,.147,.47);ball(mint,0,.677,0,.266,.55,.266);
-   pair(s=>{ball(mint,.154*s,.616,0,.25,.1,.11);ball(mint,.237*s,.687,0,.107,.23,.12)});
-   ball(pink,.099,.9,0,.15,.15,.15);break;
-  case 16:
-   ball(gold,0,.619,0,.52,.496,.51);eyesOn(.65,.242);ball(0xff7026,0,.562,.255,.15,.085,.101);
-   pair(s=>ball(ivory,s*.237,.554,0,.141,.153,.22));break;
-  case 17:
-   ball(0xff7830,.06,.614,0,.68,.356,.41);ball(ivory,.22,.665,.177,.108,.108,.066);ball(dark,.22,.665,.211,.055,.055,.036);
-   pair(s=>ball(red,-.31,.604+s*.078,0,.32,.14,.169,-s*.51));add('ear',red,0,.79,0,.23,.157,.16);break;
-  case 18:{
-   plate(dark,0,.568,0,.06,.31,.06);
-   const rotor=new THREE.Group();gear.add(rotor);rotor.position.y=.737;rotors.push(rotor);
-   pair(s=>add('round',s>0?red:sky,s*.26,0,0,.57,.061,.21,0,rotor));ball(gold,0,.764,0,.14,.14,.14);break}
-  case 19:
-   ball(0xa294ff,0,.654,0,.52,.52,.52);add('hoop',gold,0,.66,0,1,.94,1,.32).rotation.x=1.21;break;
-  case 20:
-   plate(dark,0,.515,0,.107,.28,.1);ball(ivory,0,.665,0,.717,.12,.54,.52);
-   add('box',dark,-.056,.752,0,.033,.26,.033,.52);ball(red,-.12,.87,0,.109,.11,.11);break;
-  case 21:
-   brim(gold,.999);ball(gold,0,.35,0,.914,.585,.864);
-   add('box',0xffce47,0,.535,0,.123,.233,.703);ball(dark,0,.398,.403,.261,.25,.097);ball(led,0,.398,.45,.171,.171,.049);break;
-  case 22:
-   plate(dark,0,.273,0,.944,.106,.899);
-   pair(s=>{ball(dark,s*.215,.301,.35,.421,.328,.189);ball(sky,s*.215,.301,.397,.333,.246,.137);ball(ivory,s*.215-.062,.354,.463,.073,.07,.03)});break;
-  case 23:
-   plate(dark,0,.444,0,.624,.1,.56);ball(red,0,.557,0,.5,.419,.45);plate(0xff8958,0,.533,0,.524,.07,.486);
-   ball(ivory,-.079,.65,.166,.063,.125,.042,-.25);break;
-  case 24:
-   pair(s=>{add('ear',red,.343*s,.412,0,.337,.53,.28,-.55*s);add('ear',dark,.439*s,.629,0,.174,.282,.179,.17*s)});break;
-  case 25:
-   add('hoop',gold,0,.697,0,.841,.851,1.3).rotation.x=1.3;
-   pair(s=>{for(let i=0;i<3;i++)ball(ivory,(.49-i*.046)*s,.21+i*.106,0,.536,.146,.163,s*(.48+i*.19))});break;
-  case 26:
-   for(let j=-2;j<=2;j++)add('ear',j%2?pink:red,0,.586-.035*j*j,j*.168,.251,.495,.282).rotation.x=j*.265;break;
-  case 27:
-   ball(0x7789a1,0,.331,0,.916,.422,.944);brim(gold,.94);
-   pair(s=>{ball(ivory,s*.51,.336,0,.417,.2,.222,s*.331);add('ear',ivory,.657*s,.469,0,.165,.337,.183,-s*.155)});break;
-  case 28:
-   pair(s=>ball(pink,s*.209,.507,.198,.469,.322,.238,s*.355));
-   ball(red,0,.483,.267,.204,.215,.2);break;
-  case 29:
-   ball(ivory,0,.568,0,.441,.376,.427);ball(ivory,0,.808,0,.335,.331,.334);eyesOn(.843,.135);
-   plate(red,0,.686,0,.335,.06,.322);ball(0xff7925,0,.79,.18,.073,.071,.114);break
- }
- // Use the same fittings and ink across the sets, with distinct profile details.
- switch(variant){
-  case 6:
-   plate(dark,0,.361,0,.76,.068,.76);plate(0xffdb72,0,.482,0,.76,.032,.76);
-   pair(s=>ball(sky,s*.223,.419,.303,.091,.08,.074));break;
-  case 7:
-   plate(gold,0,.467,0,.696,.021,.696);
-   plate(0x53536a,0,.808,0,.644,.025,.644);
-   brooch(.173,.423,.309,.136);break;
-  case 8:
-   plate(dark,0,.356,0,.804,.102,.804);
-   brooch(.091,.422,.401,.189);
-   pair(s=>cut('pinStar',star,ivory,.14*s-.062,.553,.234,.092,.092,.022,s*.4));break;
-  case 9:
-   ball(dark,-.139,.541,0,.102,.086,.106);
-   brooch(.198,.417,.371,.149);break;
-  case 10:
-   band(red,.387,.781,.071,.761);clasp(0,.448,.368);
-   pair(s=>ball(0xd7b782,s*.214,.508,.28,.032,.148,.032));break;
-  case 11:
-   plate(0x9b592a,0,.315,0,1.36,.036,1.29);
-   plate(0xffdd85,0,.361,0,1.23,.019,1.197);
-   brooch(-.177,.421,.381,.139);break;
-  case 12:
-   band(0xbe6937,.437,.435,.12,.429);
-   plate(0x623329,0,.514,0,.344,.045,.346);
-   pair(s=>ball(0x2a8f58,s*.14,.683,.074,.292,.043,.068,s*.49));break;
-  case 13:
-   plate(0x397c60,0,.374,0,.909,.079,.884);
-   pair(s=>ball(mint,s*.412,.398,.147,.191,.071,.096,s*.68));break;
-  case 14:
-   plate(0x873c4c,0,.496,0,.864,.052,.759);eyesOn(.439,.251);
-   ball(ivory,.1,.83,.132,.214,.078,.155);break;
-  case 15:
-   plate(dark,0,.416,0,.571,.066,.506);
-   plate(0xffb15a,0,.524,0,.54,.051,.485);eyesOn(.69,.111);
-   ball(gold,.097,.921,.062,.073,.06,.063);break;
-  case 16:
-   band(0xc9803d,.407,.586,.09,.556);
-   pair(s=>ball(0xf57050,s*.145,.61,.193,.065,.035,.039));
-   ball(0xff8b22,.02,.871,0,.084,.093,.075,-.4);break;
-  case 17:
-   stem(.466);
-   plate(sky,0,.476,0,.342,.057,.349);
-   ball(ivory,.22,.665,-.177,.108,.108,.066);ball(dark,.22,.665,-.211,.055,.055,.036);
-   pair(s=>{ball(0xffb335,-.056,.568,s*.195,.248,.125,.06,.28);
-    ball(ivory,.115,.634,s*.191,.044,.266,.052,-.08)});break;
-  case 18:
-   stem();plate(gold,0,.535,0,.144,.074,.144);
-   pair(s=>add('box',ivory,s*.421,.004,0,.061,.048,.154,0,rotors[0]));break;
-  case 19:
-   stem(.334);plate(0x7762db,0,.617,0,.532,.062,.521);
-   add('hoop',ivory,0,.66,0,1.204,1.125,.58,.32).rotation.x=1.21;
-   ball(ivory,-.126,.79,.17,.09,.053,.065);break;
-  case 20:
-   stem();ball(dark,0,.641,0,.721,.113,.553,.52);
-   ball(0x63d8ef,0,.685,0,.585,.051,.427,.52);
-   plate(brass,0,.551,0,.165,.073,.165);break;
-  case 21:
-   pair(s=>add('box',ivory,.22*s,.51,0,.045,.066,.555));
-   plate(dark,0,.309,0,.981,.064,.939);break;
-  case 22:
-   pair(s=>{ball(0x15487f,s*.215,.272,.426,.304,.147,.119);
-    add('box',gold,.427*s,.292,.219,.082,.144,.126)});
-   add('box',metal,0,.286,.471,.128,.06,.051);break;
-  case 23:
-   plate(metal,0,.415,0,.563,.032,.532);
-   for(let k=-2;k<=2;k++)add('box',gold,.093*k,.44,.284-.019*k*k,.04,.064,.04,-.37);break;
-  case 24:
-   pair(s=>{ball(dark,s*.302,.342,0,.324,.189,.301);
-    ball(brass,s*.342,.398,0,.255,.083,.258,-s*.49)});break;
-  case 25:
-   add('hoop',ivory,0,.7,0,.689,.702,.9).rotation.x=1.3;
-   pair(s=>ball(gold,s*.414,.316,.104,.105,.112,.096));break;
-  case 26:
-   add('box',dark,0,.392,0,.266,.085,.669);clasp(0,.393,.341);break;
-  case 27:
-   plate(dark,0,.314,0,.952,.052,.947);
-   for(let j=-2;j<=2;j++)ball(ivory,.158*j,.354,.451-.034*j*j,.052,.053,.064);
-   brooch(0,.475,.416,.147);break;
-  case 28:
-   pair(s=>{
-    cut('tab',tab,0xb52154,.138*s,.399,.241,.14,.241,.059,s*.59);
-    ball(0xc62d63,.219*s,.519,.354,.275,.109,.042,s*.34);
-    ball(0xffbed4,.264*s,.593,.323,.134,.031,.04,s*.34)
-   });
-   brooch(0,.492,.367,.126);break;
-  case 29:
-   plate(dark,0,.939,0,.337,.036,.34);
-   plate(dark,0,.992,0,.224,.101,.224);
-   plate(gold,0,.968,0,.236,.025,.236);
-   pair(s=>ball(dark,0,.566+s*.052,.215,.041,.041,.038));break
- }
+ const palette=new Map([["armor",armor],["brass",brass],["metal",metal],["lens",lens]]),rotors=[];
+ gearFixture(variant,gear,armor,rotors);
  const shadow=bootShadow();g.add(shadow);
  // Opaque suits write their depth before the visor and shoulder detail. Ghost only when required.
  const materials=new Set();

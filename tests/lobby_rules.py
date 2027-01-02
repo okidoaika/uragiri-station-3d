@@ -19,6 +19,15 @@ with sync_playwright() as pw:
  assert not p.is_visible('#sitePick'),errors
  p.tap('#bSolo',timeout=12000)
  print('entered',errors,flush=True)
+ def station(name):
+  act('walkLobby(.02)')
+  p.tap('[data-station='+name+']',timeout=6000)
+  act('walkLobby(2);walkLobby(.02)')
+  assert p.get_attribute('#lobby','data-panel')==name,errors
+ act("walkLobby(.02)")
+ assert not any(p.is_visible(selector) for selector in ['#rack','#crewSide','#sitePick','#lRule'])
+ shot('walk390')
+ station('rules')
  p.tap('#sitePick',timeout=10000);p.tap('[data-site=forge]')
  p.select_option('#lTraitors','3')
  p.tap('#lRule')
@@ -30,12 +39,14 @@ with sync_playwright() as pw:
  p.tap('#sClose')
  for w,h in [(320,568),(390,844),(844,390),(1280,720)]:
   p.set_viewport_size(dict(width=w,height=h));act('walkLobby(.02)')
-  assert p.evaluate("""()=>['#lStart','#sitePick','#lTraitors','#lRule','#lLeave'].every(id=>{
+  assert p.evaluate("""()=>['#sitePick','#lTraitors','#lRule','#dockBack'].every(id=>{
    const r=document.querySelector(id).getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight
   })"""),(w,h)
   if w!=320:shot('solo'+str(w))
+  p.tap('#dockBack')
+  act('walkLobby(.02)');shot('walk'+str(w))
+  station('dress');shot('closet'+str(w))
   if w==390:
-   p.tap('#inspectHat')
    act('walkLobby(.02)');shot('zoom')
    p.tap('[data-hat="2"]');act('walkLobby(.02)')
    p.tap('#wave');act('walkLobby(.02)');shot('cap')
@@ -44,12 +55,16 @@ with sync_playwright() as pw:
    p.mouse.move(r['x']+90,r['y']+120);p.mouse.down();p.mouse.move(r['x']+230,r['y']+120);p.mouse.up()
    act('walkLobby(.02)');shot('side')
    assert act('JSON.stringify(Net.players[0].dock)||"none"')==before
-   p.tap('#inspectHat')
    p.tap('[data-hat="0"]');act('walkLobby(.02)')
+  p.tap('#dockBack')
+  if w!=1280:station('rules')
  p.tap('#lStart')
  assert act("[G.ents.length,G.ents.filter(e=>e.role==='traitor').length,stage.code]")==[8,2,'FORGE'],errors
  print('solo match OK',flush=True)
- act("toTitle();MODE='host';Net.myId='host';Net.players=[{id:'host',ci:0,host:true,name:'Host'},{id:'guest',ci:1,name:'Guest'}];Net.code='SPY2';RU.cpu=5;showLobby()")
+ act("toTitle();MODE='host';Net.myId='host';Net.players=[{id:'host',ci:0,host:true,name:'Host',dock:{x:0,z:0}},{id:'guest',ci:1,name:'Guest',dock:{x:-2,z:0}}];Net.code='SPY2';RU.cpu=5;showLobby()")
+ act("walkLobby(.02)");shot("online")
+ p.tap('#crewToggle');shot('chat');p.tap('#dockBack')
+ station('rules')
  p.select_option('#lTraitors','3')
  p.tap('#sitePick');p.tap('[data-site=frost]')
  assert act('[lobbyMsg().rules.site,lobbyMsg().rules.traitors]')==['frost',3]

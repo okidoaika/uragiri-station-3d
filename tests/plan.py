@@ -59,6 +59,9 @@ with sync_playwright() as pw:
  p.tap('[data-route="0"]');p.tap('#routeAuto')
  assert p.evaluate('guide().pin===-1')
  p.tap('#routeClose');p.wait_for_timeout(300)
+ assert p.locator('#tasks li[data-task]:visible').count()<=1
+ p.tap('#taskFold')
+ assert p.locator('#tasks li[data-task]:visible').count()==5
  p.tap('#tasks li[data-task="1"]')
  assert p.evaluate('guide().pin===1')
  p.keyboard.press('Tab');assert p.is_visible('#map')

@@ -1,0 +1,95 @@
+/* Keep the floor interactive up to the safe edges. Only one surface opens at a time. */
+#lobby{
+ --edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --top:max(12px,env(safe-area-inset-top));--bottom:max(12px,env(safe-area-inset-bottom));
+ --tray:min(39dvh,254px);
+ padding:0;background:#101321
+}
+#lobby .lb,#lobby .lb .lbody,#lobby .lb #bay,#lobby .lb #floor{
+ display:block;position:absolute;inset:0;margin:0;padding:0;width:auto;height:auto;max-height:none;max-width:none;min-height:0;
+ border:none;border-radius:0;overflow:hidden;box-shadow:none;background:none
+}
+#lobby .lb>header,#lobby .lb>footer{
+ position:absolute;z-index:3;left:var(--edge);right:var(--edge);padding:0;gap:6px;flex-wrap:nowrap;
+ border:0;box-shadow:none;background:none;pointer-events:none
+}
+#lobby .lb>header{top:var(--top)}
+#lobby .lb>footer{bottom:var(--bottom)}
+#lobby .lb :is(header,footer)>button{pointer-events:auto}
+#lobby .lb .btn,#floor #wave,#dockBack{
+ border-radius:32px;border:2px solid #06070d;background:#171822;color:white;
+ font:900 clamp(12px,2vw,15px)/1.2 ZenShip;padding:7px 14px;min-height:40px;white-space:nowrap
+}
+#lobby .lb #lStart{padding-inline:24px!important;background:var(--cy);color:#101018;font-size:17px;min-height:46px;box-shadow:0 3px #060710}
+#lobby .lb #lStart:disabled{opacity:.55}
+#lobby .lb #lMic[aria-pressed=true]{color:#101018;background:var(--cy)}
+#lobby .lb :is(.meter,#lUrl,.lbl,#inspectHat,#rackStatus,#floor small,#closet,#crewSide,#dockBack),#lobby:not([data-panel=rules]) .lb .matchBar,
+#lobby.fit .lb :is(#crewToggle,#wave,#lCode,#lCpu){display:none}
+#lobby #crewToggle.unread:after{content:'';display:inline-block;width:9px;height:9px;background:var(--cy);border-radius:50%;margin-left:5px}
+#lobby .lb #lWhy{font-size:12px;color:#fff;text-shadow:0 1px 4px #000;flex:1;text-align:right}
+#lobby .lb #wave{top:auto;bottom:calc(var(--bottom) + 55px);right:var(--edge)}
+#lobby #floor [data-station]{
+ position:absolute;translate:-50% -50%;font:900 14px ZenShip;border-radius:24px;color:#14151b;
+ padding:7px 14px;background:var(--station);border:2px solid #121317;box-shadow:0 2px #121317;
+ white-space:nowrap;--station:#ff9957
+}
+#lobby #floor [data-station=rules]{--station:#6fe8ff}
+#lobby #floor [data-station]:after{content:'';position:absolute;top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:var(--station)}
+#lobby [data-station].near{outline:3px solid white}
+@media(pointer:fine){#lobby [data-station].near:before{content:'E　'}}
+#lobby:not([data-panel=""]) .lb :is(header,footer,[data-station],#wave){display:none}
+#lobby:not([data-panel=""]) .lb #dockBack{display:block;position:absolute;top:var(--top);left:var(--edge);z-index:5}
+#lobby:is([data-panel=crew],[data-panel=rules]) #floor{filter:brightness(.38);pointer-events:none}
+#lobby[data-panel=rules] .lb .matchBar,#lobby[data-panel=crew] .lb #crewSide,#lobby[data-panel=dress] .lb #closet{
+ position:absolute;display:flex;flex-direction:column;gap:12px;background:#17181f;
+ padding:16px;border-radius:22px;border:2px solid #090a11;left:50%;width:min(420px,100% - 24px);
+ bottom:var(--bottom);translate:-50% 0;max-height:calc(100% - var(--top) - var(--bottom) - 48px);overflow:auto;touch-action:pan-y;
+ animation:unfold .25s cubic-bezier(.22,1,.36,1)
+}
+@keyframes unfold{from{opacity:.25;transform:translateY(12px)}}
+#lobby[data-panel=rules] .lb .matchBar{bottom:50%;translate:-50% 50%;align-items:stretch}
+#lobby .lb .matchBar>*{flex:none}
+#lobby .lb .matchBar .traitorPick{justify-content:space-between}
+#lobby .lb .matchBar #lRule{background:var(--cy);color:#111}
+#lobby[data-panel=crew] .lb #crewSide{height:min(570px,80dvh)}
+#lobby[data-panel=dress] .lb #floor{bottom:calc(var(--tray) + var(--bottom));background:radial-gradient(circle,#55586a,#191a26)}
+#lobby[data-panel=dress] .lb #rackStatus{display:block;bottom:10px}
+#lobby[data-panel=dress] .lb #floor small{display:block}
+#lobby[data-panel=dress] .lb #wave{display:block;top:var(--top);bottom:auto}
+#lobby[data-panel=dress] .lb #closet{width:min(750px,100% - 16px);height:var(--tray);padding:8px;justify-content:center}
+#lobby .lb #rack .hatPage{grid-template-columns:repeat(6,minmax(0,1fr))}
+#lobby .lb #rack #hats span{display:block;font-size:11px}
+#lobby .lb #rack i{margin:0;max-width:min(10dvh,75px);width:100%}
+#lobby .lb #rack .hatTurn{min-width:28px}
+@media(max-width:600px){
+ #lobby .lb header .btn{padding:5px 9px;font-size:12px}
+ #lobby .lb header #lCode{font-size:19px;letter-spacing:.04em}
+ #lobby .lb #rack .hatPage{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lobby .lb #rack i{max-width:min(9dvh,76px)}
+ #lobby .lb #lStart{padding-inline:14px!important;font-size:15px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #lobby{--tray:39dvh;--top:6px;--bottom:6px}
+ #lobby .lb #rack .hatPage{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #lobby .lb #lcols button{height:24px}
+ #lobby[data-panel=dress] .lb #closet,#lobby[data-panel=rules] .lb .matchBar{gap:4px;padding:6px}
+ #lobby[data-panel=rules] .lb .matchBar{width: min(400px,100% - 165px)}
+}
+/* The task header owns disclosure. Leave the action slots in place for muscle memory. */
+#hud #tasks h3{align-items:center;cursor:pointer;min-height:28px;margin:0;gap:3px;flex-wrap:wrap}
+#hud #taskFold{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffffff15;color:white}
+#taskFold:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s var(--e)}
+#taskFold[aria-expanded=true]:after{transform:rotate(225deg)}
+#hud .ab.no:is(#aRep,#aVent){visibility:hidden;pointer-events:none}
+#hud #tasks:not(.expanded) li:not(.primary,.s),
+#hud #tasks:not(.expanded) .mate~div,
+#hud.offline #bMic,#hud #bMute,#hud.offline~#meet #mMic{display:none}
+#tasks.expanded li{min-height:28px}
+#hud #tasks:not(.expanded) .tbar{margin-bottom:2px}
+#hud #tasks.expanded{max-height:min(56dvh,370px);overflow:auto}
+#hud:has(~ :is(#task,#map,#meet,#menu,#reveal,#result).on)>:not(#toast,#sabBan,#spk){visibility:hidden}
+#hud:has(~ #meet.on)>:not(#toast){visibility:hidden}
+#meet:not(.choosing) :is(#mSkip,#mVote){display:none}
+#title .serial,#title #launch .play small{display:none}
+#title .play{justify-content:flex-start}
+#title #launch .play:after{content:'';width:.37em;height:.37em;margin-left:auto;border:solid currentColor;border-width:.17em .17em 0 0;transform:rotate(45deg)}

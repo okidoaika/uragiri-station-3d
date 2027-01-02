@@ -99,8 +99,8 @@ function render(){
  $('#rack').innerHTML=list.map((id,i)=>{
   const s=stats[id],color=repair.includes(id)?'#ff825c':['#89daff','#ffc548','#99efa6','#cca2ff'][Math.floor(types.indexOf(id)/2)%4];
   return '<button class="unit" data-type="'+id+'" style="--accent:'+color+';--delay:'+Math.min(i*15,110)+'ms">'+
-   '<span class="decal">'+practiceIcon(id)+'</span><span class="caption"><small>'+number(id)+' / '+actions[id]+'</small><strong>'+names[id]+'</strong>'+
-   '<span class="best">'+(s?.count?'BEST　'+fmt(s.best)+' 秒':'未クリア')+'</span></span>'+
+   '<span class="decal">'+practiceIcon(id)+'</span><span class="caption"><small>'+actions[id]+'</small><strong>'+names[id]+'</strong>'+
+   (s?.count?'<span class="best">BEST　'+fmt(s.best)+' 秒</span>':'')+'</span>'+
    (s?.review?'<b class="flag repeat" aria-label="復習">!</b>':s?.count?'<b class="flag" aria-label="クリア">&#xe111;</b>':'')+'</button>'
  }).join('')||'<p class="empty">'+(filter==='review'?'ミスした種目がここに並びます。ノーミスでクリアすると復習完了！':'全24種クリア！')+'</p>'
 }

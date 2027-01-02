@@ -60,3 +60,16 @@ python tests/names.py
 - 旧版のKenneyボタン画像は参照用として残し、実行時の背景指定を外した。輪郭の丸み、陰影、押し込み量をCSSで決める。
 
 形状の再生成は tools/kit.py の後、tools/portraits.py、tests/gear.py、tests/names.py の順。ロビー画面と設定は tests/lobby_rules.py、2タブの同期は CHECK_RULES=1 を付けた tests/dock.py で検証できる。
+
+## 0.22　ロビーと装備
+
+Kay Lousberg が公開する以下の KayKit 公式パックの無料版を使用。各アーカイブのライセンスは CC0。パックのデータをそのままゲームから読み込まず、必要な形だけを抽出し、配色、寸法、取り付け角を調整している。
+
+| 公式リポジトリと取得版 | 入力フォルダ | 用途 |
+|---|---|---|
+| [Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47) | adventure | 帽子の毛皮、円形パーツ、バッジ |
+| [Skeletons](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/tree/15b62b9bad122f72926c10fb14d622c73819fa54) | skeleton | 魔法使いのつばと先端、角兜の耳当てを頭部に合わせて変形 |
+| [Halloween Bits](https://github.com/KayKit-Game-Assets/KayKit-Halloween-Bits-1.0/tree/6dc69bf6b2fa766a985754f35ec6a0324090e6c6) | halloween | ドック奥の吊り灯 |
+| [Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/tree/6dfbcac9927d06283752c4defd4882cfe0d29666) | space | 装備台座、作戦卓、貨物、背部電源と船内端末の基部 |
+
+各フォルダに配布版を展開し、親ディレクトリを引数に python tools/equipment.py を実行する。頂点とパレットを量子化した docs/kit/equipment.js を出力する。docs/equipment.js は自作の造形と組み合わせ、動かない部品をまとめる。python tests/gear.py と python tools/portraits.py で試着一覧と色別表示を再生成する。

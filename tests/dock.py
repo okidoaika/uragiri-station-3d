@@ -32,7 +32,7 @@ with sync_playwright() as pw:
   p.add_init_script('window.spaceSpyIce='+json.dumps(config))
   p.route('http://127.0.0.1:3000/**',lambda r:r.fulfill(path=Path('docs')/(urlsplit(r.request.url).path.strip('/') or 'index.html')))
   # Skip the animated title when testing under software rendering.
-  html=Path('docs/index.html').read_text().replace('drawTitle(now(),motionPref.matches||!S.anim);','')
+  html=Path('docs/index.html').read_text().replace('window.__dbg={','window.__dbg={dockPanel,').replace('drawTitle(now(),motionPref.matches||!S.anim);','')
   if os.getenv('BALLOT'):html=html.replace('walkLobby(dt);lobT','lobT').replace("if(!isOn('#lobby'))render(dt)",'')
   p.route('http://127.0.0.1:3000/?**',lambda r:r.fulfill(body=html,content_type='text/html'))
   p.route_web_socket('ws://127.0.0.1:9089/**',signal)
@@ -55,6 +55,7 @@ with sync_playwright() as pw:
  c.wait_for_function('__dbg.Net.players.length===2',timeout=15000)
  print('connected')
  if os.getenv('CHECK_RULES'):
+  for tab in (a,c): tab.evaluate("__dbg.dockPanel('rules')")
   a.select_option('#lTraitors','1')
   a.tap('#sitePick');a.tap('[data-site=forge]')
   c.wait_for_function("document.querySelector('#sitePick').textContent.includes('紅蓮') && document.querySelector('#lTraitors').value==='1'")
@@ -64,6 +65,7 @@ with sync_playwright() as pw:
   a.select_option('#lTraitors','2')
   c.wait_for_function("document.querySelector('#s_traitors').value==='2'")
   c.tap('#sClose')
+  for tab in (a,c): tab.evaluate("__dbg.dockPanel('')")
   print('lobby rules sync PASS',flush=True)
  if os.getenv('BALLOT'):
   # Use the two connected pages and a third participant who exits during voting.
@@ -150,14 +152,18 @@ with sync_playwright() as pw:
   assert c.evaluate('!__dbg.VC.stream && oldTrack.readyState==="ended"')
   a.wait_for_function('!__dbg.Net.players[1].mic')
   print('RTC data, audio track and fake microphone release PASS, relay =',bool(key))
+ c.tap('[data-station=dress]')
  c.tap('.hatTurn:last-child');c.tap('[data-hat="11"]')
  a.wait_for_function('__dbg.Net.players[1].hat===11');print('hat ok')
  c.tap('#wave');a.wait_for_function('!!__dbg.Net.players[1].wave');print('wave ok')
+ c.tap('#dockBack')
  r=c.locator('#walk').bounding_box();c.touchscreen.tap(r['x']+r['width']*.68,r['y']+r['height']*.54)
  a.wait_for_function('__dbg.Net.players[1].dock.x>1.2');print('move ok')
  a.keyboard.down('a');c.wait_for_function('__dbg.Net.players[0].dock.x<-.6');a.keyboard.up('a')
+ c.tap('#crewToggle');a.tap('#crewToggle')
  c.fill('#lIn','準備できたよ');c.press('#lIn','Enter')
  a.wait_for_function("document.querySelector('#lChat').innerText.includes('準備できたよ')")
+ c.tap('#dockBack');a.tap('#dockBack')
  print('gear/movement/chat PASS, RTC =',rtc,flush=True)
  for p,w in [(a,1180),(c,844)]:
   Path('docs/review').mkdir(exist_ok=True)

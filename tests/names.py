@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     page = browser.new_page()
-    for f in ['lib/three.min.js','kit/models.js','kit/pose.js','kit.js','hangar.js','look.js']:
+    for f in ['lib/three.min.js','kit/models.js','kit/equipment.js','equipment.js','kit/pose.js','kit.js','hangar.js','look.js']:
         page.add_script_tag(path='docs/'+f)
     html=Path('docs/index.html').read_text()
     page.add_script_tag(content=html[html.index('function makeLabel('):html.index('// Shared panel texture')])

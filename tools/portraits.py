@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
  p=b.new_page()
  p.on('console',lambda m:print(m.text[:500]) if m.type=='error' else None)
- for name in ['lib/three.min.js','kit/models.js','kit/pose.js','kit.js','hangar.js','look.js']:
+ for name in ['lib/three.min.js','kit/models.js','kit/equipment.js','equipment.js','kit/pose.js','kit.js','hangar.js','look.js']:
   p.add_script_tag(path='docs/'+name)
  p.evaluate("""()=>{
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
