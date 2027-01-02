@@ -73,3 +73,9 @@ Kay Lousberg が公開する以下の KayKit 公式パックの無料版を使�
 | [Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/tree/6dfbcac9927d06283752c4defd4882cfe0d29666) | space | 装備台座、作戦卓、貨物、背部電源と船内端末の基部 |
 
 各フォルダに配布版を展開し、親ディレクトリを引数に python tools/equipment.py を実行する。頂点とパレットを量子化した docs/kit/equipment.js を出力する。docs/equipment.js は自作の造形と組み合わせ、動かない部品をまとめる。python tests/gear.py と python tools/portraits.py で試着一覧と色別表示を再生成する。
+
+## 0.23　動きと船内材質
+
+[制作資料](docs/showcase/direction.html) は公式サイト上の画像に直接リンクし、ゲーム内の装飾には使わない。P5Rの公式商品ページの無音ループと、P3R・P4リバイバルの公式静止画を比較。CEDECはモバイルUI制作の講演概要を別途参考にした。ゲームの線、弧、帯はCSSとSVGで制作。
+
+[共有されたPBRの解説](https://x.com/circlekinakoboo/status/2139148695618912483) を参考に、床と壁のパネルの溝から法線と接触部の陰影を近似した。粗さ、金属度は素材の種類に応じた演出用の値で、物性計測値ではない。上記Poly Havenの摩耗マスクで粗さを変調。追加の画像は法線と、遮蔽・粗さ・金属度を格納する合成テクスチャの2枚ずつ。3マップで共用する。

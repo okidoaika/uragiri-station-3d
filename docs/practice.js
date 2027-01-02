@@ -1,4 +1,8 @@
 'use strict';
+try{
+ const display=JSON.parse(localStorage.getItem('uraStation3d.v2')||'{}');
+ document.documentElement.toggleAttribute('data-still',display.anim===0);
+}catch{}
 const $=s=>document.querySelector(s);
 const names={
  relay:'照明を復旧',
@@ -118,6 +122,7 @@ function stop(){
  task.replaceChildren()
 }
 function view(id){
+ if(id==='summary')direction.cue('#total','',true);else direction.clear();
  for(const section of document.querySelectorAll('main>section'))section.hidden=section.id!==id;
  $('#backHome').href=id==='hub'?'./':'practice.html';
  $('#backHome').ariaLabel=id==='hub'?'タイトルに戻る':'種目一覧に戻る';
@@ -135,7 +140,7 @@ $('#backHome').onclick=e=>{if(hub.hidden){e.preventDefault();leave()}};
 $('#list').onclick=$('#end').onclick=leave;
 $('#filters').onclick=e=>{
  const b=e.target.closest('[data-filter]');if(!b)return;
- filter=b.dataset.filter;sound.click();render()
+ filter=b.dataset.filter;sound.click();render();direction.cue(b,'cool')
 };
 function markWrong(){
  if(!current||current.fin)return;
@@ -180,7 +185,7 @@ function done(c){
  $('#result').hidden=false;
  $('#record').textContent=(improved?(r.count===1?'初クリア！':'自己ベスト更新！'):'BEST '+fmt(r.best)+' 秒')+'　'+(c.miss?'復習に追加':'ノーミス')+'　通算 '+r.count+' 回';
  $('#next').textContent=course&&scores.length===queue.length?'結果を見る　\ue10f':!course&&queue.length===1?'一覧へ　\ue10f':'次の種目　\ue10f';
- $('#again').hidden=course
+ $('#again').hidden=course;direction.cue('#next')
  })
 }
 function start(type,retry=false){
@@ -195,7 +200,7 @@ function start(type,retry=false){
  $('#tTitle').textContent=names[type];
  $('#result').hidden=true;$('#coach').hidden=false;$('#coach span').textContent=tips[type];
  task.className='';task.innerHTML='<div class="tbox"><div id="tbody"></div></div>';
- consoles[type]($('#tbody'),current,current.ctx);
+ consoles[type]($('#tbody'),current,current.ctx);direction.cue('#tTitle','cool',true)
  if(!course)$('#stage').textContent+='　'+String.fromCharCode(65+current.variant);
  tick()
 }

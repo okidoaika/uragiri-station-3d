@@ -1,0 +1,71 @@
+/* Hit boxes stay still. Only the two ink layers, the arc and text masks move. */
+#network #back{position:relative;z-index:2;min-width:44px;min-height:44px}
+#network h2{padding-right:40px;pointer-events:none}
+#linkFeedback{position:absolute;left:50%;top:calc(var(--top) + 48px);translate:-50% 0;
+ z-index:6;background:#11131a;color:#fff;border-left:5px solid var(--cy);padding:8px 14px;border-radius:5px;
+ font:800 14px ZenShip;max-width:92vw;width:max-content;pointer-events:none}
+#linkFeedback:empty{display:none}
+#lobby #linkFeedback.fail{border-color:#ff8853}
+.focusInk{--signal:#c2ff27;position:fixed;pointer-events:none;user-select:none;z-index:990;
+ isolation:isolate;transform-origin:center;overflow:visible;animation:inkLife .46s both}
+.focusInk.warn{--signal:#ff784f}
+.focusInk.cool{--signal:#64edff}
+.focusInk.left{scale:-1 1}
+.focusInk i,.focusInk b,.focusInk u{position:absolute;display:block}
+.focusInk i,.focusInk b{height:clamp(6px,1.2vh,12px);width:91%;left:4%;top:calc(100% - 4px);
+ clip-path:polygon(0 75%,88% 0,100% 22%,91% 65%,8% 98%);background:#0b0c13;
+ transform-origin:0 50%;animation:inkStroke .37s both}
+.focusInk b{background:var(--signal);margin-top:-3px;animation-delay:32ms}
+.focusInk u{right:-7px;top:calc(50% - 14px);width:20px;height:28px;background:var(--signal);
+ clip-path:polygon(0 0,100% 42%,70% 53%,100% 66%,0 100%,40% 51%);animation:inkArrow .355s both}
+.focusInk svg{position:absolute;right:-20px;top:calc(50% - 26px);width:52px;height:52px;overflow:visible;
+ stroke:var(--signal);stroke-width:2;fill:none;stroke-dasharray:115 150;animation:inkArc .41s both}
+.focusInk.round :is(i,b,u){display:none}
+.focusInk.round svg{width:122%;height:122%;left:-11%;top:-11%;stroke-width:3}
+@keyframes inkLife{0%,68%{opacity:1}100%{opacity:0}}
+@keyframes inkStroke{0%{transform:scaleX(.06)}21%{transform:scaleX(.14)}59%,85%{transform:scaleX(1)}100%{transform:scaleX(.96)}}
+@keyframes inkArrow{0%{transform:translate(-24px,6px) scale(.2)}22%{transform:translate(-29px,6px) scale(.5)}61%{transform:translateX(3px) scale(1.23)}100%{transform:none}}
+@keyframes inkArc{0%{transform:rotate(-145deg) scale(.7);stroke-dashoffset:124}60%{stroke-dashoffset:20}100%{transform:rotate(45deg) scale(1.08);stroke-dashoffset:-114}}
+@keyframes inkPanel{from{clip-path:polygon(0 0,9% 0,0 100%,0 100%)}to{clip-path:polygon(0 0,115% 0,100% 100%,0 100%)}}
+@keyframes inkConfirm{0%{filter:brightness(1)}25%{filter:brightness(.88)}52%{filter:brightness(1.32)}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-still]) :is(#meet.counting .tally,#recordBody .tally,#map.on #routeBoard header small){
+ animation:inkPanel .245s cubic-bezier(.22,1,.36,1) backwards}
+ html:not([data-still]) :is(#meet .card.sel,#aRep.ok,#aUse.ok,#aVent.ok,#lobby [data-station].near,#mVote:not(:disabled),.machine.hit header span,.machine.reject output,#linkFeedback:not(:empty)){
+ animation:inkConfirm .29s ease-out}
+}
+html[data-still] .focusInk{display:none}
+@media(prefers-reduced-motion:reduce){.focusInk{display:none}}
+/* Screen-wide accents are reserved for the role, report and outcome. */
+:is(#splash.on>div,#reveal.on h2,#result.on h2){isolation:isolate}
+:is(#splash.on>div,#reveal.on h2,#result.on h2){position:relative}
+@keyframes signalBlade{
+ 0%{transform:scaleX(.06) skewX(-26deg);opacity:0}
+ 16%{transform:scaleX(.11) skewX(-26deg);opacity:1}
+ 46%,66%{transform:scaleX(1) skewX(-26deg);opacity:1}
+ 100%{transform:translateX(15%) scaleX(.9) skewX(-26deg);opacity:0}
+}
+@keyframes inkLand{
+ 0%{opacity:.18;translate:22px -4px}
+ 19%{opacity:.5;translate:24px -4px}
+ 68%{opacity:1;translate:-2px 0}
+ 100%{opacity:1;translate:0 0}
+}
+@keyframes inkRead{from{background-size:0% 4px}to{background-size:100% 4px}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-still]) :is(#reveal.on h2,#result.on h2,#splash.on>div):after{
+  content:"";position:absolute;pointer-events:none;bottom:-5%;left:3%;width:94%;height:19%;min-height:7px;
+  clip-path:polygon(0 74%,78% 0,75% 40%,98% 15%,92% 56%,100% 73%,25% 100%,33% 64%);
+  transform-origin:left center;background:currentColor;animation:signalBlade .49s .08s both
+ }
+ html:not([data-still]) :is(#meet .tally .ballotName,#recordBody .tally .ballotName,#result.on .stats>div,#tasks.expanded li){
+  animation:inkLand .22s calc(var(--beat,0)*24ms + 65ms) both
+ }
+ :is(.names,.stats,#tasks ul)>:nth-child(2){--beat:1}
+ :is(.names,.stats,#tasks ul)>:nth-child(3){--beat:2}
+ :is(.names,.stats,#tasks ul)>:nth-child(n+4){--beat:3}
+ html:not([data-still]) :is(.machine header b,#meet .card.sel .nm,#atlas[open] h2,#reveal.on .assignment b){
+  background-image:linear-gradient(110deg,var(--accent,#c2ff27) 0 21%,transparent 21% 23%,currentColor 23% 33%,transparent 33%);
+  background-repeat:no-repeat;background-position:left bottom;animation:inkRead .275s .05s cubic-bezier(.22,1,.36,1) both
+ }
+}

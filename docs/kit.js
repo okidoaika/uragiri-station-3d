@@ -28,19 +28,54 @@ function kitPart(parent,name,x,y,z,w,h,d,accent=0xff682e,material=null){
  return mesh
 }
 // The albedo is used as a wear mask over the hull's graphic paint, not raw photoreal metal.
-const steelMasks={};
+// Two reusable panels across all maps. The gaskets and vents are authored on
+// the hull canvas; the CC0 wear mask supplies fine variation, not panel depth.
+const plates=new Map();
 function finishPlate(canvas,tex,floor){
- const id=floor?'tread':'hull';
- if(!steelMasks[id]){
-  const img=new Image();img.src='kit/'+id+'.webp';
-  steelMasks[id]=img.decode().then(()=>img,()=>null)
+ const id=floor?'tread':'hull',w=canvas.width,h=canvas.height;
+ const q=canvas.getContext('2d'),paint=q.getImageData(0,0,w,h).data;
+ const orm=new Uint8Array(w*h*4),normal=new Uint8Array(w*h*4);
+ const map=data=>{
+  const t=new THREE.DataTexture(data,w,h);
+  t.flipY=true;t.generateMipmaps=true;
+  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
+  return t
+ };
+ const depth=(x,y)=>paint[4*(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))]/255;
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+  const z=depth(x,y),joint=z<.58;
+  const dx=(depth(x-1,y)-depth(x+1,y))*.84;
+  const dy=(depth(x,y+1)-depth(x,y-1))*.84;
+  const f=127/Math.hypot(dx,dy,1);
+  normal[i]=128+dx*f;normal[i+1]=128+dy*f;normal[i+2]=128+f;normal[i+3]=255;
+  const recess=Math.max(0,depth(x-2,y)-z,depth(x,y-2)-z);
+  orm[i]=255-118*recess;
+  orm[i+1]=joint?157:z>.98?93:floor?181:141;
+  orm[i+2]=joint?70:z>.98?142:floor?36:15;orm[i+3]=255
  }
- steelMasks[id].then(img=>{
-  if(!img)return;
-  const q=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const packed=map(orm);
+ const shaded=new THREE.MeshStandardMaterial({map:tex,normalMap:map(normal),roughnessMap:packed,
+  aoMap:packed,metalnessMap:packed,roughness:1,metalness:1});
+ const pair={shaded,flat:new THREE.MeshLambertMaterial({map:tex})};
+ plates.set(floor,pair);
+ const img=new Image();img.src='kit/'+id+'.webp';
+ img.decode().then(()=>{
   q.save();q.globalCompositeOperation='multiply';q.globalAlpha=floor ? .34 : .19;
-  q.drawImage(img,0,0,w,h);q.restore();tex.needsUpdate=true
- })
+  q.drawImage(img,0,0,w,h);q.restore();tex.needsUpdate=true;
+  const worn=q.getImageData(0,0,w,h).data;
+  for(let i=0;i<worn.length;i+=4)orm[i+1]=Math.min(225,orm[i+1]+(paint[i]-worn[i])*.55);
+  packed.needsUpdate=true
+ },()=>{});
+ return pair
+}
+function selectPlate(pair,quality){return quality<1?pair.flat:pair.shaded}
+function tunePlates(shell,quality){
+ if(!shell)return;
+ for(const o of shell.children){
+  if(o.isInstancedMesh)for(const pair of plates.values()){
+   if(o.material===pair.shaded||o.material===pair.flat)o.material=selectPlate(pair,quality)
+  }
+ }
 }
 // Keep the hard edge at machined seams. Smooth only adjacent facets of the same paint.
 function polishPilot(geo){

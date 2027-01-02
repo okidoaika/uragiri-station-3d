@@ -14,7 +14,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   const tell=(text,error=false)=>{
    if(status.textContent!==text)status.textContent=text;
    status.classList.toggle('err',error);
-   if(error){sound.wrong();screen.classList.remove('reject');void screen.offsetWidth;screen.classList.add('reject')}
+   if(error){if(typeof direction!=='undefined')direction.cue(status,'warn');sound.wrong();screen.classList.remove('reject');void screen.offsetWidth;screen.classList.add('reject')}
   };
   tell(instruction);
   function pulse(b){
