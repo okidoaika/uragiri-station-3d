@@ -3,7 +3,7 @@ const hats=['ネコミミ','アンテナ','キャップ','ベア','ニット','�
 const hatID=n=>Number.isInteger(n)&&n>=0&&n<hats.length?n:0;
 const dockPoint=(x,z)=>({x:Math.min(4.5,Math.max(-4.5,+x||0)),z:Math.min(2.15,Math.max(-2.15,+z||0))});
 function hangar(canvas,label,send){
- const renderer=new THREE.WebGLRenderer({canvas,antialias:true}),world=new THREE.Scene();
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}),world=new THREE.Scene();
 
  const camera=new THREE.OrthographicCamera(-6,6,4,-4,.1,60);
  camera.position.set(0,11,13);camera.lookAt(0,1,0);
@@ -69,8 +69,31 @@ function hangar(canvas,label,send){
   const v=ray.ray.intersectPlane(floor,new THREE.Vector3());
   if(v)goal=dockPoint(v.x,v.z)
  }
- canvas.onpointerdown=e=>{pointer=e.pointerId;canvas.setPointerCapture(pointer);point(e)};
- canvas.onpointermove=e=>{if(e.pointerId===pointer)point(e)};
+ // Inspect the actual equipped rig with a second camera, without moving the player.
+ const inspect=document.getElementById('inspectHat'),bay=canvas.parentElement;
+ const studio=new THREE.Scene(),portrait=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
+ renderer.setClearColor(0x000000,0);
+ studio.add(new THREE.HemisphereLight(0xfff9e7,0x8a8bb6,2));
+ const keyLight=new THREE.DirectionalLight(0xffeede,1.6);
+ keyLight.position.set(-3,6,4);studio.add(keyLight);
+ let fitting=false,turn=-.33,anchor=0;
+ function inspectMode(value){
+  fitting=value;goal=null;pointer=null;turn=-.33;
+  bay.classList.toggle('inspect',value);
+  inspect.setAttribute('aria-pressed',String(value));
+  inspect.textContent=value?'全体に戻る':'拡大試着';
+  canvas.setAttribute('aria-label',value?'左右にドラッグして回転':'床をタップまたはWASDキーで移動')
+ }
+ inspect.onclick=()=>inspectMode(!fitting);
+ canvas.onpointerdown=e=>{
+  pointer=e.pointerId;canvas.setPointerCapture(pointer);
+  if(fitting)anchor=e.clientX;else point(e)
+ };
+ canvas.onpointermove=e=>{
+  if(e.pointerId!==pointer)return;
+  if(!fitting)return point(e);
+  turn+=(e.clientX-anchor)*5/Math.max(150,canvas.clientWidth);anchor=e.clientX
+ };
  canvas.onlostpointercapture=()=>pointer=null;
  const crew=new Map();
  function drop(id){
@@ -82,7 +105,7 @@ function hangar(canvas,label,send){
   });crew.delete(id)
  }
  let w=0,h=0;
- return {reset(){goal=null;dirty=false;for(const id of crew.keys())drop(id)},tick(players,myId,keys,dt,t,animate){
+ return {reset(){inspectMode(false);goal=null;dirty=false;for(const id of crew.keys())drop(id)},tick(players,myId,keys,dt,t,animate){
   if(!canvas.clientWidth||!canvas.clientHeight)return;
   if(w!==canvas.clientWidth||h!==canvas.clientHeight){
    w=canvas.clientWidth;h=canvas.clientHeight;renderer.setPixelRatio(Math.min(2.5,devicePixelRatio,Math.sqrt(2100000/Math.max(1,w*h))));renderer.setSize(w,h,false);
@@ -106,7 +129,8 @@ function hangar(canvas,label,send){
    let dest=p.dock||{x:0,z:0};
    if(me){
     let x=+(!!(keys.d||keys.arrowright))-(!!(keys.a||keys.arrowleft)),z=+(!!(keys.s||keys.arrowdown))-(!!(keys.w||keys.arrowup));
-    if(x||z){goal=null;dest=dockPoint(a.x+x,a.z+z)}
+    if(fitting){turn+=x*dt*3;dest=a}
+    else if(x||z){goal=null;dest=dockPoint(a.x+x,a.z+z)}
     else dest=goal||a;
     aim.visible=!!goal;if(goal)aim.position.set(goal.x,.035,goal.z)
    }
@@ -127,6 +151,18 @@ function hangar(canvas,label,send){
    if(hello&&!moving)m.rotation.y=0;
    a.y=animate?.20*Math.max(0,1-(t-row.born)*4):0
   });
+  if(fitting&&crew.has(myId)){
+   const m=crew.get(myId).model,u=m.userData;
+   const half=Math.max(1.10,1.24*h/w);
+   Object.assign(portrait,{left:-half*w/h,right:half*w/h,top:half,bottom:-half});
+   portrait.position.set(0,Math.max(1.17,2.49-half),9);portrait.updateProjectionMatrix();
+   const {x,y,z}=m.position,oldAngle=m.rotation.y;
+   studio.add(m);m.position.set(0,0,0);m.rotation.y=turn;
+   u.callsign.tag.visible=false;u.shadow.visible=false;u.head.rotation.x+=.19;
+   renderer.render(studio,portrait);
+   world.add(m);m.position.set(x,y,z);m.rotation.y=oldAngle;
+   return
+  }
   placeCallsigns(camera,Array.from(crew.values(),row=>row.model),h);
   renderer.render(world,camera)
  }}

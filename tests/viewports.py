@@ -14,7 +14,7 @@ with sync_playwright() as pw:
   p.goto('http://127.0.0.1:3000/'+('' if game else 'practice.html'))
   p.evaluate('document.fonts.ready')
   if not game:keys=p.evaluate('types')
-  else:p.evaluate("""()=>{window._rotOk=true;document.querySelector('#bSolo').click();document.querySelector('#reveal').click(); __G().sab={kind:"lights",code:"38015",h:[0,0]}}""")
+  else:p.evaluate("""()=>{window._rotOk=true;document.querySelector('#bSolo').click();document.querySelector('#lStart').click();document.querySelector('#reveal').click(); __G().sab={kind:"lights",code:"38015",h:[0,0]}}""")
   p.add_style_tag(content="*{animation:none!important;transition:none!important}")
   p.evaluate("""game=>window.audit=(key)=>{
     if(game) __dbg.openPanel(key==='divert'?'電力を回す':'端末を操作','電気室',key,{t:{loc:0},i:0,autoPartner:true});

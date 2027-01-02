@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  p.goto('http://127.0.0.1:3000',wait_until='domcontentloaded')
  assert not errors,errors
  p.locator('#bSolo').evaluate('e=>e.click()')
+ p.locator('#lStart').evaluate('e=>e.click()')
  p.locator('#reveal').evaluate('e=>e.click()')
  p.wait_for_timeout(500)
  p.evaluate("""()=>{

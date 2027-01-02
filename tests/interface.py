@@ -18,6 +18,8 @@ with sync_playwright() as pw:
       return new Set(svg).size===30&&svg.every(s=>!s.includes('undefined'))
     }""")
     p.evaluate('openSet()')
+    assert p.locator('#settingsNav button:visible').count()==3
+    p.evaluate("closeSet();document.querySelector('#bSolo').click();openSet()")
     for i in range(5):
         assert p.evaluate("""i=>{
           settingsNav.children[i].click();

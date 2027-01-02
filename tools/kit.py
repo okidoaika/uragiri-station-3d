@@ -66,8 +66,8 @@ def pilot():
     def array(idx):
         a=model['accessors'][idx]
         view=model['bufferViews'][a['bufferView']]
-        dtype={5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']]
-        dim=3 if a['type']=='VEC3' else 1
+        dtype={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']]
+        dim={'VEC3':3,'VEC4':4,'SCALAR':1}[a['type']]
         assert 'byteStride' not in view
         return np.frombuffer(blob,dtype,a['count']*dim,view.get('byteOffset',0)+a.get('byteOffset',0))
     for mesh in model['meshes']:
@@ -77,7 +77,24 @@ def pilot():
             paint=prim['material']
             if name=='Head' and paint==2:continue  # replace facial features with the visor
             pos=array(prim['attributes']['POSITION']).reshape(-1,3)
-            faces=pos[array(prim['indices'])].reshape(-1,3,3)
+            indices=array(prim['indices']).reshape(-1,3)
+            if name.startswith('Hand'):
+                # The source Hand contains the lower arm too. Keep only palm and
+                # finger triangles. The new cuff covers the cut at the wrist.
+                skin=next(n['skin'] for n in model['nodes'] if n.get('name')==name and 'skin' in n)
+                joints=model['skins'][skin]['joints']
+                lower=next(i for i,n in enumerate(joints) if model['nodes'][n]['name'].startswith('LowerArm'+name[-2:]))
+                attr=prim['attributes']
+                joint=array(attr['JOINTS_0']).reshape(-1,4)
+                weight=array(attr['WEIGHTS_0']).reshape(-1,4)
+                palm=((joint==lower)*weight).sum(axis=1)<.5
+                indices=indices[palm[indices].all(axis=1)]
+                # Remove the outward rake of the bind pose. Both hands share
+                # a downward finger axis and a palm normal pointing forward.
+                pos=pos.copy()
+                pos[:,1]+=.52*np.maximum(abs(pos[:,0])-.026,0)
+            faces=pos[indices]
+
             tris.append((faces,[1,5,0][paint]))
         allverts=np.concatenate([f for f,_ in tris]).reshape(-1,3)
         low=allverts.min(axis=0)

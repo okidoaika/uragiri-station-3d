@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  html=Path('docs/index.html').read_text().replace('renderCols();applySettings();requestAnimationFrame(loop);','renderCols();applySettings();window.testStick=()=>joy.y;window.paint=()=>{updHUD(.4);render(.04)};').replace('canvas:cv,antialias','canvas:cv,preserveDrawingBuffer:true,antialias')
  p.route('http://127.0.0.1:3000/',lambda r:r.fulfill(body=html,content_type='text/html'))
  p.goto('http://127.0.0.1:3000/')
- p.evaluate("""()=>{document.querySelector('#bSolo').click();document.querySelector('#reveal').click();paint()}""")
+ p.evaluate("""()=>{document.querySelector('#bSolo').click();document.querySelector('#lStart').click();document.querySelector('#reveal').click();paint()}""")
  p.wait_for_timeout(800)
  session=p.context.new_cdp_session(p)
  def touch(kind,*points):

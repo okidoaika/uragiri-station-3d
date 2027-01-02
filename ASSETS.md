@@ -52,3 +52,11 @@ python tools/portraits.py
 python tests/gear.py
 python tests/names.py
 ```
+
+## 0.21　腕・アクセサリ・ボタン
+
+- RobotExpressive の Hand.L / Hand.R は前腕も収録している。JOINTS_0 と WEIGHTS_0 から指と手のひら側の面を抽出し、袖口に独立した手首を設置した。休止時は親指が前、手のひらが内側。Wave の肘のチャンネルを使って手のひらを正面に向ける。各指を個別に動かす仕様ではない。
+- 30種の装備に独自の面取り形状、台座、縁や留め具を追加。耳、布地、金属などの装備も機体のシェーダーを使用する。一部の飾りは取り付け位置を支点として傾ける。試着にはゲーム内と同じモデルと独立したカメラを使う。
+- 旧版のKenneyボタン画像は参照用として残し、実行時の背景指定を外した。輪郭の丸み、陰影、押し込み量をCSSで決める。
+
+形状の再生成は tools/kit.py の後、tools/portraits.py、tests/gear.py、tests/names.py の順。ロビー画面と設定は tests/lobby_rules.py、2タブの同期は CHECK_RULES=1 を付けた tests/dock.py で検証できる。

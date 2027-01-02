@@ -60,7 +60,7 @@ with sync_playwright() as pw:
  p.evaluate('titleShot()');p.wait_for_timeout(500);p.screenshot(path='/tmp/title12.jpg')
  p.set_viewport_size(dict(width=844,height=390))
  for site in ['frost','forge','orbit']:
-  p.click('#sitePick');p.click(f'[data-site={site}]');p.evaluate('tryGame()')
+  p.click('#bSolo');p.click('#sitePick');p.click(f'[data-site={site}]');p.evaluate('tryGame()')
   assert p.locator('#routeBoard header small').text_content()==site.upper()
   p.wait_for_timeout(600);p.screenshot(path='/tmp/'+site+'-plan.jpg')
   p.evaluate('finish()')

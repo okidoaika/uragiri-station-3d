@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  p.locator('#online').evaluate("e=>e.click()")
  p.locator('#back').evaluate("e=>e.click()")
  p.locator('#bSolo').evaluate("e=>e.click()")
+ p.locator('#lStart').evaluate("e=>e.click()")
  p.evaluate("document.querySelector('#reveal').click()")
  p.wait_for_timeout(600)
  p.screenshot(path='/tmp/game.png')

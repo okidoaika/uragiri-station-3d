@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  html=Path('docs/index.html').read_text().replace('renderCols();applySettings();requestAnimationFrame(loop);','renderCols();applySettings();window.paint=()=>{updHUD(.4);render(.04)};').replace('canvas:cv,antialias','canvas:cv,preserveDrawingBuffer:true,antialias')
  p.route('http://127.0.0.1:3000/',lambda r:r.fulfill(body=html,content_type='text/html'))
  p.goto('http://127.0.0.1:3000/')
- p.evaluate("""()=>{document.querySelector('#bSolo').click();document.querySelector('#reveal').click()}""")
+ p.evaluate("""()=>{document.querySelector('#bSolo').click();document.querySelector('#lStart').click();document.querySelector('#reveal').click()}""")
  def run(command):
   p.keyboard.press('/')
   p.locator("#consolePanel").wait_for(state="visible", timeout=3000)

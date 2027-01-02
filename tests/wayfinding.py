@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  html=html.replace('canvas:cv,antialias','canvas:cv,preserveDrawingBuffer:true,antialias')
  p.route('http://127.0.0.1:3000/',lambda r:r.fulfill(body=html,content_type='text/html'))
  p.goto('http://127.0.0.1:3000/')
- p.evaluate("""()=>{document.querySelector('#bSolo').click();document.querySelector('#reveal').click();__G().ents.slice(1).forEach(e=>e.inVent=0)}""")
+ p.evaluate("""()=>{document.querySelector('#bSolo').click();document.querySelector('#lStart').click();document.querySelector('#reveal').click();__G().ents.slice(1).forEach(e=>e.inVent=0)}""")
  p.evaluate("document.fonts.ready")
  Path('docs/review').mkdir(exist_ok=True)
  print('blocked',p.evaluate('paths()'))

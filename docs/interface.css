@@ -9,7 +9,6 @@
 :is(#rules,#menu) h2:before{content:'';display:inline-block;width:.44em;height:.82em;margin-right:.35em;background:var(--cy);transform:skew(-15deg)}
 #launch .play svg{flex:none}
 #launch .play small{letter-spacing:.08em}
-#launch .play:not(#bSolo){box-shadow:0 4px 0 #0c0d12,inset 0 1px 0 #ffffff29}
 #network .tin,#lobby .tin,#meet .tin{background:#111216;border:1px solid #4f515b;border-radius:12px;color:var(--paper)}
 #network .tin:focus,#lobby .tin:focus,#meet .tin:focus{border-color:var(--cy)}
 #network .joinLine{background:var(--void);border-radius:16px;padding:4px}
@@ -106,7 +105,7 @@
 /* Colour follows the selected site. The full site name stays visible. */
 body[data-location=FROST]{--place:#75e4ff}
 body[data-location=FORGE]{--place:#ff9159}
-#title .mast #sitePick,#orbit .planet{background:var(--place,var(--cy))}
+#orbit .planet{background:var(--place,var(--cy))}
 html:not([data-still]) #orbit .planet{transition:background-color .26s ease-out}
 #hub .caption small{letter-spacing:0;line-height:1.45}
 #hub .unit[data-type=upload] .caption small{font-size:clamp(9px,2.42vw,13px)}
@@ -126,7 +125,6 @@ html:not([data-still]) #orbit .planet{transition:background-color .26s ease-out}
 }
 
 /* Field guide — the shape in the selector follows the collision plan. */
-#title .mast #sitePick{display:flex;align-items:center;gap:9px;text-align:left;line-height:1.1;min-height:46px;padding:0 14px 0 11px}
 #sitePick svg{width:42px;fill:currentColor}
 #sitePick small{display:block;font:800 10px/1.3 ZenShip;margin-top:3px}
 #sitePick:after{margin:0 3px 0 0}
@@ -141,12 +139,10 @@ html:not([data-still]) #orbit .planet{transition:background-color .26s ease-out}
 .gateFeed svg.pod{width:28px;height:36px}
 @media(max-width:470px){
  #sitePick svg{display:none}
- #title .mast #sitePick{gap:2px;padding:0 9px}
  #sitePick small{font-size:9px}
  #routeBoard h2{font-size:14px}
 }
 @media(max-width:360px){#title .mast #bRules{font-size:11px;padding:0 5px}}
-@media(max-height:510px) and (orientation:landscape){#title .mast #sitePick{min-height:38px}#sitePick small{margin:0}}
 #stageGuide section,.assignment{display:flex;align-items:center;gap:14px;text-align:left;padding:10px;font:700 13px/1.5 ZenShip;color:#d4d5de}
 #stageGuide section+section{border-top:1px solid var(--rim)}
 #stageGuide b,.assignment b{font-size:15px;color:white}
@@ -202,17 +198,92 @@ html:not([data-still]) #orbit .planet{transition:background-color .26s ease-out}
 }
 .machine .keys[hidden]{display:none}
 #sitePick small{font-weight:700}
-@media(min-width:365px){#title .mast #sitePick{font-size:clamp(13px,3vw,16px)}#title #sitePick small{font-size:clamp(10px,2vw,12px)}}
-@media(min-width:471px) and (max-width:590px){#title .mast{gap:4px}#title .mast #sitePick{padding-inline:8px}}
-/* Tint the highlights from Kenney's UI Pack with the existing department inks. */
-#hub .decal,.schoolBoard #courseTabs button span,.machine[data-unit] header svg,#score svg{
- color:#131620}
-#hub .decal,.schoolBoard #courseTabs button span,.machine[data-unit] header svg{
- background-image:url(kit/square.png);background-size:100% 100%;background-blend-mode:multiply}
-#title .play>svg{position:relative;z-index:1;fill:none;stroke:currentColor;stroke-width:2.55;flex-shrink:0}
+/* Shade the actual outline. No aspect-dependent bitmaps under labels. */
+#hub .decal,.schoolBoard #courseTabs button span,.machine[data-unit] header svg,#score svg{color:#131620}
+#hub .decal,.schoolBoard #courseTabs button span,.machine[data-unit] header svg,
+.btn.pri,#hub #run>b,#hud .ab:not(.no),#routeClose,#atlasClose{
+ background-image:linear-gradient(158deg,#ffffff15,transparent 52%,#1011240c)}
+#title .play>svg{position:relative;fill:none;stroke:currentColor;stroke-width:2.55;flex-shrink:0}
 #launch .play svg g{animation:none}
-#title #bSolo>svg{stroke-width:3.2;stroke:#101115}
-#title #bSolo,#title #bPractice,.btn.pri,#hub #run>b{
- background-image:url(kit/rectangle.png);background-blend-mode:multiply;background-size:100% 100%}
-#hud .ab:not(.no),#routeClose,#atlasClose{
- background-image:url(kit/round.png);background-blend-mode:multiply;background-size:100% 100%}
+#title #bSolo>svg{stroke-width:3.2}
+#title #launch .play{
+ --depth:clamp(3px,.48vh,5px);
+ border:3px solid #101115;border-radius:999px;
+ box-shadow:0 var(--depth) 0 #101115,inset 0 1px 0 #ffffff30;
+ background-clip:padding-box;isolation:isolate;
+ transition:translate .14s var(--e),box-shadow .14s var(--e)}
+#title #launch .play:active{
+ scale:1;translate:0 var(--depth);box-shadow:inset 0 2px 0 #12131a29;transition:none}
+#title #launch .play:before{z-index:-1;opacity:.36}
+#title #launch .play small{display:inline-flex;align-items:center;gap:.75em}
+#title #launch .play small:after{
+ content:'';width:.43em;height:.43em;margin:0;
+ border:solid currentColor;border-width:.22em .22em 0 0;transform:rotate(45deg)}
+#title .mast{justify-content:flex-end}
+#set.personal :is(#settingsNav,#setBody)>:nth-child(-n+2){display:none}
+#set.personal #settingsNav{grid-template-columns:repeat(3,1fr)}
+.matchBar{display:flex;align-items:stretch;gap:10px;padding:8px 12px;background:#111217}
+#lobby #sitePick,.traitorPick{display:flex;align-items:center;gap:10px;padding:5px 16px;min-height:48px;border-radius:26px;font:900 15px/1.15 ZenShip}
+#lobby #sitePick{background:var(--tone);color:#101115;text-align:left}
+#sitePick:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.traitorPick{background:#292b34;color:#fff}
+.traitorPick select{font:inherit;color:#fff;background:#111217;border-radius:16px;border:0;padding:6px 9px}
+.traitorPick select:disabled{opacity:1;-webkit-text-fill-color:#fff}
+.matchBar #lRule{margin-left:auto;background:#373840}
+#lobby .matchBar button{font-weight:900}
+#lobby footer #lWhy{margin-left:0}
+#lobby footer #lWhy:empty{display:none}
+#lobby.guest footer #lWhy{margin-left:auto}
+#routes button:disabled{opacity:1;cursor:default}
+@media(max-width:630px),(max-height:510px){
+ .matchBar{gap:5px;padding:5px;flex:none}
+ #lobby #sitePick,.traitorPick,#lobby .matchBar #lRule{font-size:clamp(11px,3.3vw,14px);padding:4px 8px;min-height:40px;gap:4px;white-space:nowrap}
+ #lobby #sitePick svg{display:none}
+ #sitePick:after{width:5px;height:5px;border-width:2px 2px 0 0}
+ .traitorPick select{padding:5px 2px}
+ #lobby footer{flex-wrap:nowrap}
+ #lobby footer #lWhy{flex:1;font-size:11px;text-align:center}
+ #lobby footer .btn{white-space:nowrap;font-size:12px;min-height:36px}
+ #lobby footer #lStart{font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #lobby .lb{position:relative}
+ #lobby .matchBar{padding:2px 5px}
+ #lobby #sitePick small{display:none}
+ #lobby #floor{min-height:92px}
+ #lobby #rack i{max-width:36px}
+ #lobby #lcols button{height:24px}
+ #lobby .lbody{grid-template-rows:minmax(0,1fr)}
+ #lobby #bay{overflow-y:auto}
+}
+@media(max-width:680px) and (orientation:portrait) and (min-height:630px){
+ #lobby.fit .lb{height:min(96dvh,838px)}
+ #lobby.fit #floor{max-height:none}
+ #lobby.fit #rack .hatPage{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #lobby.fit #rack #hats span{display:block;font-size:11px}
+ #lobby.fit #rack i{width:100%;max-width:min(78px,9dvh);margin-top:0}
+ #lobby.fit #rack button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ecff9e}
+ #lobby.fit #rack .hatTurn{min-width:30px}
+}
+@media(min-height:500px){
+ #lobby.fit .lbody{grid-template-rows:minmax(0,1fr)}
+}
+#floor #inspectHat{position:absolute;left:7px;top:6px;background:#191b20;color:var(--cy);padding:6px 12px;border-radius:22px;border:2px solid #41444c;font:900 13px ZenShip}
+#floor.inspect #inspectHat{background:var(--cy);color:#111217;border-color:#13151a}
+#floor.inspect #walk{cursor:grab}
+#floor.inspect #walk:active{cursor:grabbing}
+#bay #floor.inspect small{font-size:0}
+#bay #floor.inspect small:after{content:'左右に回転';font-size:11px}
+@media(max-height:440px){
+ #floor.inspect #rackStatus{display:none}
+ #floor #inspectHat{padding:4px 9px;font-size:11px}
+}
+#floor.inspect{
+ background:radial-gradient(circle,#ffffff15 1px,transparent 1.2px) 0 0/7px 7px,
+ radial-gradient(circle closest-side at 50% 47%,#343742 74%,#44464e 74.3%,#44464e 75%,transparent 75.4%),
+ linear-gradient(132deg,#252731 14%,#1a1c23 14%,#1a1c23 85%,#282930 85%)}
+#floor.inspect:before{
+ content:'';position:absolute;left:50%;top:46%;width:72%;height:33%;border-radius:50%;
+ border:1px dashed #c6ff304d;transform:translate(-50%,-50%) rotate(-22deg);pointer-events:none}
+#floor.inspect #walk{filter:drop-shadow(0 5px 0 #0005)}
+#lobby .matchBar #sitePick:focus-visible,#inspectHat:focus-visible{outline:3px solid #fff;outline-offset:-3px}

@@ -26,7 +26,8 @@ with sync_playwright() as pw:
    if(hero&&i)return;
    const m=podModel(color||'#ff692e',i),u=m.userData;scene.add(m);
    m.position.set(-5+2*(i%6),4.03-2.6*Math.floor(i/6),0);
-   u.shadow.visible=false;u.arms[0].rotation.z=-.16;u.arms[1].rotation.z=.16;
+   animateSuit(u,1,0,false,1);u.shadow.visible=false;
+   u.head.rotation.set(0,0,0);u.head.position.y=1.3;
    if(hero){m.position.set(-.08,.03,0);m.rotation.set(.08,-.45,-.17);pilotWave(u,1,.48)}
    else u.eyes.forEach(o=>o.visible=false)
   });

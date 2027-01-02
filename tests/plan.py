@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
  hooks="""window._rotOk=true;
  window.init=()=>{
-  $('#bSolo').click();$('#reveal').click();
+  $('#bSolo').click();$('#lStart').click();$('#reveal').click();
   Object.assign(P(),{role:'crew',tasks:[0,3,11,6,19].map(d=>({d,step:0,loc:0,done:false})),x:32.45,z:19.3,yaw:.1,pitch:-.11});
   __G().ents.slice(1).forEach(e=>e.inVent=0);updTaskList();paint()
  };

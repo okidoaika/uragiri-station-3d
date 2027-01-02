@@ -72,10 +72,10 @@ function podModel(color,variant){
  const visor=[[-.5,0,0],[-.48,.58,.62],[-.38,.87,.9],[-.18,.99,1],[.17,1,1],[.39,.85,.91],[.49,.57,.6],[.5,0,0]];
  const metal=new THREE.MeshLambertMaterial({color:0xe6e5d8,transparent:true});
  const lens=suitPaint(0xffffff,'glass');
- mat.vertexColors=true;
+ const torsoPaint=suitPaint(color);torsoPaint.vertexColors=true;
  const armor=suitPaint(0xffffff);armor.vertexColors=true;
  const mount=(root,id,x,y,z,w,h,d)=>kitPart(root,id,x,y,z,w,h,d,color,armor);
- const body=kitPart(g,'PilotTorso',0,.664,0,.798,.78,.58,0xffffff,mat);
+ const body=kitPart(g,'PilotTorso',0,.664,0,.798,.78,.58,0xffffff,torsoPaint);
  mount(g,'cargo_B_packed',0,.691,-.353,.597,.663,.319);
  mount(g,'containers_B',0,.709,-.494,.477,.099,.46).rotation.x=Math.PI/2;
  shell(g,'belt',dark,0,.445,0,.735,.13,.596,visor);
@@ -89,7 +89,7 @@ function podModel(color,variant){
  kitPart(head,'PilotHead',0,.008,0,1.012,.853,.866,color,helmet);
  shell(head,'visor',dark,0,-.034,.292,.935,.615,.412,visor);
  shell(head,'visor',lens,0,-.026,.34,.886,.548,.363,visor);
- const eyes=[],feet=[],arms=[],legs=[],elbows=[];
+ const eyes=[],feet=[],arms=[],legs=[],elbows=[],wrists=[];
  // Offset radio latch and raised seams on the flight harness.
  const brass=new THREE.MeshPhongMaterial({color:0xff912d,shininess:26,transparent:true});
  shell(g,'cuff',dark,-.175,.556,.29,.182,.171,.085,visor);
@@ -113,20 +113,23 @@ function podModel(color,variant){
   for(let k=0;k<2;k++)part(head,'box',k?metal:brass,s*(.272+.032*k),-.113,.506-.009*k,.016,.048,.013).rotation.z=-.36;
   // Shoulder cuff and inset hinge keep the upper arm connected at full wave.
   part(g,'round',dark,.337*s,.819,0,.231,.226,.25);
-  if(variant===0){
-   part(head,'ear',dark,s*.30,.38,0,.34,.46,.26).rotation.z=-s*.32;
-   part(head,'ear',mat,s*.30,.39,.048,.21,.31,.22).rotation.z=-s*.32;
-  }
   part(g,'box',dark,.194*s,.709,.248,.082,.394,.073).rotation.z=-s*.24;
   part(g,'box',metal,.198*s,.712,.291,.091,.062,.02).rotation.z=-s*.24;
-  const arm=new THREE.Group();arm.position.set(.397*s,.835,0);g.add(arm);arms.push(arm);
+  const arm=new THREE.Group();arm.rotation.order="ZXY";arm.position.set(.397*s,.835,0);g.add(arm);arms.push(arm);
   const side=s>0?'.L':'.R';
   mount(arm,'PilotShoulder'+side,.023*s,-.034,0,.321,.284,.34);
-  mount(arm,'PilotArm'+side,.047*s,-.152,0,.196,.31,.23);
-  shell(arm,'cuff',dark,.041*s,-.242,0,.245,.103,.243,visor);
-  const joint=new THREE.Group();joint.position.set(.044*s,-.236,0);arm.add(joint);elbows.push(joint);
-  mount(joint,'PilotHand'+side,.008*s,-.133,0,.249,.348,.276);
-  part(joint,'box',led,0,-.059,.124,.092,.031,.014);
+  mount(arm,'PilotArm'+side,.032*s,-.128,0,.199,.247,.21);
+  // Keep the hinge centred on both shells. Local -Y is the limb direction.
+  const joint=new THREE.Group();joint.rotation.order="ZXY";joint.position.set(.038*s,-.213,0);arm.add(joint);elbows.push(joint);
+  part(joint,'round',dark,0,0,0,.197,.197,.197);
+  shell(joint,'cuff',mat,0,-.081,0,.218,.181,.225,visor);
+  shell(joint,'cuff',dark,0,-.143,0,.234,.089,.242,visor);
+  part(joint,'box',led,0,-.143,.122,.088,.023,.012);
+  const wrist=new THREE.Group();wrist.position.y=-.175;joint.add(wrist);wrists.push(wrist);
+  wrist.rotation.y=-s*1.34;
+  shell(wrist,'cuff',dark,0,-.046,0,.183,.142,.125,visor);
+  mount(wrist,'PilotHand'+side,.012*s,-.085,0,.222,.194,.135);
+  part(wrist,'box',metal,0,-.062,-.061,.123,.053,.019);
   part(arm,'box',dark,.028*s,-.044,.158,.178,.082,.028).rotation.z=-.12*s;
   for(let k=-1;k<=1;k++)part(arm,'box',k===1?brass:metal,(.028+k*.041)*s,-.044-.005*k,.175,.022,.047,.009).rotation.z=-.35;
   const leg=mount(g,'PilotLeg'+side,.17*s,.315,0,.174,.324,.191);legs.push(leg);
@@ -140,38 +143,14 @@ function podModel(color,variant){
  part(head,'round',metal,-.204,.133,.49,.174,.024,.027).rotation.z=-.17;
  part(head,'round',metal,-.316,.111,.464,.042,.022,.031).rotation.z=-.17;
  part(g,'box',led,.097,.787,.29,.104,.041,.021);
- if(variant===1){
-  part(head,'box',dark,.415,.315,0,.042,.5,.042).rotation.z=-.17;
-  part(head,'round',led,.455,.55,0,.111,.111,.111)
- }
- if(variant===2){
-  part(head,'round',dark,0,.29,.22,.97,.10,.76);
-  part(head,'round',mat,0,.34,0,.90,.42,.86)
- }
- if(variant===3){
-  for(const side of [-1,1]){
-   part(head,'round',dark,.34*side,.30,0,.36,.41,.27);
-   part(head,'round',led,.34*side,.30,.065,.23,.28,.18)
-  }
- }
- if(variant===4){
-  part(head,'round',dark,0,.32,0,1.03,.37,.98);
-  part(head,'round',mat,0,.40,0,.92,.35,.83);
-  part(head,'round',led,0,.56,0,.19,.19,.19);
- }
- if(variant===5){
-  for(const side of [-1,1]){
-   part(head,'box',dark,.32*side,.39,0,.21,.68,.18).rotation.z=-side*.32;
-   part(head,'box',led,.34*side,.44,.096,.097,.4,.03).rotation.z=-side*.32
-  }
- }
  // Each accessory is attached to the head joint. Share primitives between suits.
  const gear=new THREE.Group();head.add(gear);
+ const flex=[1,5,12,15,16,17,19,28,29].includes(variant);
  const gold=0xffb035,ivory=0xfff2ce,red=0xff404e,mint=0x52dc80,sky=0x58ceff,pink=0xff759d;
  const palette=new Map([["armor",armor],["brass",brass],["metal",metal],["lens",lens]]),rotors=[];
  function add(kind,col,x,y,z,w,h,d,rz=0,parent=gear){
   if(typeof col==='number'){
-   if(!palette.has(col))palette.set(col,new THREE.MeshLambertMaterial({color:col,transparent:true}));
+   if(!palette.has(col))palette.set(col,suitPaint(col));
    col=palette.get(col)
   }
   if(!suitParts.has(kind)&&kind==='disc')suitParts.set(kind,new THREE.CylinderGeometry(.5,.5,1,24));
@@ -182,7 +161,81 @@ function podModel(color,variant){
  const pair=f=>[-1,1].forEach(f);
  function brim(col,size=1.1){plate(col,0,.338,0,size,.06,size*.96)}
  function eyesOn(y,z){pair(s=>ball(dark,s*.079,y,z,.047,.061,.036))}
+ // Bevelled silhouettes and cutouts for equipment that reads at icon scale.
+ function cut(key,outline,col,x,y,z,w,h,d,angle=0){
+  if(!suitParts.has(key)){
+   const shape=new THREE.Shape(outline.map(([a,b])=>new THREE.Vector2(a,b)));
+   const mesh=new THREE.ExtrudeGeometry(shape,{depth:.78,bevelEnabled:true,bevelSegments:2,bevelThickness:.11,bevelSize:.045});
+   mesh.center();suitParts.set(key,mesh)
+  }
+  return add(key,col,x,y,z,w,h,d,angle)
+ }
+ const tooth=[[-.49,-.4],[-.32,.1],[-.12,.44],[0,.49],[.12,.44],[.32,.1],[.49,-.4],[.31,-.48],[-.31,-.48]];
+ const tab=[[-.5,-.35],[-.38,.29],[-.2,.47],[.17,.47],[.41,.3],[.5,-.35],[.26,-.46],[-.29,-.46]];
+ const star=[0,1,2,3,4,5,6,7,8,9].map(i=>[Math.sin(i*.2*Math.PI)*(i%2?.23:.47),Math.cos(i*.2*Math.PI)*(i%2?.23:.47)]);
+ function brooch(x,y,z,size,col=gold){
+  ball(dark,x,y,z,size,size,size*.32);
+  cut('pinStar',star,col,x,y,z+size*.17,size*.77,size*.77,.022)
+ }
+ function band(col,y,width,height,depth){
+  plate(dark,0,y-.017,0,width+.014,height+.024,depth+.014);
+  plate(col,0,y,0,width,height,depth)
+ }
+ function clasp(x,y,z,w=.17){
+  add('box',dark,x,y,z,w,.095,.038);
+  for(let i=-1;i<=1;i++)add('box',i===1?gold:ivory,x+i*w*.24,y,z+.022,w*.13,.051,.014,-.33)
+ }
+ function stem(width=.37){
+  band(0x737989,.42,width,.054,width);
+  plate(dark,0,.462,0,width*.71,.039,width*.71)
+ }
  switch(variant){
+  case 0:
+   pair(s=>{
+    const a=-s*.31;
+    cut('tooth',tooth,dark,s*.308,.426,0,.308,.455,.194,a);
+    cut('tooth',tooth,mat,s*.308,.428,.073,.253,.392,.113,a);
+    cut('tooth',tooth,dark,s*.303,.419,.13,.151,.251,.035,a);
+    cut('tooth',tooth,brass,s*.296,.4,.15,.095,.163,.021,a);
+    add('box',metal,s*.403,.34,.11,.084,.039,.078,a)
+   });break;
+  case 1:
+   band(0x565c75,.357,.63,.068,.647);
+   pair(s=>{add('box',dark,.337*s,.42,0,.095,.207,.116,-s*.27);ball(brass,.355*s,.486,0,.09,.09,.09)});
+   add('box',dark,.395,.635,0,.029,.34,.029,-.21);
+   ball(dark,.427,.8,0,.175,.175,.175);ball(led,.43,.811,.02,.141,.14,.14);
+   add('hoop',brass,.427,.81,0,.211,.211,.66).rotation.x=1.18;break;
+  case 2:
+   ball(0x202238,0,.358,0,1.01,.501,.929);
+   ball(mat,0,.398,0,.971,.451,.899);
+   ball(dark,0,.297,.322,1.023,.083,.674).rotation.x=.125;
+   ball(mat,0,.32,.326,.991,.066,.648).rotation.x=.125;
+   ball(brass,0,.624,0,.104,.059,.104);
+   pair(s=>ball(dark,s*.307,.474,.31,.05,.046,.04));
+   brooch(0,.455,.435,.195);break;
+  case 3:
+   pair(s=>{ball(dark,s*.353,.401,0,.387,.37,.223);
+    ball(mat,s*.353,.41,.039,.319,.316,.21);
+    ball(0xff9f94,s*.353,.414,.116,.215,.206,.076);
+    ball(ivory,s*.353-.052,.46,.152,.042,.04,.014)});
+   clasp(0,.345,.352);break;
+  case 4:
+   ball(mat,0,.365,0,.968,.68,.931);
+   band(mat,.343,1.037,.17,.982);
+   for(let j=0;j<20;j++){
+    const a=j*Math.PI/10;
+    ball(mat,.509*Math.sin(a),.344,.483*Math.cos(a),.049,.152,.047)
+   }
+   clasp(.018,.344,.508,.24);ball(ivory,0,.718,0,.235,.229,.22);break;
+  case 5:
+   pair(s=>{
+    const a=-s*(s>0?.21:.34);
+    cut('tab',tab,dark,.313*s,.557,0,.198,.652,.155,a);
+    cut('tab',tab,mat,.32*s,.594,.059,.15,.487,.079,a);
+    cut('tab',tab,led,.323*s,.612,.102,.064,.315,.018,a);
+    ball(dark,.241*s,.353,.036,.235,.184,.207);ball(brass,.241*s,.365,.125,.086,.079,.037)
+   });break;
+
   case 6:
    plate(gold,0,.411,0,.74,.15,.74);
    for(let j=0;j<7;j++){
@@ -261,12 +314,105 @@ function podModel(color,variant){
    ball(ivory,0,.568,0,.441,.376,.427);ball(ivory,0,.808,0,.335,.331,.334);eyesOn(.843,.135);
    plate(red,0,.686,0,.335,.06,.322);ball(0xff7925,0,.79,.18,.073,.071,.114);break
  }
+ // Use the same fittings and ink across the sets, with distinct profile details.
+ switch(variant){
+  case 6:
+   plate(dark,0,.361,0,.76,.068,.76);plate(0xffdb72,0,.482,0,.76,.032,.76);
+   pair(s=>ball(sky,s*.223,.419,.303,.091,.08,.074));break;
+  case 7:
+   plate(gold,0,.467,0,.696,.021,.696);
+   plate(0x53536a,0,.808,0,.644,.025,.644);
+   brooch(.173,.423,.309,.136);break;
+  case 8:
+   plate(dark,0,.356,0,.804,.102,.804);
+   brooch(.091,.422,.401,.189);
+   pair(s=>cut('pinStar',star,ivory,.14*s-.062,.553,.234,.092,.092,.022,s*.4));break;
+  case 9:
+   ball(dark,-.139,.541,0,.102,.086,.106);
+   brooch(.198,.417,.371,.149);break;
+  case 10:
+   band(red,.387,.781,.071,.761);clasp(0,.448,.368);
+   pair(s=>ball(0xd7b782,s*.214,.508,.28,.032,.148,.032));break;
+  case 11:
+   plate(0x9b592a,0,.315,0,1.36,.036,1.29);
+   plate(0xffdd85,0,.361,0,1.23,.019,1.197);
+   brooch(-.177,.421,.381,.139);break;
+  case 12:
+   band(0xbe6937,.437,.435,.12,.429);
+   plate(0x623329,0,.514,0,.344,.045,.346);
+   pair(s=>ball(0x2a8f58,s*.14,.683,.074,.292,.043,.068,s*.49));break;
+  case 13:
+   plate(0x397c60,0,.374,0,.909,.079,.884);
+   pair(s=>ball(mint,s*.412,.398,.147,.191,.071,.096,s*.68));break;
+  case 14:
+   plate(0x873c4c,0,.496,0,.864,.052,.759);eyesOn(.439,.251);
+   ball(ivory,.1,.83,.132,.214,.078,.155);break;
+  case 15:
+   plate(dark,0,.416,0,.571,.066,.506);
+   plate(0xffb15a,0,.524,0,.54,.051,.485);eyesOn(.69,.111);
+   ball(gold,.097,.921,.062,.073,.06,.063);break;
+  case 16:
+   band(0xc9803d,.407,.586,.09,.556);
+   pair(s=>ball(0xf57050,s*.145,.61,.193,.065,.035,.039));
+   ball(0xff8b22,.02,.871,0,.084,.093,.075,-.4);break;
+  case 17:
+   stem(.466);
+   plate(sky,0,.476,0,.342,.057,.349);
+   ball(ivory,.22,.665,-.177,.108,.108,.066);ball(dark,.22,.665,-.211,.055,.055,.036);
+   pair(s=>{ball(0xffb335,-.056,.568,s*.195,.248,.125,.06,.28);
+    ball(ivory,.115,.634,s*.191,.044,.266,.052,-.08)});break;
+  case 18:
+   stem();plate(gold,0,.535,0,.144,.074,.144);
+   pair(s=>add('box',ivory,s*.421,.004,0,.061,.048,.154,0,rotors[0]));break;
+  case 19:
+   stem(.334);plate(0x7762db,0,.617,0,.532,.062,.521);
+   add('hoop',ivory,0,.66,0,1.204,1.125,.58,.32).rotation.x=1.21;
+   ball(ivory,-.126,.79,.17,.09,.053,.065);break;
+  case 20:
+   stem();ball(dark,0,.641,0,.721,.113,.553,.52);
+   ball(0x63d8ef,0,.685,0,.585,.051,.427,.52);
+   plate(brass,0,.551,0,.165,.073,.165);break;
+  case 21:
+   pair(s=>add('box',ivory,.22*s,.51,0,.045,.066,.555));
+   plate(dark,0,.309,0,.981,.064,.939);break;
+  case 22:
+   pair(s=>{ball(0x15487f,s*.215,.272,.426,.304,.147,.119);
+    add('box',gold,.427*s,.292,.219,.082,.144,.126)});
+   add('box',metal,0,.286,.471,.128,.06,.051);break;
+  case 23:
+   plate(metal,0,.415,0,.563,.032,.532);
+   for(let k=-2;k<=2;k++)add('box',gold,.093*k,.44,.284-.019*k*k,.04,.064,.04,-.37);break;
+  case 24:
+   pair(s=>{ball(dark,s*.302,.342,0,.324,.189,.301);
+    ball(brass,s*.342,.398,0,.255,.083,.258,-s*.49)});break;
+  case 25:
+   add('hoop',ivory,0,.7,0,.689,.702,.9).rotation.x=1.3;
+   pair(s=>ball(gold,s*.414,.316,.104,.105,.112,.096));break;
+  case 26:
+   add('box',dark,0,.392,0,.266,.085,.669);clasp(0,.393,.341);break;
+  case 27:
+   plate(dark,0,.314,0,.952,.052,.947);
+   for(let j=-2;j<=2;j++)ball(ivory,.158*j,.354,.451-.034*j*j,.052,.053,.064);
+   brooch(0,.475,.416,.147);break;
+  case 28:
+   pair(s=>{
+    cut('tab',tab,0xb52154,.138*s,.399,.241,.14,.241,.059,s*.59);
+    ball(0xc62d63,.219*s,.519,.354,.275,.109,.042,s*.34);
+    ball(0xffbed4,.264*s,.593,.323,.134,.031,.04,s*.34)
+   });
+   brooch(0,.492,.367,.126);break;
+  case 29:
+   plate(dark,0,.939,0,.337,.036,.34);
+   plate(dark,0,.992,0,.224,.101,.224);
+   plate(gold,0,.968,0,.236,.025,.236);
+   pair(s=>ball(dark,0,.566+s*.052,.215,.041,.041,.038));break
+ }
  const shadow=bootShadow();g.add(shadow);
  // Opaque suits write their depth before the visor and shoulder detail. Ghost only when required.
  const materials=new Set();
  g.traverse(o=>{if(o.isMesh&&o!==shadow)materials.add(o.material)});
  for(const m of materials)m.transparent=false;
- g.userData={materials,legs,elbows,palette,rotors,mat,dark,head,fl:feet[0],fr:feet[1],body,shadow,led,eyes,arms};return g
+ g.userData={gear,flex,materials,legs,elbows,wrists,palette,rotors,mat:torsoPaint,dark,head,fl:feet[0],fr:feet[1],body,shadow,led,eyes,arms};return g
 }
 function samplePose(track,phase){
  const x=Math.min(1,Math.max(0,phase))*(track.length-1),i=Math.min(track.length-2,Math.floor(x));
@@ -275,9 +421,22 @@ function samplePose(track,phase){
 function pilotWave(u,index,progress,strength=1){
  const [lift,fold,sweep,tilt]=pilotPose.Wave,sign=index?1:-1;
  const up=1-samplePose(lift,progress),bend=samplePose(fold,progress),flick=samplePose(sweep,progress);
- u.arms[index].rotation.z+=sign*strength*up*1.46;
- u.elbows[index].rotation.z=sign*strength*(bend*1.09+(flick-.81*bend)*2.24);
+ // Blend toward a constrained salute, never stack the wave on the idle angles.
+ const arm=u.arms[index],elbow=u.elbows[index],wrist=u.wrists[index];
+ const raise=up*strength,open=bend*strength;
+ arm.rotation.z+=(sign*1.41-arm.rotation.z)*raise;
+ arm.rotation.x+=(-.18-arm.rotation.x)*raise;
+ elbow.rotation.x+=(-.17-elbow.rotation.x)*open;
+ elbow.rotation.z=sign*strength*(1.39*bend+1.58*(flick-.81*bend));
+ wrist.rotation.y=-sign*1.34*(1-open);
  u.head.rotation.z-=sign*strength*.145*(1-samplePose(tilt,progress))
+}
+function fitThigh(leg,foot,sign){
+ const hip=.444,ankle=foot.position.y+.056;
+ const dz=foot.position.z-.04,dy=hip-ankle;
+ leg.position.set(.17*sign,(hip+ankle)*.5,dz*.5);
+ leg.rotation.x=-Math.atan2(dz,dy);
+ leg.scale.y=Math.hypot(dz,dy)+.12
 }
 function animateSuit(u,t,w,moving,op){
  for(const m of u.materials){
@@ -293,6 +452,12 @@ function animateSuit(u,t,w,moving,op){
  const blend=u.blend,cycle=w/(Math.PI*2),rest=(t/3.35)%1;
  const [stride,rise,bob,swing,twist]=pilotPose.Walking;
  const breathe=samplePose(pilotPose.Idle[0],rest)-.5;
+ if(u.flex){
+  // Pivot from the mounting ring, so the ornament never leaves the helmet.
+  const angle=.042*breathe+.048*blend*Math.sin(w-.43);
+  u.gear.rotation.z=angle;
+  u.gear.position.set(.4*Math.sin(angle),.4*(1-Math.cos(angle)),0)
+ }
  const heave=.03*breathe*(1-blend)+.042*blend*(samplePose(bob,cycle%1)-.36);
  u.head.rotation.set(-breathe*.056,(samplePose(pilotPose.Idle[1],rest)-.33)*.44*(1-blend),breathe*.052);
  u.head.position.y=1.3+heave;
@@ -308,15 +473,13 @@ function animateSuit(u,t,w,moving,op){
   const advance=(samplePose(stride,phase)-.5)*.43*blend;
   foot.position.set(sign*.181,.13+.118*lift,.04+advance);
   foot.rotation.x=lift*(.18-advance*1.45);
-  // Aim and stretch the thigh between the boot joint and the fixed hip.
-  const span=.258-.118*lift;
-  leg.position.set(.17*sign,.315+.059*lift,advance*.5);
-  leg.rotation.x=-Math.atan2(advance,span);
-  leg.scale.y=Math.hypot(advance,span)+.066;
+  // Match the upper leg to the animated boot socket.
+  fitThigh(leg,foot,sign);
   const arm=u.arms[i],sway=samplePose(swing,phase)-.5;
   arm.position.y=.835+heave*.68;
-  arm.rotation.set(sway*1.12*blend-.085+.08*breathe,0,sign*(.135+.08*breathe));
-  u.elbows[i].rotation.set(-.17-.16*blend+.15*sway*blend,0,0)
+  arm.rotation.set(sway*.98*blend+.025+.04*breathe,0,sign*(.144+.05*breathe),'ZXY');
+  u.wrists[i].rotation.y=-sign*1.34;
+  u.elbows[i].rotation.set(-.23-.17*blend+.13*sway*blend,0,0,'ZXY')
  }
 }
 function buildObservatory(scene,stage){
@@ -422,15 +585,17 @@ function titleStage(renderer){
   const aspect=innerWidth/innerHeight;
   if(last===t&&camera.right===aspect&&!still)return;
   last=t;
-  const tall=aspect<=1,size=tall?Math.min(aspect*1.13,.48):Math.min(aspect*.455,.745);
+  const tall=aspect<=1,size=tall?Math.min(aspect*.95,.416):Math.min(aspect*.455,.72);
   camera.left=-aspect;camera.right=aspect;camera.updateProjectionMatrix();
-  const cx=tall?0:aspect*.43,cy=tall?.405:-.024;
+  const cx=tall?0:aspect*.43,cy=tall?.378:-.024;
   const focus=!still&&document.querySelector('.play:hover,.play:focus-visible');
   hover+=(Number(!!focus)-hover)*.14;
   cast.forEach(({pivot,u},i)=>{
    const phase=t*(1.38+i*.17)+i*2.5;
-   const x=(tall?[0,.68,-.65]:[0,.87,-.99])[i],y=(tall?[0,.66,-.68]:[0,.53,-.55])[i];
-   const k=(tall?[.94,.31,.31]:[1,.4,.4])[i];
+   const spread=Math.min(.95,aspect/size-.29);
+   const x=(tall?[0,spread,-spread]:[0,.91,-1.01])[i];
+   const y=(tall?[0,.58,-.71]:[0,.56,-.62])[i];
+   const k=(tall?[.93,.305,.305]:[1,.4,.4])[i];
    pivot.scale.setScalar(k*size);
    pivot.position.set(cx+size*(x+.023*Math.sin(phase*.73)),cy+size*(y+.06*Math.sin(phase)),i?-1:1);
    pivot.rotation.set([.08,.22,-.17][i]+.06*Math.cos(phase),[-.39,-.62,.49][i]+.14*Math.sin(phase*.56),[-.21,.38,.47][i]+.075*Math.sin(phase-.8));
@@ -439,16 +604,15 @@ function titleStage(renderer){
    u.head.rotation.y-=(i?0:.36*hover);
    u.head.rotation.x+=(i?0:.12*hover);
    u.arms.forEach((arm,j)=>{
-    arm.rotation.x=-.48+.26*Math.sin(phase-.6+j);
-    arm.rotation.z=(j?1:-1)*(.49+.11*Math.cos(phase-.4+j))
+    arm.rotation.x=-.14+.12*Math.sin(phase-.6+j);
+    arm.rotation.z=(j?1:-1)*(.255+.07*Math.cos(phase-.4+j))
    });
-   if(greeting<1)pilotWave(u,i%2,greeting,.84);
+   if(greeting<1)pilotWave(u,i%2,greeting);
    [u.fl,u.fr].forEach((foot,j)=>{
     foot.position.z=.12+.17*Math.sin(phase-1.2+j*Math.PI);
-    u.legs[j].position.z=foot.position.z*.47;
-    u.legs[j].rotation.x=-foot.position.z*1.9;
     foot.position.y=.14+.09*Math.sin(phase-1.2+j*Math.PI);
-    foot.rotation.x=.31*Math.sin(phase+j*Math.PI);
+    foot.rotation.x=.24*Math.sin(phase+j*Math.PI);
+    fitThigh(u.legs[j],foot,j?1:-1);
    });
   });
   renderer.render(stage,camera);

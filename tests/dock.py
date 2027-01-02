@@ -54,6 +54,17 @@ with sync_playwright() as pw:
  print('join status',c.locator('#netNote').text_content(),c.evaluate('__dbg.Net.players.length'))
  c.wait_for_function('__dbg.Net.players.length===2',timeout=15000)
  print('connected')
+ if os.getenv('CHECK_RULES'):
+  a.select_option('#lTraitors','1')
+  a.tap('#sitePick');a.tap('[data-site=forge]')
+  c.wait_for_function("document.querySelector('#sitePick').textContent.includes('紅蓮') && document.querySelector('#lTraitors').value==='1'")
+  assert c.is_disabled('#lTraitors')
+  c.tap('#lRule')
+  assert c.is_disabled('#s_site') and c.is_disabled('#s_traitors')
+  a.select_option('#lTraitors','2')
+  c.wait_for_function("document.querySelector('#s_traitors').value==='2'")
+  c.tap('#sClose')
+  print('lobby rules sync PASS',flush=True)
  if os.getenv('BALLOT'):
   # Use the two connected pages and a third participant who exits during voting.
   a.evaluate("""()=>{

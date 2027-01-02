@@ -19,6 +19,7 @@ with sync_playwright() as pw:
         assert fonts and all(f['isCustomFont'] for f in fonts),(selector,fonts)
         assert any('ZenKaku' in f['postScriptName'] for f in fonts),(selector,fonts)
     p.goto(base)
+    p.tap("#bSolo")
     for site in ['frost','forge','orbit']:
         p.tap('#sitePick')
         check(f'[data-site={site}] strong')
@@ -26,6 +27,7 @@ with sync_playwright() as pw:
         p.tap(f'[data-site={site}]')
         check('#sitePick div')
         check('#sitePick small')
+    p.tap("#lLeave")
     for w,h in [(320,568),(390,844),(568,320),(844,390),(1280,720)]:
         p.set_viewport_size(dict(width=w,height=h))
         assert p.evaluate("""()=>document.querySelector('#bSet1').getBoundingClientRect().right<=innerWidth"""),w

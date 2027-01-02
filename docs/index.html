@@ -63,14 +63,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <canvas id="cv"></canvas>
 
 <div id="title" class="ov on">
- <link rel="stylesheet" href="spy.css?v=18">
+ <link rel="stylesheet" href="spy.css?v=21">
 
- <header class="mast"><button id="sitePick" aria-live="polite" title="マップの特徴を比較して選択"></button>
- <style>
-.mast #sitePick{margin-right:auto;color:#151618;background:#c4ff27;font:900 clamp(11px,2.9vw,15px) ZenShip;padding:0 13px;white-space:nowrap}
-#sitePick:after{content:"";display:inline-block;width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin-left:7px}
-@media(max-width:400px){.mast #sitePick{padding:0 6px}.mast #bRules{padding:0 7px}.mast{gap:4px}}
-</style><button id="bRules">&#xe102;　遊び方</button><button id="bSet1" aria-label="設定">&#xe101;</button></header>
+ <header class="mast"><button id="bRules">&#xe102;　遊び方</button><button id="bSet1" aria-label="設定">&#xe101;</button></header>
  <main id="launch">
  <h1><span>SPACE</span> <em>SPY<svg viewBox="0 0 110 100" aria-hidden="true"><path d="M7 59Q3 36 14 8L38 23Q55 19 72 23L96 8Q107 36 103 59C98 104 12 104 7 59Z" fill="#141519"/><g fill="#c2ff27"><ellipse cx="37" cy="54" rx="7" ry="16"/><ellipse cx="73" cy="54" rx="7" ry="16"/></g></svg></em></h1>
  <div class="sub">スペーススパイ</div>
@@ -78,8 +73,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.20</footer>
- <dialog id="atlas" aria-labelledby="atlasHeading"><header><h2 id="atlasHeading">マップ選択</h2><button aria-label="閉じる" id="atlasClose">&#xe106;</button></header><div id="routes"></div></dialog>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.21</footer>
+
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -123,18 +118,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (max-height:460px){.lb header{padding:4px 10px}.lb header .code{font-size:20px}.lbody{padding:6px;gap:6px}.lp{min-height:38px}.lp .pod{height:28px}.lb footer{padding:6px 10px}}
 @media (max-width:560px) and (orientation:portrait){.lbody{grid-template-columns:1fr;overflow:auto}}
 </style>
+ <dialog id="atlas" aria-labelledby="atlasHeading"><header><h2 id="atlasHeading">マップ選択</h2><button aria-label="閉じる" id="atlasClose">&#xe106;</button></header><div id="routes"></div></dialog>
 <div id="lobby" class="ov"><div class="lb">
  <header><span class="lbl">部屋コード</span><span class="code" id="lCode">----</span><button class="btn" id="lCopy">招待URLをコピー</button><small id="lUrl" style="max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" data-tip=""></small><button class="btn" id="lLeave" style="margin-left:auto">退出</button></header>
  <div class="lbody">
   <section id="bay"><div id="floor"><canvas id="walk" aria-label="床をタップまたはWASDキーで移動"></canvas>
-  <strong>DOCK 01</strong><button id="wave">手を振る</button><b id="rackStatus"></b><small>床をタップで移動　/　WASD</small></div>
+  <button id="inspectHat" aria-pressed="false">拡大試着</button><button id="wave">手を振る</button><b id="rackStatus"></b><small>床をタップで移動　/　WASD</small></div>
   <div id="rack"><div id="hats" aria-label="ヘッドギア"></div></div>
   <div class="cols" id="lcols"></div></section><section id="crewSide">
   <div class="lcol"><div id="lPlayers"></div><div class="cpu" id="lCpu"><label for="cpuN">CPU　<b id="cpuV">0</b> 人　／　合計 <b id="totV">1</b> 人</label><input type="range" id="cpuN" min="0" max="9" step="1" value="3"></div>
    </div>
   <div class="lcol"><div id="lChat"></div><div class="row"><input id="lIn" class="tin" maxlength="60" placeholder="チャット（Enterで送信）" style="flex:1"><button class="btn" id="lSend" style="flex:none">送信</button></div></div></section>
  </div>
- <footer><button class="btn" id="lMic">ボイスに参加</button><span class="meter"><u id="lMeter"></u></span><button class="btn" id="lRule">ルール設定</button><button class="btn pri" id="lStart">スタート</button><span id="lWhy"></span></footer>
+ <div class="matchBar">
+  <button id="sitePick" aria-live="polite"></button>
+  <label class="traitorPick">裏切り者<select id="lTraitors" aria-label="裏切り者の数"></select></label>
+  <button class="btn" id="lRule">ルール設定</button>
+ </div>
+ <footer><button class="btn" id="lMic">ボイスに参加</button><span class="meter"><u id="lMeter"></u></span><button class="btn pri" id="lStart">スタート</button><span id="lWhy"></span></footer>
 </div></div>
 
 <style>
@@ -487,13 +488,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<link rel="stylesheet" href="motion.css?v=20">
+<link rel="stylesheet" href="motion.css?v=21">
 <link rel="stylesheet" href="navigation.css?v=18">
-<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="portraits.js?v=20"></script><script src="controls.js?v=20"></script><link rel="stylesheet" href="interface.css?v=20"><script src="practice-icons.js?v=20"></script><script src="terminals.js?v=18"></script>
-<link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=20">
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="portraits.js?v=21"></script><script src="controls.js?v=21"></script><link rel="stylesheet" href="interface.css?v=21"><script src="practice-icons.js?v=21"></script><script src="terminals.js?v=18"></script>
+<link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=21">
 <script src="field.js?v=18"></script>
-<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=20"></script>
-<script src="kit/models.js?v=20"></script><script src="kit/pose.js?v=20"></script><script src="kit.js?v=20"></script><script src="hangar.js?v=20"></script><script src="look.js?v=20"></script>
+<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=21"></script>
+<script src="kit/models.js?v=21"></script><script src="kit/pose.js?v=21"></script><script src="kit.js?v=21"></script><script src="hangar.js?v=21"></script><script src="look.js?v=21"></script>
 <script>
 {
 const VER=8;
@@ -872,7 +873,10 @@ function cRecv(d){if(!d||typeof d!=='object')return;Net.hseen=now();
  if(d.t==='walk'&&!Net.inGame){const p=Net.players.find(p=>p.id===d.id);if(p&&p.id!==Net.myId)p.dock=dockPoint(d.x,d.z);return}
  if(d.t==='welcome'){Net.myId=d.id;netStatus('');showLobby();VC.setup();return}
  if(d.t==='reject'){lostHost(String(d.why));return}
- if(d.t==='lobby'){for(const p of d.players)p.wave=Net.players.find(o=>o.id===p.id)?.wave;Net.players=d.players;RU={...RDEF,...d.rules};Net.inGame=d.inGame;const me=Net.players.find(p=>p.id===Net.myId);if(me&&me.wait&&d.inGame&&!G.started){showOv($('#wait'))}else hideOv($('#wait'));if(!G.started||!Net.inGame)renderLobby();VC.sync();return}
+ if(d.t==='lobby'){const changed=JSON.stringify(RU)!==JSON.stringify(d.rules);for(const p of d.players)p.wave=Net.players.find(o=>o.id===p.id)?.wave;Net.players=d.players;RU={...RDEF,...d.rules};Net.inGame=d.inGame;const me=Net.players.find(p=>p.id===Net.myId);if(me&&me.wait&&d.inGame&&!G.started){showOv($('#wait'))}else hideOv($('#wait'));if(!G.started||!Net.inGame)renderLobby();if(changed&&isOn('#lobby')){
+ if(isOn('#set'))buildSet();
+ if(atlas.open)for(const b of atlas.querySelectorAll('[data-site]'))b.setAttribute('aria-pressed',b.dataset.site===RU.site)
+ }VC.sync();return}
  if(d.t==='chat'){lchat(d.sys?null:{name:d.name,ci:d.ci},d.sys||d.text);if(d.name&&G.started&&!G.meet)toast(d.name+'：'+d.text);return}
  if(d.t==='pong'){Net.rtt=Math.round((now()-d.ts)*1000);return}
  if(d.t==='start'){hideOv($('#wait'));viewStart(d);return}
@@ -981,21 +985,47 @@ $('#hats').onclick=e=>{
  if(MODE==='client')csend({t:'setp',hat:S.hat});
  else {Net.players[0].hat=S.hat;MODE==='host'?pushLobby():renderLobby()}
 };
-$('#fitting').onclick=()=>{
+function soloLobby(){
+ MODE='solo';RU=pickRules();
  Net.myId='fit';Net.code='SOLO';Net.players=[{id:'fit',name:myName(),hat:hatID(S.hat),ci:S.pcol}];showLobby()
 };
+$('#fitting').onclick=soloLobby;
 function showLobby(){linkPhase(0);hatPage=Math.floor(hatID(S.hat)/6);bay?.reset();$('#lobby').classList.toggle('fit',MODE==='solo');hideOv($('#rot'));$('#lChat').textContent='';$("#network").close();hideOv($('#title'));showOv($('#lobby'));renderLobby();
  if(MODE!=='solo')lchat(null,'ロビーは全員通話。ボイスに参加すると、離れていても話せます。');
  const u=PAGES_URL+'?room='+encodeURIComponent(Net.code);$('#lUrl').textContent=u;$('#lUrl').dataset.tip=u;$('#lCode').textContent=Net.code}
 let lchatLog=[];
 function lchat(pl,text){const d=document.createElement('div');if(!pl){d.className='sys';d.textContent=text}else{d.innerHTML=`<b style="color:${colOf(pl.ci)}">${esc(pl.name)}</b>　${esc(text)}`}d.dataset.tip=(pl?pl.name+'：':'')+text;$('#lChat').append(d);$('#lChat').scrollTop=1e6;if(pl)SND.msg()}
+function lobbyCount(){
+ const humans=Net.players.filter(p=>!p.wait).length;
+ return MODE==='solo'?S.players:Math.min(10,humans+RU.cpu)
+}
+const traitorLimit=n=>Math.min(3,Math.max(1,Math.floor((n-1)/2)));
+function updateMatchBar(){
+ const count=lobbyCount(),limit=traitorLimit(count),picker=$('#lTraitors');
+ const editable=canEditRules();
+ if(picker.options.length!==limit)picker.replaceChildren(...Array.from({length:limit},(_,i)=>new Option((i+1)+'人',i+1)));
+ picker.value=Math.min(RU.traitors,limit);
+ picker.disabled=!editable||limit===1;
+ picker.setAttribute('aria-label','裏切り者の数　上限'+limit+'人');
+ const range=$('#s_traitors');
+ if(range){range.max=limit;range.value=picker.value;$('#o_traitors').textContent=picker.value+'人'}
+ const solo=MODE==='solo',why=solo?'全'+count+'人　CPU '+(count-1)+'人':MODE==='client'?'ホストの開始を待っています':count<4?'あと'+(4-count)+'人必要です（CPU追加可）':'全'+count+'人';
+ $('#lStart').style.display=editable?'':'none';
+ $('#lStart').disabled=!editable||count<4;
+ $('#lWhy').textContent=why;
+ $('#lRule').textContent=editable?'ルール設定':'ルール確認';
+ updateStageName()
+}
+$('#lTraitors').onchange=e=>{
+ if(!canEditRules())return;
+ setVal('traitors',+e.target.value);SND.click()
+};
 function renderLobby(){const host=MODE==='host';const me=Net.players.find(p=>p.id===Net.myId);
  $('#lobby').classList.toggle('guest',MODE==='client');$('#lPlayers').innerHTML=Net.players.map(p=>{const vc=p.id===Net.myId?'':(VC.calls[p.id]?VC.calls[p.id].st:'—');return`<div class="lp" data-id="${esc(p.id)}">${podSVG(colOf(p.ci),false,'',p.hat)}<span class="nm">${esc(p.name)}${p.id===Net.myId?'（あなた）':''}</span><span class="tag">${p.host?'ホスト':p.wait?'待機中':''}</span><span class="mic" data-tip="マイク${p.mic?'オン':'オフ'}／音声接続：${esc(vc)}／通信 ${p.rtt||0}ms">${p.mic?'マイク':'—'}${vc==='失敗'?'\ue105':''}</span>${host&&!p.host?`<button class="kick" data-k="${esc(p.id)}" aria-label="退出させる" data-tip="この人を退出させる">\ue105</button>`:''}</div>`}).join('');
  const humans=Net.players.filter(p=>!p.wait).length;$('#cpuN').max=Math.max(0,10-humans);$('#cpuN').value=Math.min(RU.cpu,10-humans);$('#cpuV').textContent=Math.min(RU.cpu,10-humans);$('#totV').textContent=humans+Math.min(RU.cpu,10-humans);$('#cpuN').disabled=!host;
  dressRack();
  const used=new Set(Net.players.filter(p=>p.id!==Net.myId).map(p=>p.ci));$('#lcols').innerHTML=COLORS.map((c,i)=>`<button style="background:${c[1]}" class="${me&&me.ci===i?'on':''} ${used.has(i)?'taken':''}" data-i="${i}" aria-label="${c[0]}" data-tip="${c[0]}${used.has(i)?'（使用中）':''}"></button>`).join('');
- const tot=humans+Math.min(RU.cpu,10-humans);let why='';if(!host)why='ホストの開始を待っています';else if(tot<4)why='4人以上で開始できます（CPUを足せます）';
- $('#lStart').style.display=host?'':'none';$('#lStart').disabled=!!why&&host;$('#lWhy').textContent=stageInfo(RU.site).name+'　'+why;$('#lRule').textContent=host?'マップ・ルール':'ルールを見る';VC.ui()}
+ updateMatchBar();VC.ui()}
 $('#lPlayers').addEventListener('click',e=>{const k=e.target.closest('.kick');if(!k||MODE!=='host')return;const c=Net.conns[k.dataset.k];if(c){try{c.send({t:'reject',why:'ホストに退出させられました'})}catch(err){}setTimeout(()=>{try{c.close()}catch(err){}hDrop(k.dataset.k)},200)}});
 $('#cpuN').oninput=e=>{if(MODE!=='host')return;RU.cpu=S.cpu=+e.target.value;save();pushLobby()};
 $('#lcols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.classList.contains('taken'))return;S.pcol=i;save();if(MODE==='solo'){Net.players[0].ci=i;renderLobby();SND.dress();return}if(MODE==='host'){const me=Net.players[0];me.ci=freeColor(i,me.id);pushLobby()}else csend({t:'setp',ci:i});SND.click()};
@@ -1005,7 +1035,10 @@ $('#lCopy').onclick=()=>{const u=$('#lUrl').textContent;try{navigator.clipboard.
 function toastL(t){lchat(null,t)}
 $('#lLeave').onclick=()=>{leaveNet();hideOv($('#lobby'));toTitle()};$('#wLeave').onclick=()=>{leaveNet();hideOv($('#wait'));toTitle()};
 $('#lRule').onclick=openSet;
-$('#lStart').onclick=()=>{if(MODE!=='host')return;hStartOnline()};
+$('#lStart').onclick=()=>{
+ if(!isOn('#lobby')||!canEditRules()||lobbyCount()<4)return;
+ closeSet();if(MODE==='solo')soloStart();else hStartOnline()
+};
 function backToLobby(){records.close();clearWorld();closePanel();VMt.on=false;G=blankG();ME=0;['#result','#meet','#eject','#dead','#splash','#map','#menu','#reveal'].forEach(s=>hideOv($(s)));$('#hud').classList.remove('on');hideOv($('#camsOv'));VIEW.cams=false;applyLights();showOv($('#lobby'));renderLobby()}
 
 /* =====================================================================
@@ -1013,7 +1046,7 @@ function backToLobby(){records.close();clearWorld();closePanel();VMt.on=false;G=
    ===================================================================== */
 function assignTasks(n){const pool=shuffle(TD.map((d,i)=>i));const out=[],ids=new Set();for(const i of pool){if(out.length>=n)break;if(ids.has(TD[i].id))continue;ids.add(TD[i].id);out.push({d:i,step:0,done:false,loc:ri(TD[i].st.some(s=>s[1]==='acc')?ACC.length:DL.length)})}return out}
 function hNewGame(humans,bots,soloRole){clearWorld();closePanel();loadStage(RU.site);
- const n=humans.length+bots,tn=Math.min(RU.traitors,Math.max(1,Math.floor((n-1)/2)));
+ const n=humans.length+bots,tn=Math.min(RU.traitors,traitorLimit(n));
  const used=new Set(humans.map(h=>h.ci)),freeC=shuffle(COLORS.map((c,i)=>i).filter(i=>!used.has(i))),names=shuffle(NAMES);
  G=blankG();G.sabCd=12;G.emergT=RU.emergCd;
  const roles=Array(n).fill('crew'),pool=shuffle([...Array(n).keys()]),ti=[];
@@ -1029,7 +1062,7 @@ function hStartOnline(){const humans=Net.players.filter(p=>!p.wait);const bots=M
 function viewStart(d){clearWorld();closePanel();G=blankG();RU={...RDEF,...d.rules};loadStage(RU.site);ME=d.me;
  d.meta.forEach(([name,ci,peer,hat],i)=>{const role=i===d.me?d.role:(d.mates.includes(i)?'traitor':'crew');const e=mkEnt(i,name,ci,role,i===d.me?'local':(peer?'net':'bot'),peer,hat);const p=d.pos[i];e.x=e.tx=p[0];e.z=e.tz=p[1];e.yaw=e.tyaw=p[2];G.ents.push(e)});
  P().tasks=d.tasks.map(([di,loc])=>({d:di,step:0,done:false,loc}));G.mates=d.mates;afterStart()}
-function afterStart(){NEAR={};hideOv($('#lobby'));hideOv($('#title'));applySettings();applyLights();showReveal()}
+function afterStart(){if(atlas.open)atlas.close();closeSet();NEAR={};hideOv($('#lobby'));hideOv($('#title'));applySettings();applyLights();showReveal()}
 function hUpdate(dt){
  G.time+=dt;if(G.emergT>0)G.emergT-=dt;if(G.sabCd>0)G.sabCd-=dt;
  for(const e of G.ents)if(e.alive&&e.role==='traitor'&&e.killCd>0&&e.inVent==null)e.killCd-=dt;
@@ -1787,15 +1820,30 @@ function chkRot(){const r=$('#rot');if(!isOn("#title")&&!isOn("#lobby")&&!isOn("
 $('#rotGo').onclick=()=>{window._rotOk=true;hideOv($('#rot'))};
 
 /* ===== 設定パネル ===== */
-function canEditRules(){return MODE==='solo'||MODE==='host'}
-function buildSet(){const ed=canEditRules();const src=k=>k in RDEF?(MODE==='solo'?S[k]:RU[k]):S[k];
- $('#setBody').innerHTML=GROUPS.map(([g,isRule,items],gi)=>`<details ${gi===0||gi===2?'open':''}><summary>${g}</summary>${isRule&&!ed?'<p class="lockn">ホストだけが変更できます</p>':''}${items.map(it=>{const[k,l,a,b,st,u]=it;const v=src(k);const dis=isRule&&!ed?'dis':'';
+function canEditRules(){return isOn('#lobby')&&!G.started&&MODE!=='client'}
+function buildSet(){
+ const lobby=isOn('#lobby'),ed=canEditRules();
+ $('#set').classList.toggle('personal',!lobby);
+ $('#set header b').textContent=lobby?'ロビー設定':'設定';
+ const src=k=>k in RDEF?(MODE==='solo'?S[k]:RU[k]):S[k];
+ $('#setBody').innerHTML=GROUPS.map(([g,isRule,items],gi)=>`<details ${gi===0||gi===2?'open':''}><summary>${g}</summary>${isRule&&!ed?'<p class="lockn">ホストだけが変更できます</p>':''}${items.filter(([k])=>MODE==='solo'||!['players','role'].includes(k)).map(it=>{const[k,l,a,b,st,u]=it;const v=src(k);const dis=isRule&&!ed?'dis':'';
  if(Array.isArray(a))return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><select id="s_${k}" data-k="${k}" ${isRule&&(!ed||k==='site'&&G.started)?'disabled':''}>${a.map(([val,t])=>`<option value="${val}" ${v==val?'selected':''}>${t}</option>`).join('')}</select></div>`+(k==='site'?'<div id="settingRoute">'+routeCard(v)+'</div>':'');
  if(a==='tog')return`<div class="sr ${dis}"><label>${l}</label><button class="sw ${v?'on':''}" data-k="${k}" role="switch" aria-checked="${!!v}" aria-label="${l}"></button></div>`;
- return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><output id="o_${k}">${fmt(v,st)}${u}</output><input type="range" id="s_${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}" data-u="${u}"></div>`}).join('')}</details>`).join('')}
+ return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><output id="o_${k}">${fmt(v,st)}${u}</output><input type="range" id="s_${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}" data-u="${u}"></div>`}).join('')}</details>`).join('');
+ for(const el of document.querySelectorAll('#setBody .dis :is(input,select,button)'))el.disabled=true;
+ if(lobby)updateMatchBar()
+}
 const fmt=(v,st)=>st<1?(+v).toFixed(st<.1?2:1):v;
-function setVal(k,v){if(k==='site'&&G.started)return;S[k]=v;if(k in RDEF&&canEditRules()){RU[k]=v;if(MODE==='host')pushLobby()}save();applySettings()}
-$('#setBody').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(t.type==='range'){setVal(k,+t.value);$('#o_'+k).textContent=fmt(+t.value,+t.step)+t.dataset.u}else{setVal(k,t.value);if(k==='diff'){Object.assign(S,PRE[S.diff]);if(canEditRules())Object.assign(RU,PRE[S.diff]);save();if(MODE==='host')pushLobby();buildSet()}if(k==='micMode'){stopMicPress();VC.ui()}}});
+function setVal(k,v){
+ if(k in RDEF&&!canEditRules())return;
+ S[k]=v;
+ if(k in RDEF){
+  RU[k]=v;
+  if(MODE==='host')pushLobby();else updateMatchBar()
+ }
+ save();applySettings()
+}
+$('#setBody').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k||t.disabled||k in RDEF&&!canEditRules())return;if(t.type==='range'){setVal(k,+t.value);$('#o_'+k).textContent=fmt(+t.value,+t.step)+t.dataset.u}else{setVal(k,t.value);if(k==='diff'){Object.assign(S,PRE[S.diff]);if(canEditRules())Object.assign(RU,PRE[S.diff]);save();if(MODE==='host')pushLobby();buildSet()}if(k==='micMode'){stopMicPress();VC.ui()}}});
 $('#setBody').addEventListener('click',e=>{const t=e.target.closest('.sw');if(!t)return;const k=t.dataset.k;const v=S[k]?0:1;setVal(k,v);t.classList.toggle('on',!!v);t.setAttribute('aria-checked',!!v)});
 function cascade(root,selector){
  if(!S.anim||motionPref.matches)return;
@@ -1822,12 +1870,14 @@ const tactics=[
 ];
 $('#stageGuide').innerHTML=Object.values(STAGES).map((s,i)=>`<section>${siteBadge(s,sitesBase)}<div><b>${s.name}</b><br>${tactics[i]}</div></section>`).join('');
 function updateStageName(){
- const current=stageInfo(S.site);
- $('#sitePick').innerHTML=siteBadge(current,sitesBase)+'<div>'+current.name+'<small>'+current.brief+'</small></div>';
+ const current=stageInfo(isOn('#lobby')?RU.site:S.site);
+ const pick=$('#sitePick');
+ pick.style.setProperty('--tone',{ORBIT:'#c2ff27',FROST:'#75e4ff',FORGE:'#ff995a'}[current.code]);
+ pick.innerHTML=siteBadge(current,sitesBase)+'<div>'+current.name+'<small>'+(MODE==='client'?'マップの特徴':'マップ変更')+'</small></div>';
  document.body.dataset.location=current.code;
  $('#sitePick').setAttribute('aria-label',current.name+'　マップの特徴を比較して選択');
  if($('#settingRoute'))$('#settingRoute').innerHTML=routeCard(MODE==='solo'?S.site:RU.site);
- if($('#s_site'))$('#s_site').disabled=G.started||MODE==='client'
+ if($('#s_site'))$('#s_site').disabled=!canEditRules()
 }
 const atlas=$('#atlas');
 const routeNotes=['外周と中央を使い分ける','橋の記録で証言を照合','加速と分散で追跡をかわす'];
@@ -1837,12 +1887,13 @@ function routeCard(id){
  return `<div class="routeInfo" style="--tone:${['#c2ff27','#75e4ff','#ff995a'][i]}"><div>${siteBadge(site,sitesBase)}<small>${site.code}</small></div><div><strong>${site.name}</strong><b>${routeNotes[i]}</b><p>${tactics[i]}</p><small>${routeStats[i]}</small></div></div>`
 }
 $('#sitePick').onclick=()=>{
- $('#routes').innerHTML=Object.keys(STAGES).map(id=>`<button type="button" data-site="${id}" aria-pressed="${id===S.site}">${routeCard(id)}</button>`).join('');
+ if(!isOn('#lobby'))return;
+ $('#routes').innerHTML=Object.keys(STAGES).map(id=>`<button type="button" data-site="${id}" aria-pressed="${id===RU.site}" ${canEditRules()?'':'disabled'}>${routeCard(id)}</button>`).join('');
  atlas.showModal();revealSite(atlas,!S.anim||motionPref.matches)
 };
 $('#atlasClose').onclick=()=>atlas.close();
 $('#routes').onclick=e=>{
- const target=e.target.closest('[data-site]');if(!target)return;
+ const target=e.target.closest('[data-site]');if(!target||!canEditRules())return;
  setVal('site',target.dataset.site);atlas.close();
  revealSite($('#sitePick'),!S.anim||motionPref.matches)
 };
@@ -1852,7 +1903,7 @@ $('#mFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():
 $('#mRe').onclick=()=>{if(G.field)return school.restart();hideOv($('#menu'));['#meet','#eject','#dead','#splash'].forEach(s=>hideOv($(s)));soloStart()};
 $('#mTop').onclick=()=>{if(G.field)return showSchool(G.field.index);hideOv($('#menu'));if(MODE!=='solo')leaveNet();toTitle()};
 $('#rOk').onclick=()=>hideOv($('#rules'));
-function toTitle(){records.close();if(!G.field)cadence.cut(true);consolePanel.close();hideOv($("#rot"));clearWorld();G=blankG();VM=null;VMt.on=false;ME=0;closePanel();closeCams();$('#hud').classList.remove('on');['#menu','#meet','#eject','#result','#dead','#splash','#map','#lobby','#reveal','#wait'].forEach(s=>hideOv($(s)));applyLights();RU=pickRules();showOv($('#title'))}
+function toTitle(){if(atlas.open)atlas.close();closeSet();records.close();if(!G.field)cadence.cut(true);consolePanel.close();hideOv($("#rot"));clearWorld();G=blankG();VM=null;VMt.on=false;ME=0;closePanel();closeCams();$('#hud').classList.remove('on');['#menu','#meet','#eject','#result','#dead','#splash','#map','#lobby','#reveal','#wait'].forEach(s=>hideOv($(s)));applyLights();RU=pickRules();showOv($('#title'))}
 function soloStart(){MODE='solo';RU=pickRules();au();hideOv($('#title'));hNewGame([{name:myName(),ci:S.pcol,hat:S.hat,id:null}],Math.max(3,RU.players-1),RU.role)}
 
 /* ===== タイトル ===== */
@@ -1874,7 +1925,7 @@ $('#pname').value=S.pname||'';$('#pname').placeholder='名前（8文字まで）
 $('#jcode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#bJoin').click()});
 $('#bHost').onclick=()=>{if(!myName()||!S.pname){$('#pname').focus();netStatus('名前を入れてください',1);return}hostRoom()};
 $('#bJoin').onclick=()=>{if(!S.pname){$('#pname').focus();netStatus('名前を入れてください',1);return}joinRoom($('#jcode').value)};
-$('#bSolo').onclick=()=>{SND.click();soloStart()};$('#bRules').onclick=()=>showOv($('#rules'));$('#bSet1').onclick=openSet;
+$('#bSolo').onclick=()=>{SND.click();soloLobby()};$('#bRules').onclick=()=>showOv($('#rules'));$('#bSet1').onclick=openSet;
 (function initNet(){const q=new URLSearchParams(location.search);const room=(q.get('room')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
  if(!netOK()){['#bHost','#bJoin','#jcode'].forEach(s=>$(s).disabled=true);netStatus(`この画面ではオンライン（通話・通信）が使えません。<a href="${PAGES_URL}" target="_blank" rel="noopener">オンライン版を開く</a>`,1);return}
  if(room.length===4){$('#network').showModal();$('#jcode').value=room;const inv=$('#invite');inv.style.display='block';inv.innerHTML=`部屋 <b style="letter-spacing:.15em">${esc(room)}</b> に招待されています。名前と色を選んで「入る」を押してください。`;$('#bJoin').classList.add('pri')}})();
