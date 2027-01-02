@@ -2,6 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<link rel="preload" href="lib/zen-Black.woff?v=18" as="font" crossorigin>
+<link rel="preload" href="lib/zen-Bold.woff?v=18" as="font" crossorigin>
+<link rel="preload" href="lib/barlow.woff2" as="font" crossorigin>
+<link rel="stylesheet" href="fonts.css?v=18">
 <link rel="preload" href="lib/orbit.woff" as="font" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="icon" href="data:,"><title>SPACE SPY</title>
@@ -59,9 +63,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <canvas id="cv"></canvas>
 
 <div id="title" class="ov on">
- <link rel="stylesheet" href="spy.css">
+ <link rel="stylesheet" href="spy.css?v=18">
 
- <header class="mast"><button id="sitePick" aria-live="polite" title="タップしてマップを切り替える"></button>
+ <header class="mast"><button id="sitePick" aria-live="polite" title="マップの特徴を比較して選択"></button>
  <style>
 .mast #sitePick{margin-right:auto;color:#151618;background:#c4ff27;font:900 clamp(11px,2.9vw,15px) ZenShip;padding:0 13px;white-space:nowrap}
 #sitePick:after{content:"";display:inline-block;width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin-left:7px}
@@ -74,7 +78,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.17</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.18</footer>
+ <dialog id="atlas" aria-labelledby="atlasHeading"><header><h2 id="atlasHeading">マップ選択</h2><button aria-label="閉じる" id="atlasClose">&#xe106;</button></header><div id="routes"></div></dialog>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
    <div id="invite"></div>
@@ -366,7 +371,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #records::backdrop{background:#040509db}
 #records :is(header,nav){display:flex;align-items:center;justify-content:space-between;flex:none}
 #records h2{margin:0;font:400 21px Flight,ZenShip}
-#records h2:before{content:"//";font:bold italic 24px sans-serif;color:var(--cy);margin-right:8px}
+#records h2:before{content:"//";font:bold italic 24px Flight,ZenShip;color:var(--cy);margin-right:8px}
 #records .btn{min-height:40px;padding:5px 16px;border-radius:24px}
 #records nav{background:#101114;padding:4px;border-radius:30px;color:var(--cy)}
 #recordBody{overflow:auto;overscroll-behavior:contain;min-height:0}
@@ -482,16 +487,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<link rel="stylesheet" href="motion.css?v=14">
-<link rel="stylesheet" href="navigation.css">
-<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=17"><script src="practice-icons.js?v=8"></script><script src="terminals.js?v=10"></script>
-<link rel="stylesheet" href="field.css"><link rel="stylesheet" href="cadence.css?v=8">
-<script src="practice-icons.js?v=8"></script><script src="field.js?v=16"></script>
-<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=17"></script>
+<link rel="stylesheet" href="motion.css?v=18">
+<link rel="stylesheet" href="navigation.css?v=18">
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=18"><script src="practice-icons.js?v=18"></script><script src="terminals.js?v=18"></script>
+<link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=8">
+<script src="practice-icons.js?v=18"></script><script src="field.js?v=18"></script>
+<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=18"></script>
 <script src="hangar.js?v=15"></script><script src="look.js?v=15"></script>
 <script>
 {
-const VER=7;
+const VER=8;
 const PAGES_URL='https://space-spy.largemap33.chatgpt.site/';
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
@@ -576,9 +581,14 @@ const TD=[
  {id:'aster',name:'隕石を破壊',st:[['aster',50.5,2.6]],long:1},{id:'leaves',name:'O2フィルター掃除',st:[['leaves',48,14.6]]},
  {id:'divert',name:'電力を回す',st:[['divert',23.4,28],['accept','acc']]},{id:'trash',name:'ゴミを捨てる',st:[['trash',24.7,3.1]]},{id:'trash',name:'ゴミを捨てる',st:[['trash',44.6,14.6]]},
  {id:'inspect',name:'サンプルを検査',st:[['inspect',17.6,10.6]],long:1},{id:'scan',name:'スキャンを受ける',st:[['scan',21,13]]},{id:'shield',name:'シールドを起動',st:[['shield',48,34.4]]},
- {id:'data',name:'データ転送',st:[['download','dl'],['upload',38.6,26.4]]}
+ {id:'data',name:'データ転送',st:[['download','dl'],['upload',38.6,26.4]]},
+ {id:'relay',name:'照明を復旧',st:[['relay',16.6,29.5]]},
+ {id:'sonar',name:'信号源を探す',st:[['sonar',42.4,42]]},
+ {id:'sorter',name:'貨物を仕分ける',st:[['sorter',37.4,33]]},
+ {id:'balance',name:'船体を水平にする',st:[['balance',2.6,34.5]]},
+ {id:'rover',name:'探査車を誘導',st:[['rover',54.4,8.6]]}
 ];
-const TT={wires:6,swipe:4,simon:12,numbers:7,fill:6,pour:5,align:6,calib:7,chart:6,steer:4,aster:11,leaves:7,divert:9,accept:7,trash:6,inspect:16,scan:10,shield:12,download:9,upload:8};
+const TT={relay:9,sonar:10,sorter:7,balance:7,rover:11,wires:6,swipe:4,simon:12,numbers:7,fill:6,pour:5,align:6,calib:7,chart:6,steer:4,aster:11,leaves:7,divert:9,accept:7,trash:6,inspect:16,scan:10,shield:12,download:9,upload:8};
 function stepLoc(t){const s=TD[t.d].st[t.step];if(!s)return null;let x=s[1],z=s[2];if(s[1]==='acc'){x=ACC[t.loc][0];z=ACC[t.loc][1]}else if(s[1]==='dl'){x=DL[t.loc][0];z=DL[t.loc][1]}const c=CON[x+','+z];return{type:s[0],x,z,sx:c.sx,sz:c.sz,room:roomAt(x,z)}}
 function taskLabel(t){const d=TD[t.d],l=stepLoc(t);if(t.done)return roomAt(...firstXZ(t))+'：'+d.name;const n=d.st.length>1?`（${t.step+1}/${d.st.length}）`:'';return l.room+'：'+d.name+n}
 function firstXZ(t){const s=TD[t.d].st[0];if(s[1]==='dl')return DL[t.loc];if(s[1]==='acc')return ACC[t.loc];return[s[1],s[2]]}
@@ -601,7 +611,10 @@ const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(8,20,4);scene.
 const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V3=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),COL=new THREE.Color(),EUL=new THREE.Euler();
 let transitMat,shell,stage,decks,ventM,camM,VENTS,panelM,updateObservatory;
 function inst(geo,mat,list,colorOf){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{EUL.set(o.rx||0,o.ry||0,0);Q.setFromEuler(EUL);V3.set(o.x,o.y,o.z);M4.compose(V3,Q,SC);m.setMatrixAt(i,M4);if(colorOf)m.setColorAt(i,COL.set(colorOf(o)))});shell.add(m);return m}
-function makeLabel(text,color,sc=1,fixed=false){const c=document.createElement('canvas');c.width=320;c.height=72;const x=c.getContext('2d');x.font='800 36px ZenShip,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(text,160,38,306);x.fillStyle=color;x.fillText(text,160,38,306);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,sizeAttenuation:!fixed}));if(fixed)s.scale.set(.28,.063,1);else s.scale.set(1.7*sc,.38*sc,1);return s}
+function makeLabel(text,color,sc=1,fixed=false){const c=document.createElement('canvas');c.width=320;c.height=72;const x=c.getContext('2d');x.font='800 36px ZenShip,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.75)';const t=new THREE.CanvasTexture(c);
+ const paint=()=>{x.clearRect(0,0,320,72);x.strokeText(text,160,38,306);x.fillStyle=color;x.fillText(text,160,38,306);t.needsUpdate=true};
+ paint();if(!document.fonts.check(x.font,text))document.fonts.load(x.font,text).then(paint,()=>{});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,sizeAttenuation:!fixed}));if(fixed)s.scale.set(.28,.063,1);else s.scale.set(1.7*sc,.38*sc,1);return s}
 // Shared panel texture and instanced trim keep the station within a small draw-call budget.
 function hull(floor){
  const canvas=document.createElement('canvas'),w=canvas.width=192,h=canvas.height=floor?192:500;
@@ -1810,7 +1823,7 @@ $('#rotGo').onclick=()=>{window._rotOk=true;hideOv($('#rot'))};
 function canEditRules(){return MODE==='solo'||MODE==='host'}
 function buildSet(){const ed=canEditRules();const src=k=>k in RDEF?(MODE==='solo'?S[k]:RU[k]):S[k];
  $('#setBody').innerHTML=GROUPS.map(([g,isRule,items],gi)=>`<details ${gi===0||gi===2?'open':''}><summary>${g}</summary>${isRule&&!ed?'<p class="lockn">ホストだけが変更できます</p>':''}${items.map(it=>{const[k,l,a,b,st,u]=it;const v=src(k);const dis=isRule&&!ed?'dis':'';
- if(Array.isArray(a))return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><select id="s_${k}" data-k="${k}" ${isRule&&(!ed||k==='site'&&G.started)?'disabled':''}>${a.map(([val,t])=>`<option value="${val}" ${v==val?'selected':''}>${t}</option>`).join('')}</select></div>`;
+ if(Array.isArray(a))return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><select id="s_${k}" data-k="${k}" ${isRule&&(!ed||k==='site'&&G.started)?'disabled':''}>${a.map(([val,t])=>`<option value="${val}" ${v==val?'selected':''}>${t}</option>`).join('')}</select></div>`+(k==='site'?'<div id="settingRoute">'+routeCard(v)+'</div>':'');
  if(a==='tog')return`<div class="sr ${dis}"><label>${l}</label><button class="sw ${v?'on':''}" data-k="${k}" role="switch" aria-checked="${!!v}" aria-label="${l}"></button></div>`;
  return`<div class="sr ${dis}"><label for="s_${k}">${l}</label><output id="o_${k}">${fmt(v,st)}${u}</output><input type="range" id="s_${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}" data-u="${u}"></div>`}).join('')}</details>`).join('')}
 const fmt=(v,st)=>st<1?(+v).toFixed(st<.1?2:1):v;
@@ -1845,14 +1858,26 @@ function updateStageName(){
  const current=stageInfo(S.site);
  $('#sitePick').innerHTML=siteBadge(current,sitesBase)+'<div>'+current.name+'<small>'+current.brief+'</small></div>';
  document.body.dataset.location=current.code;
- $('#sitePick').setAttribute('aria-label',current.name+'　押すと次のマップに変更');
+ $('#sitePick').setAttribute('aria-label',current.name+'　マップの特徴を比較して選択');
+ if($('#settingRoute'))$('#settingRoute').innerHTML=routeCard(MODE==='solo'?S.site:RU.site);
  if($('#s_site'))$('#s_site').disabled=G.started||MODE==='client'
 }
+const atlas=$('#atlas');
+const routeNotes=['外周と中央を使い分ける','橋の記録で証言を照合','加速と分散で追跡をかわす'];
+const routeStats=['カメラ4台　／　ベント3口 × 4組','橋3本　／　ベント4口 × 3組','加速路5本　／　ベント2口 × 6組'];
+function routeCard(id){
+ const site=stageInfo(id),i=Object.values(STAGES).indexOf(site);
+ return `<div class="routeInfo" style="--tone:${['#c2ff27','#75e4ff','#ff995a'][i]}"><div>${siteBadge(site,sitesBase)}<small>${site.code}</small></div><div><strong>${site.name}</strong><b>${routeNotes[i]}</b><p>${tactics[i]}</p><small>${routeStats[i]}</small></div></div>`
+}
 $('#sitePick').onclick=()=>{
- const keys=Object.keys(STAGES);
- setVal('site',keys[(keys.indexOf(S.site)+1)%keys.length]);
- revealSite($('#sitePick'),!S.anim||motionPref.matches);
- if(S.anim&&!motionPref.matches)$('#sitePick').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],180)
+ $('#routes').innerHTML=Object.keys(STAGES).map(id=>`<button type="button" data-site="${id}" aria-pressed="${id===S.site}">${routeCard(id)}</button>`).join('');
+ atlas.showModal();revealSite(atlas,!S.anim||motionPref.matches)
+};
+$('#atlasClose').onclick=()=>atlas.close();
+$('#routes').onclick=e=>{
+ const target=e.target.closest('[data-site]');if(!target)return;
+ setVal('site',target.dataset.site);atlas.close();
+ revealSite($('#sitePick'),!S.anim||motionPref.matches)
 };
 function applySettings(){updateStageName();document.documentElement.toggleAttribute("data-still",!S.anim);const r=document.documentElement.style;r.setProperty('--a',S.anim);r.setProperty('--u',S.ui);r.setProperty('--j',S.joy);cam.fov=S.fov;cam.updateProjectionMatrix();$('#mini').style.display=S.minimap?'':'none';if(master){master.gain.value=muted?0:S.vol*.4;vMaster.gain.value=S.voiceVol}resize();if(P())updTaskList()}
 $('#mRes').onclick=()=>hideOv($('#menu'));$('#mSet').onclick=openSet;$('#mRul').onclick=()=>showOv($('#rules'));$('#mMute2').onclick=toggleMute;
@@ -2036,7 +2061,7 @@ function assistedMove(me,dt,speed){
  return {x:(point.x-me.x)*f,z:(point.z-me.z)*f}
 }
 const drill=Number(new URLSearchParams(location.search).get('drill'));
-if(Number.isInteger(drill)&&drill>=1&&drill<=5&&!netDialog.open)showSchool(drill-1);
+if(Number.isInteger(drill)&&drill>=1&&drill<=school.count&&!netDialog.open)showSchool(drill-1);
 
 /* ===== メインループ ===== */
 let last=performance.now(),lobT=0;

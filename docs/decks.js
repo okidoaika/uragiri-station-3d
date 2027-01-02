@@ -1,3 +1,13 @@
+// Static textures must be repainted after a cold font load.
+function signTexture(canvas,draw){
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ const paint=()=>{const ctx=canvas.getContext('2d');ctx.save();draw(ctx,canvas.width,canvas.height);ctx.restore();tex.needsUpdate=true};
+ paint();
+ if(!document.fonts.check('900 23px ZenShip','監視')||!document.fonts.check('900 48px Flight','A')){
+  Promise.all([document.fonts.load('900 23px ZenShip','監視'),document.fonts.load('900 48px Flight','A')]).then(paint,()=>{})
+ }
+ return tex
+}
 // Glass deck tiles replace the floor finish only. Navigation remains continuous.
 // room index -> centre X, centre Z, width, depth, in metres
 const deckWindows={3:[4,21,4,4],8:[32.5,30,3,6],11:[48.5,17.5,3,3],12:[59.5,21.5,5,5]};
@@ -73,8 +83,7 @@ function buildDecks(scene,rooms,cell,offsets,stage){
   function arc(X,Y,r,c=color){return part('ring',X,Y,.32,r,r,.6,c,true)}
   function panel(X,Y,Z,w,h,draw){
    const canvas=document.createElement('canvas');canvas.width=720;canvas.height=Math.round(720*h/w);
-   const ctx=canvas.getContext('2d');draw(ctx,canvas.width,canvas.height);
-   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+   const tex=signTexture(canvas,draw);
    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
    m.position.set(X,Y,Z);root.add(m);return m
   }
@@ -92,14 +101,14 @@ function buildDecks(scene,rooms,cell,offsets,stage){
   }
   panel(0,2.275,.25,4.55,.4,(c,w,h)=>{
    c.fillStyle=tint;c.fillRect(0,0,w,h);c.fillStyle='#101319';
-   c.font='italic 1000 47px sans-serif';c.fillText(String(id+1).padStart(2,'0')+'   '+name,14,h-14);
-   c.font='900 23px sans-serif';c.textAlign='right';c.fillText(rooms[id][0],w-16,h-20)
+   c.font='italic 1000 47px Flight,ZenShip';c.fillText(String(id+1).padStart(2,'0')+'   '+name,14,h-14);
+   c.font='900 23px ZenShip';c.textAlign='right';c.fillText(rooms[id][0],w-16,h-20)
   });
   if(stage?.anchors){
    const cold=stage.code==='FROST';
    panel(0,2.035,.343,4.5,.126,(c,w,h)=>{
     c.fillStyle=cold?'#c2edff':'#ff9f42';c.fillRect(0,0,w,h);
-    c.fillStyle='#1b202c';c.font='900 16px monospace';c.fillText(cold?'NORTH   /   CRYO RESEARCH      78° N':'BASALT   /   EXTRACTION      B-12',10,h-4);
+    c.fillStyle='#1b202c';c.font='900 16px Flight,ZenShip';c.fillText(cold?'NORTH   /   CRYO RESEARCH      78° N':'BASALT   /   EXTRACTION      B-12',10,h-4);
     for(let j=0;j<22;j++)c.fillRect(w-12-j*10,1,j%3?3:7,h-2)
    });
    for(const s of [-1,1]){
@@ -115,7 +124,7 @@ function buildDecks(scene,rooms,cell,offsets,stage){
   }
   const pad=panel(0,.012,1.32,4.52,1.86,(c,w,h)=>{
    c.strokeStyle=tint;c.lineWidth=6;c.setLineDash([44,12]);c.strokeRect(4,4,w-8,h-8);c.setLineDash([]);
-   c.fillStyle=tint;c.font='italic 900 94px sans-serif';c.textAlign='center';c.fillText(String(id+1).padStart(2,'0'),360,180);
+   c.fillStyle=tint;c.font='italic 900 94px Flight,ZenShip';c.textAlign='center';c.fillText(String(id+1).padStart(2,'0'),360,180);
    for(let j=0;j<5;j++)for(const b of [-1,1]){
     c.beginPath();const sx=360+(130+j*40)*b;c.moveTo(sx,88);c.lineTo(sx+32*b,146);c.lineTo(sx,204);c.stroke()
    }
@@ -211,7 +220,7 @@ function buildDecks(scene,rooms,cell,offsets,stage){
     }else{
      c.fillStyle='#303d59';c.beginPath();c.moveTo(0,H);c.lineTo(width*.43,H*.38);c.lineTo(width*.57,H*.38);c.lineTo(width,H);c.fill();
      for(let i=1;i<6;i++){const r=i*i*12;c.strokeRect(360-r,H*.44-r*.58,2*r,1.16*r)}
-     c.fillStyle=tint;c.font='bold 46px monospace';c.fillText('REC   CAM 0'+n,16,H-20)
+     c.fillStyle=tint;c.font='bold 46px Flight,ZenShip';c.fillText('REC   CAM 0'+n,16,H-20)
     }
    });
    const line=box(cx,cy,.323,w,.012,.01,color,true);moving.push(t=>line.position.y=cy+Math.sin(t*1.7+n)*h*.46)
@@ -273,9 +282,9 @@ function buildDecks(scene,rooms,cell,offsets,stage){
       }
      }
      c.fillStyle='#fff2cd';c.fillRect(84,51,137,92);
-     c.fillStyle='#172036';c.font='900 43px sans-serif';c.fillText('S–0'+(n+1),91,98);
+     c.fillStyle='#172036';c.font='900 43px Flight,ZenShip';c.fillText('S–0'+(n+1),91,98);
      for(let j=0;j<24;j++)c.fillRect(94+j*5,106,1+(j*n+3*j)%4,26);
-     c.fillStyle='#ffe5af';c.font='bold 28px sans-serif';c.fillText(n%2?'DRY':'LIFT',195,246)
+     c.fillStyle='#ffe5af';c.font='bold 28px Flight,ZenShip';c.fillText(n%2?'DRY':'LIFT',195,246)
     });
     lid.material.transparent=false
    }
@@ -554,11 +563,11 @@ function buildInteriors(scene,rooms,layout,cell,gates,stage){
     box(0,.029,.12*b,width,.01,.044,accent,true)
    }
    const c=document.createElement('canvas');c.width=512;c.height=80;
-   const p=c.getContext('2d');
+   const texture=signTexture(c,p=>{
    p.fillStyle='#'+accent.toString(16).padStart(6,'0');p.fillRect(0,0,512,80);
-   p.fillStyle='#111622';p.font='italic 1000 48px sans-serif';p.fillText(String(id+1).padStart(2,'0')+'  '+name,14,57,330);
+   p.fillStyle='#111622';p.font='italic 1000 48px Flight,ZenShip';p.fillText(String(id+1).padStart(2,'0')+'  '+name,14,57,330);
    p.textAlign='right';p.font='900 25px ZenShip,sans-serif';p.fillText(room,493,52,134);
-   const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+   });
    const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.36,width-.13),.35),new THREE.MeshBasicMaterial({map:texture}));
    sign.rotation.y=a+Math.PI;sign.position.set(x-cx-.18*Math.sin(a),2.33,z-cz-.18*Math.cos(a));root.add(sign)
   }

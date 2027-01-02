@@ -148,7 +148,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
  }
  function timing(el,c,label,goal){
   const {find,press,tell,finish,progress}=mount(el,c,label,'針が白い帯に重なったら止める','<div class="track"><i></i><b></b></div>'+buttons(['ロック'])+meter);
-  let angle=0,n=0,target=.68,pos=0;
+  let angle=0,n=0,target=[.68,.28,.78,.38,.56][c.variant],pos=0;
   const width=()=>.115-.018*n;const update=()=>{find('.track i').style.left=(target-width())*100+'%';find('.track i').style.width=200*width()+'%'};update();
   c.tick=dt=>{angle+=dt*(2.1+n*.32);pos=.5-.48*Math.cos(angle);find('.track b').style.left=100*pos+'%'};
   press(()=>{if(Math.abs(pos-target)>width())return tell(pos<target?'白い帯より左です。帯の中で止める':'白い帯より右です。帯の中で止める',true);
@@ -157,7 +157,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   })
  }
  function tune(el,c){
-  let target=20+random(21),round=0;
+  let target=20+4*c.variant+random(4),round=0;
   const {find,tell,progress,finish}=mount(el,c,'COM / MHz','目標値に合わせて少し保つ','<div class="scope"><svg viewBox="0 0 320 66"><path/><path/></svg></div><div class="readout"></div>'+range(0,'調整')+meter);
   const input=find('input'),lines=el.querySelectorAll('.scope path');let stable=0;
   const wave=v=>indices(81).map(i=>(i?'L':'M')+i*4+' '+(33+21*Math.sin(i*.19+v*.047))).join('');
@@ -170,16 +170,16 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
  }
  function inject(el,c){
   surface(el,c,'ENGINE / IN','缶を右に傾けて注入。白い枠で手を離す',({ctx,rect,dot,line,text,cap,tell,progress,finish,lime,sun,red,white,blue,ink})=>{
-   let flow=0,level=0,drag=false,origin=0;
+   const low=[.71,.49,.62,.78,.56][c.variant],high=low+.12;let flow=0,level=0,drag=false,origin=0;
    function move(x){if(drag)flow=cap((x-origin)/115,0,1)}
    return {
     draw(t){
      rect(276,12,48,15,'#79899a',4);rect(283,12,34,7,ink,2);
      rect(236,22,128,160,'#445166',16);rect(244,30,112,144,ink,9);
-     if(level)rect(248,170-136*level,104,136*level,level>.83?red:sun,3);
+     if(level)rect(248,170-136*level,104,136*level,level>high?red:sun,3);
      for(let i=0;i<11;i++)line(249,35+13*i,i%5?257:266,35+13*i,'#839aaa',2);
      rect(333,32,9,139,'#bff3ff1f');
-     ctx.strokeStyle=white;ctx.lineWidth=3;ctx.strokeRect(241,57,118,16);
+     ctx.strokeStyle=white;ctx.lineWidth=3;ctx.strokeRect(241,170-136*high,118,16);
      text(Math.round(level*100)+'%',300,116,level>.54?ink:white,24);
      ctx.save();ctx.translate(83+flow*70,101-flow*20);ctx.rotate(flow*1.49);
      rect(-37,-46,74,99,sun,11);rect(-19,-59,34,24,sun);rect(-12,-53,19,10,ink);
@@ -197,11 +197,11 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     step(dt){
      if(!drag||flow<=.2)return;
      level=Math.min(1,level+dt*.52*flow);progress(level);
-     tell(level<.71?'傾きで流量を調節':level<=.83?'今、離す！':'入れすぎ！ 手を離してやり直す')
+     tell(level<low?'傾きで流量を調節':level<=high?'今、離す！':'入れすぎ！ 手を離してやり直す')
     },up(){
      if(!drag)return;drag=false;flow=0;
-     if(level>=.71&&level<=.83)return finish();
-     tell(level>.83?'過充填。次は少し早く離す':'不足です。右へ引いたまま注入',true);level=0;progress(0)
+     if(level>=low&&level<=high)return finish();
+     tell(level>high?'過充填。次は少し早く離す':'不足です。右へ引いたまま注入',true);level=0;progress(0)
     },cancel(){flow=0;drag=false;level=0;progress(0)}
    }
   })
@@ -211,9 +211,9 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
  function armor(el,c){
   surface(el,c,'HULL / ARMOR','左右の装甲を中央へドラッグ。すき間なく埋める',({ctx,rect,line,text,dot,hit,tell,finish,ink,white,blue,sun,lime,red})=>{
    const patterns=[['AAAB','ACCB','CCCB','DDDD'],['AABB','ACCB','ACDB','CCDD'],['AAAB','ACCB','DCCB','DDDB']];
-   const grid=patterns[random(patterns.length)].slice();
-   if(random(2))grid.reverse();
-   const mirror=random(2),swatches=[blue,sun,'#ee99ff',lime];
+   const grid=patterns[c.variant%3].slice();
+   if(c.variant>=3)grid.reverse();
+   const mirror=c.variant===4,swatches=[blue,sun,'#ee99ff',lime];
    const plates=shuffle(indices(4)).map((id,slot)=>{
     const cells=[];
     grid.forEach((row,y)=>[...row].forEach((v,x)=>{
@@ -280,9 +280,151 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    }}
   })
  }
- return {
+ const games={
+  relay(el,c){
+   surface(el,c,'RELAY / MATRIX','押すと上下左右も反転。9灯すべてを点灯',({rect,dot,line,text,hit,finish,lime,blue,ink,white})=>{
+    const lamps=indices(9).map(()=>true);
+    function flip(i){
+     for(let j=0;j<9;j++)if(Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))<=1)lamps[j]=!lamps[j]
+    }
+    const plan=[[0,4,7],[1,3,5,8],[0,2,4,6,8],[0,1,4,5],[2,3,4,7,8]][c.variant];
+    plan.forEach(flip);
+    return {draw(){
+     text('ON',57,68,blue);text(lamps.filter(Boolean).length+'/9',57,106,white,33);
+     for(let i=0;i<9;i++){
+      const x=137+i%3*63,y=37+Math.floor(i/3)*63;
+      rect(x-29,y-29,58,58,'#52647a',9);rect(x-27,y-27,54,52,lamps[i]?lime:ink,8);
+      dot(x,y,12,lamps[i]?ink:'#516379');if(lamps[i])dot(x,y,7,lime)
+     }
+     line(313,100,367,100,blue,9);line(340,73,340,127,blue,9)
+    },down(x,y){
+     const a=Math.round((x-137)/63),b=Math.round((y-37)/63);
+     if(a<0||a>2||b<0||b>2)return;
+     flip(a+3*b);const n=lamps.filter(Boolean).length;hit(x,y,n/9);if(n===9)finish()
+    }}
+   })
+  },
+  sonar(el,c){
+   surface(el,c,'SONAR / ECHO','マスを探査。数字は近い方の信号までの縦横の合計',({rect,dot,text,hit,tell,finish,blue,lime,white,ink,sun})=>{
+    const beacons=[[2,21],[6,16],[8,19],[3,23],[10,14]][c.variant],seen=new Map();
+    let found=0;
+    return {draw(){
+     for(let i=0;i<24;i++){
+      const x=33+i%6*48,y=28+Math.floor(i/6)*48,n=seen.get(i);
+      rect(x-22,y-22,44,44,n===0?lime:n===1?sun:n?'#416076':'#26394c',6);
+      if(n===0)text('\ue111',x,y,ink,25);else if(n)text(n,x,y,n===1?ink:white,24);else dot(x,y,3,blue)
+     }
+     for(let j=3;j>0;j--)dot(346,71,j*14,j%2?'#175167':ink);
+     text(found+'/2',346,71,white,24);text('ECHO',346,144,blue)
+    },down(x,y){
+     const a=Math.floor((x-9)/48),b=Math.floor((y-4)/48),i=a+6*b;
+     if(a<0||a>=6||b<0||b>=4||seen.has(i))return;
+     const n=Math.min(...beacons.map(j=>Math.abs(a-j%6)+Math.abs(b-Math.floor(j/6))));
+     seen.set(i,n);if(!n)found++;
+     hit(x,y,found/2);
+     if(found===2)return finish();
+     tell(n?'近い信号まで '+n+' マス。発見済みも含む':'1つ発見！ もう1つを探そう')
+    }}
+   })
+  },
+  sorter(el,c){
+   surface(el,c,'FREIGHT / SORT','重さを見て箱を左右にスワイプ。6箱を仕分ける',({rect,line,text,hit,tell,finish,cap,blue,sun,white,ink})=>{
+    const limit=12+c.variant*3;
+    const loads=[[-3,2,0,-2,4,-1],[1,-1,-3,0,-5,2],[-1,0,-4,1,3,-2],[3,-2,1,-4,0,-3],[0,1,-1,-2,3,-4]][c.variant];
+    let n=0,grab=null,offset=0;
+    return {draw(){
+     for(let j=0;j<2;j++){
+      const left=j===0,x=left?56:344,color=left?blue:sun;
+      rect(x-50,16,100,168,color,9);text(limit+' kg',x,51,ink,25);text(left?'未満':'以上',x,81,ink,18);
+      const k=left?-1:1;line(x-23*k,133,x+22*k,133,ink,7);
+      for(const s of [-1,1])line(x+22*k,133,x+6*k,133+s*16,ink,7)
+     }
+     text(n+' / 6',200,26,white);
+     const x=200+offset;
+     rect(x-57,50,114,110,ink,9);rect(x-52,55,104,98,'#dbc39a',5);
+     rect(x-10,55,20,98,'#b69365');rect(x-45,80,90,48,white);text((limit+loads[Math.min(n,5)])+' kg',x,104,ink,25)
+    },down(x,y){if(Math.abs(x-200)<70&&y>36)grab=x},
+    move(x){if(grab!==null)offset=cap(x-grab,-130,130)},
+    cancel(){grab=null;offset=0},
+    up(x,y){
+     if(grab===null)return;
+     const dx=x-grab;grab=null;offset=0;
+     if(Math.abs(dx)<40)return tell('箱をつかんで左右にスワイプ');
+     if((dx<0)!==(loads[n]<0))return tell(limit+' kg ちょうどなら右。重さを確認',true);
+     hit(x,y,++n/6);if(n===6)finish();else tell('残り '+(6-n)+' 箱')
+    }}
+   })
+  },
+  balance(el,c){
+   surface(el,c,'DOCK / TRIM','重りを左右に動かし、重さ × 目盛を同じにする',({rect,line,text,dot,hit,finish,progress,blue,sun,lime,white,ink})=>{
+    const [left,right]=[[2,3],[4,3],[5,2],[3,5],[4,5]][c.variant];
+    let a=1,b=1,side=0,stable=0;
+    function move(x){
+     if(!side)return;
+     const n=Math.max(1,Math.min(5,Math.round(side*(x-200)/34)));
+     if(side<0)a=n;else b=n
+    }
+    return {draw(){
+     const tilt=Math.max(-7,Math.min(7,b*right-a*left));
+     line(200,132,200,177,'#899aaf',17);line(165,178,235,178,'#899aaf',10);
+     line(30,132-tilt*5,370,132+tilt*5,tilt?white:lime,7);dot(200,132,14,ink);dot(200,132,7,white);
+     for(const k of [-1,1]){
+      const mass=k<0?left:right,n=k<0?a:b,col=k<0?blue:sun;
+      text(mass+' × '+n+' = '+mass*n,200+k*97,20,col,23);
+      for(let i=1;i<=5;i++){
+       const x=200+k*i*34,y=132+tilt*k*i;
+       dot(x,y,4,ink);text(i,x,184,i===n?col:white,16);
+       if(i===n){rect(x-21,y-51,42,45,col,7);text(mass,x,y-28,ink,25)}
+      }
+     }
+    },down(x){side=x<200?-1:1;move(x)},move,up(){side=0},cancel(){side=0},
+    step(dt){stable=!side&&a*left===b*right?stable+dt:0;progress(stable/.65);if(stable>=.65){hit(200,132);finish()}}}
+   })
+  },
+  rover(el,c){
+   surface(el,c,'ROVER / AUTO','矢印で経路を予約して出発。障害物を避けて旗へ',({rect,line,text,dot,hit,tell,finish,blue,lime,red,white,ink})=>{
+    const walls=[[1,6,8,3],[5,2,7,10],[1,7,10,4],[2,9,4,12],[5,6,9,12]][c.variant];
+    let pos=0,queue=[],running=false,wait=0;
+    const arrows=['↑','←','↓','→'],delta=[-5,-1,5,1];
+    return {draw(){
+     for(let i=0;i<15;i++){
+      const x=26+i%5*44,y=29+Math.floor(i/5)*45;
+      rect(x-20,y-20,40,40,walls.includes(i)?'#653645':'#304257');
+      if(walls.includes(i))text('×',x,y,red,26);
+      if(i===14){line(x-6,y-10,x-6,y+12,lime);rect(x-5,y-11,17,12,lime,1)}
+      if(i===pos){rect(x-16,y-12,32,24,white);rect(x-12,y-8,24,13,ink);dot(x-5,y-2,3,blue);dot(x+5,y-2,3,blue)}
+     }
+     for(let i=0;i<4;i++){
+      const x=[310,257,310,363][i],y=i===0?35:91;
+      rect(x-24,y-24,48,48,blue);text(arrows[i],x,y,ink,27)
+     }
+     rect(5,151,214,42,ink);text(queue.map(i=>arrows[i]).join('')||'ROUTE',112,171,white,17);
+     rect(234,143,58,50,'#475263');text('戻す',263,168,white,16);
+     rect(298,143,91,50,lime);text('出発',344,168,ink)
+    },down(x,y){
+     if(running||x<230)return;
+     if(y>=140){
+      if(x<295)queue.pop();
+      else if(queue.length){running=true;wait=0}
+     }else if(queue.length<10){
+      if(y<62&&(x<284||x>336))return;
+      queue.push(y<62?0:x<284?1:x<337?2:3)
+     }else return tell('10手まで予約できます。出発を押そう');
+     sound.click()
+    },step(dt){
+     if(!running||(wait-=dt)>0)return;
+     wait=.22;const i=queue.shift(),next=pos+delta[i];
+     if(next<0||next>=15||Math.abs(next%5-pos%5)>1||walls.includes(next)){
+      queue=[];running=false;return tell('進めないマスです。今の位置から再入力',true)
+     }
+     pos=next;hit(26+pos%5*44,29+Math.floor(pos/5)*45,1-(6-pos%5-Math.floor(pos/5))/6);
+     if(pos===14){running=false;finish()}
+     else if(!queue.length){running=false;tell('続きの経路を予約しよう')}
+    }}
+   })
+  },
   wires(el,c){
-   const ids=[0,1,2,3,4],right=shuffle(ids.slice());
+   const ids=[0,1,2,3,4],right=[[4,3,2,1,0],[2,0,4,1,3],[3,4,0,2,1],[1,3,4,0,2],[4,2,0,1,3]][c.variant];
    const {press,tell,progress,finish}=mount(el,c,'LINK / 05','上と下の同じ記号をつなぐ',buttons(ids.map(i=>glyphs[i]))+'<svg class="wire-gap" viewBox="0 0 500 50" preserveAspectRatio="none" aria-hidden="true"></svg>'+buttons(right.map(i=>glyphs[i]))+meter);
    const keys=[...el.querySelectorAll('button')];let selected=null,n=0;
    const gap=el.querySelector('.wire-gap');
@@ -316,18 +458,19 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    })
   },
   swipe(el,c){
-   surface(el,c,'ID / PASS','0.65〜1.1秒でカードを右端へ',({ctx,rect,line,dot,text,tell,progress,finish,lime,ink,white,blue,sun,cap})=>{
+   const slow=[.65,.42,.82,.55,.74][c.variant],late=slow+[.45,.39,.43,.42,.35][c.variant];
+   surface(el,c,'ID / PASS',slow.toFixed(2)+'〜'+late.toFixed(2)+'秒でカードを右端へ',({ctx,rect,line,dot,text,tell,progress,finish,lime,ink,white,blue,sun,cap})=>{
     let x=0,start=null;
     const move=u=>{if(start!==null){x=cap(u-64,0,272);progress(x/272)}};
     return {
      live:true,draw(t){
-      const elapsed=start===null?0:t-start,ready=elapsed>=.65&&elapsed<=1.1;
-      const light=elapsed>1.1?'#ff6774':ready?lime:blue;
+      const elapsed=start===null?0:t-start,ready=elapsed>=slow&&elapsed<=late;
+      const light=elapsed>late?'#ff6774':ready?lime:blue;
       // The illuminated segment always stays above the card and the player's thumb.
       rect(0,0,400,200,'#161f2a',0);
       rect(15,12,257,24,'#070e15',12);
-      rect(134,16,83,16,'#526c30',5);
-      for(let j=0;j<27;j++)rect(22+j*9,20,5,8,j>=13&&j<=21?lime:'#435366',1);
+      rect(22+slow*180,16,(late-slow)*180,16,'#526c30',5);
+      for(let j=0;j<27;j++)rect(22+j*9,20,5,8,j>=slow*20&&j<=late*20?lime:'#435366',1);
       rect(19+Math.min(243,elapsed*180),10,6,28,white,2);
       text(elapsed.toFixed(2)+' s',335,25,light,21);
       rect(6,86,388,105,'#080e15',15);rect(8,84,384,101,'#536073',13);
@@ -354,14 +497,14 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
      },
      down(u,y,t){if(u>130||y<36||y>153)return tell('左のカードをつかむ',true);start=t;sound.click();tell('右端で、針が緑の帯に入ったら離す')},move,
      up(u,y,t){if(start===null)return;move(u);const dt=t-start;start=null;
-      if(x>=258&&dt>=.65&&dt<=1.1)return finish();
-      tell(x<258?'右端まで引いてください':(dt<.65?'速すぎます':'遅すぎます')+'　'+dt.toFixed(2)+'秒',true);x=0;progress(0)
+      if(x>=258&&dt>=slow&&dt<=late)return finish();
+      tell(x<258?'右端まで引いてください':(dt<slow?'速すぎます':'遅すぎます')+'　'+dt.toFixed(2)+'秒',true);x=0;progress(0)
      },cancel(){x=0;start=null;progress(0)}
     }
    })
   },
   numbers(el,c){
-   const amounts=shuffle([1,2,3,4,5,6,7,8]),goal=10+random(9);
+   const amounts=shuffle([1,2,3,4,5,6,7,8]),goal=[10,12,14,16,18][c.variant];
    const {press,progress,finish,tell,find}=mount(el,c,'VALVES / BAR','バルブ3個で '+goal+' BAR に合わせる','<div class="sum"></div>'+buttons(amounts.map(x=>'＋'+x),4)+meter);
    const opened=new Set(),total=()=>[...opened].reduce((s,i)=>s+amounts[i],0);
    function refresh(){
@@ -389,6 +532,11 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     let x=31,y=100,go=false,index=0;
     const points=[[112,44],[210,150],[304,50],[367,102]];
     const hazards=[[132,145],[201,45],[288,161],[44,35],[350,166]];
+    // Reflect the full course, then shift both obstacles and gates together.
+    for(const pt of [...hazards,...points]){
+     if(c.variant%2)pt[1]=200-pt[1];
+     if(c.variant>=2)pt[0]+=c.variant===4?-12:13
+    }
     let trail=[];
     function move(u,v){
      if(!go)return;
@@ -418,7 +566,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   fill(el,c){
    surface(el,c,'TANK / PUMP','白い帯までポンプを動かす。帯が変わったら折り返す',({rect,line,text,tell,finish,hit,cap,blue,lime,ink,sun})=>{
     let y=31,held=false,n=0;
-    const stops=[165,31,135,60,165,31,118,45];
+    const stops=[[165,31,135,60,165,31,118,45],[115,52,160,85,130,40,150,67],[145,75,121,38,163,64,105,31],[105,31,150,58,110,47,140,80],[156,94,142,32,119,63,161,44]][c.variant];
     function move(x,v){
      if(!held||c.fin)return;
      y=cap(v,31,165);
@@ -444,7 +592,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   },
   align(el,c){
    surface(el,c,'AXIS / ROTOR','外周のハンドルを回し、矢印を青い切り欠きへ',({ctx,line,dot,text,tell,finish,hit,dist,blue,white,lime,ink})=>{
-    let angle=Math.PI,target=(-1+random(3))*.88,n=0,drag=false;
+    let angle=Math.PI,target=[-.88,.62,-1.56,1.18,.1][c.variant],n=0,drag=false;
     function move(x,y){if(drag&&dist(x,y,200,100)>22)angle=Math.atan2(y-100,x-200)}
     return {draw(){
      dot(200,100,92,'#455264');dot(200,100,82,ink);
@@ -463,11 +611,11 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   },
   aster(el,c){
    surface(el,c,'RADAR / INTERCEPT','動く岩を9個撃つ。青い衛星は守る',({ctx,line,dot,text,tell,hit,finish,dist,rect,ink,blue,sun})=>{
-    let n=0;const rocks=indices(4).map(i=>({x:52+99*i,y:i%2?140:51,v:i%2?-69:56}));
+    let n=0;const rocks=indices(4).map(i=>({x:52+99*i,y:i%2?140:51,v:(i%2?-69:56)*(1+c.variant*.09)}));
     const sat={x:200,y:100};
     return {step(dt,t){
      for(const r of rocks){r.x+=dt*r.v;if(r.x<27||r.x>373)r.v*=-1}
-     sat.x=200+133*Math.sin(t*1.47)
+     sat.x=200+133*Math.sin(t*1.47+c.variant*1.2)
     },draw(t){
      for(const {x,y,v} of rocks){
       const dir=Math.sign(v);
@@ -510,6 +658,13 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
      fog.save();fog.translate(x,y);fog.rotate(-.29);
      fog.fillStyle='#ffffff69';fog.fillRect(0,-14,w,37);fog.fillRect(28,30,w-20,4);fog.restore()
     }
+    // Cut clear service channels into the frost; score only the actual covered surface.
+    if(c.variant){
+     fog.save();fog.translate(180,80);fog.rotate([0,.4,-.52,1.15,-1.35][c.variant]);
+     for(const offset of [-55,55])fog.clearRect(-220,offset-11,440,22);
+     fog.restore()
+    }
+    const total=fog.getImageData(0,0,360,160).data.reduce((sum,v,i)=>i%4===3?sum+v:sum,0);
     fog.globalCompositeOperation='destination-out';fog.lineWidth=44;fog.lineCap='round';
     let prev=null,cleared=0,band=0;
     const still=el.closest('[data-still]')||matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -529,7 +684,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
      fog.beginPath();fog.moveTo(a-20,b-20);fog.lineTo(x-20,y-20);fog.stroke();
      cleared+=before-alpha();
      // Forgive narrow remnants tucked underneath the frame.
-     const fraction=Math.min(1,cleared/(255*360*160*.96));
+     const fraction=Math.min(1,cleared/(total*.96));
      progress(fraction);
      if(fraction*9>=band+1){band=Math.floor(fraction*9);sound.wipe?.(fraction)}
      if(fraction===1){prev=null;fog.clearRect(0,0,360,160);finish()}
@@ -577,10 +732,12 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   divert(el,c,ctx){
    const target=room(ctx.t.loc);
    // Clockwise port masks N=1 E=2 S=4 W=8. Generate by rotating a connected path.
-   const path=[0,3,6,7,4,5,2],solved=[12,5,6,5,6,9,3,9,10];
+   const path=[[0,3,6,7,4,5,2],[0,1,4,7,8,5,2],[0,3,4,1,2],[0,3,6,7,8,5,2],[0,1,4,3,6,7,8,5,2]][c.variant];
+   const solved=[12,5,6,5,6,9,3,9,10],port=d=>({'-3':1,1:2,3:4,'-1':8})[d];
+   path.forEach((i,k)=>solved[i]=(k?port(path[k-1]-i):8)|(k===path.length-1?2:port(path[k+1]-i)));
    const turn=v=>((v<<1)&15)|(v>>3);
    const tiles=solved.map(v=>{for(let k=1+random(3);k;k--)v=turn(v);return v});
-   if(tiles[0]===12)tiles[0]=6;
+   if(tiles[0]===solved[0])tiles[0]=turn(solved[0]);
    const {find,press,finish,tell,progress}=mount(el,c,'GRID / ROUTE','管をタップで回し、左の電源から右の '+target+' へ','<div class="networkGrid"><b>\ue10c</b>'+buttons(indices(9),3)+'<b>\ue121</b></div>'+meter);
    const keys=[...find('.keys').children];
    function update(){
@@ -601,7 +758,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   },
   accept(el,c){
    surface(el,c,'GRID / CATCH','下の受電器を左右に滑らせ、電荷を5個受ける',({rect,dot,text,tell,finish,hit,cap,ink,lime,sun,blue})=>{
-    let pos=200,x=64,y=0,n=0;
+    let pos=200,x=[64,330,125,260,185][c.variant],y=0,n=0;
     const steer=u=>pos=cap(u,44,356);
     return {draw(){
      rect(0,171,400,11,'#384753',1);
@@ -624,7 +781,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   trash(el,c){
    surface(el,c,'WASTE / EJECT','下のゴミを上の投入口へフリック。3個排出',({ctx,line,rect,dot,text,tell,hit,finish,dist,ink,blue,sun})=>{
     let n=0,x=92,y=156,vx=0,vy=0,start=null,flying=false;
-    const ports=[217,122,272],starts=[92,273,178];
+    const ports=[[217,122,272],[150,290,99],[290,210,115],[120,240,300],[264,175,80]][c.variant],starts=[92,273,178];
     const reset=()=>{x=starts[n];y=156;start=null;flying=false};
     return {draw(){
      const p=ports[Math.min(2,n)];
@@ -667,7 +824,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   download(el,c){
    surface(el,c,'RX / ISOLATE','青いデータだけを四角でまとめて囲む。赤は除外',({rect,dot,text,line,tell,hit,finish,blue,ink,red,white})=>{
     let from=null,to=null,n=0;
-    const records=()=>[[110,68],[185,88],[125,133],[235,120],[74,100],[155,23],[263,53],[258,159]].map(([x,y])=>[n===1?400-x:x,n===2?200-y:y]);
+    const records=()=>[[110,68],[185,88],[125,133],[235,120],[74,100],[155,23],[263,53],[258,159]].map(([x,y])=>[(n===1?400-x:x)+[0,32,-35,15,-20][c.variant],(n===2?200-y:y)+[0,6,-5,-5,5][c.variant]]);
     const inside=([x,y])=>from&&(x-from[0])*(x-to[0])<=0&&(y-from[1])*(y-to[1])<=0;
     return {draw(){
      records().forEach(([x,y],i)=>{dot(x,y,18,i<4?blue:red);text(i<4?'\ue11a':'\ue106',x,y,ink,23);
@@ -686,7 +843,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    })
   },
   upload(el,c){
-   const seq=shuffle(['\ue108','\ue11f','\ue108','\ue11f','\ue108','\ue108','\ue11f']);
+   const seq=[...'1001010 0101100 1100010 0011010 1010001'.split(' ')[c.variant]].map(i=>i==='1'?'\ue11f':'\ue108');
    const {find,finish,progress,tell}=mount(el,c,'TX / PULSE','左から送信。\ue108 は短く、\ue11f は長押し','<div class="sequence"></div>'+buttons(['送信キー'])+meter);
    let n=0,elapsed=0,active=false;
    const draw=()=>find('.sequence').textContent=seq.map((v,i)=>i<n?'\ue111':v).join(' ');draw();
@@ -706,7 +863,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    c.tick=dt=>{if(active&&elapsed<.38&&(elapsed+=dt)>=.38)button.textContent='\ue11f　長い'}
   },
   switches(el,c,ctx){
-   const order=shuffle(indices(5));let next=0;
+   const order=[[4,3,2,1,0],[1,4,2,0,3],[3,1,4,0,2],[0,3,1,4,2],[2,0,4,1,3]][c.variant];let next=0;
    const desired=shuffle([1,1,1,0,0]),actual=desired.map(v=>1-v);
    surface(el,c,'BUS / BREAKER','番号順にレバーを矢印の向きへ。まず1番から',({rect,text,hit,tell,finish,blue,lime,white,ink})=>{
     let key=null,slide=0;
@@ -729,7 +886,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
    })
   },
   simon(el,c){
-   const seq=indices(6).map(()=>random(4));let size=4;
+   const seq=[c.variant%4,c.variant===4?3:1,...indices(4).map(()=>random(4))];let size=4;
    const {find,press,finish,tell,progress}=mount(el,c,'CORE / ECHO','光る順番を覚える（4個）','<div class="sequence"></div>'+buttons(glyphs.slice(0,4))+meter);
    let time=0,n=0,played=-1;const keys=[...el.querySelectorAll('button')];
    c.tick=dt=>{time+=dt;const idx=Math.floor(time/.62);if(idx<size&&played!==idx){played=idx;sound.tone?.(seq[idx])}keys.forEach((b,i)=>{b.disabled=idx<size;b.classList.toggle('lit',idx<size&&seq[idx]===i&&time%.62<.49)});
@@ -747,7 +904,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   calib:(el,c)=>timing(el,c,'RELAY / SYNC',4),
   steer(el,c){
    surface(el,c,'GYRO / TRIM','左右の噴射で水平に戻す',({ctx,rect,dot,line,text,progress,cap,tell,finish,lime,sun,blue,ink,white})=>{
-    let bank=(random(2)?1:-1)*.78,spin=0,force=0,steady=0;
+    let bank=(random(2)?1:-1)*[.78,.96,.63,1.08,.86][c.variant],spin=[0,.08,-.14,.13,-.07][c.variant],force=0,steady=0;
     const still=el.closest('[data-still]')||matchMedia('(prefers-reduced-motion:reduce)').matches;
     const sky=ctx.createLinearGradient(0,0,0,154);
     [[0,'#0a1027'],[.38,'#193c76'],[.57,'#37b5eb'],[.64,'#f8fdff'],[.66,'#457ccd'],[1,'#122041']].forEach(([p,v])=>sky.addColorStop(p,v));
@@ -854,11 +1011,10 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     })
    }
    function start(){find('button').disabled=true;c.tick=run;run()}
-   if(task.ins)start();else press(()=>{task.ins={end:clock()+12,values:shuffle([39+random(3),59+random(3),42+random(5),47+random(7),54+random(5)])};refresh();start()})
+   if(task.ins)start();else press(()=>{task.ins={end:clock()+12,values:shuffle([37+c.variant,63-c.variant,42+random(5),47+random(7),54+random(5)])};refresh();start()})
   },
   scan(el,c){
-   const tiles=shuffle([0,1,2,3,4]);
-   if(tiles.filter((v,i)=>v===i).length>1)tiles.splice(0,5,2,4,1,0,3);
+   const tiles=[[4,3,2,1,0],[2,4,1,0,3],[1,3,4,2,0],[3,0,4,1,2],[4,2,0,1,3]][c.variant];
    const {find,progress,tell,finish}=mount(el,c,'BIO / SCAN','上下の帯をドラッグで交換し、顔の画像を元に戻す','<div class="bio">'+tiles.map(()=>'<div class="slice">'+portrait()+'</div>').join('')+'</div>'+meter);
    const slices=[...el.querySelectorAll('.slice')];
    let source=null,dest=null,locked=false;
@@ -901,7 +1057,7 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   shield:armor,
   code(el,c,ctx){
    const target=state().code;
-   const {find,tell,press,finish}=mount(el,c,'O2 / PIN','左の5桁を入力して確定','<div class="sequence"><strong>'+target+'</strong> <i>\ue10f</i> <b>_____</b></div>'+buttons([...shuffle([1,2,3,4,5,6,7,8,9]),'消去',0,'確定'],4));
+   const {find,tell,press,finish}=mount(el,c,'O2 / PIN','左の5桁を入力して確定','<div class="sequence"><strong>'+target+'</strong> <i>\ue10f</i> <b>_____</b></div>'+buttons([...indices(9).map(i=>1+(i*[8,4,2,5,7][c.variant]+8-c.variant)%9),'消去',0,'確定'],4));
    let value='';press((i,b)=>{if(i===9)value='';else if(i===11){if(value===target){send('fix',{i:ctx.i,code:value});return finish()}tell('コード不一致。再入力',true);value=''}else if(value.length<5)value+=b.textContent;
     find('.sequence b').textContent=value.padEnd(5,'_');
     find('header span').textContent=value.length+' / 5';
@@ -910,8 +1066,22 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
   },
   hand(el,c,ctx){
    const {find,tell,progress,finish}=mount(el,c,'DUAL / LOCK','別の端末と同時に1.6秒間長押し','<div class="syncPair"><b>自分</b><i></i><b>相手</b></div>'+buttons(['同期パッド'])+meter);
-   const held=hold(c,find('button'));let t=0,p=0;
-   c.tick=dt=>{const s=state();if(!s)return;
+   const pad=find('button'),held=hold(c,pad);let t=0,p=0;
+   // Arm the correct interlock before sending holds. Both players still share the host timer.
+   const latches=['','13','31','213','321'][c.variant];let armed=0;
+   if(latches){
+    pad.disabled=true;pad.parentElement.hidden=true;
+    find('.syncPair').insertAdjacentHTML('afterend',buttons([1,2,3]));
+    const bank=el.querySelectorAll('.keys')[0];
+    bank.onclick=e=>{
+     const key=e.target.closest('button');if(!key)return;
+     if(key.textContent!==latches[armed]){armed=0;tell('順番を確認　'+latches,true);return}
+     sound.tick(++armed);
+     if(armed===latches.length){pad.disabled=false;pad.parentElement.hidden=false;bank.remove()}
+    }
+   }
+   c.tick=dt=>{if(pad.disabled){tell('解除順　'+latches.split('').join(' → ')+'　次は '+latches[armed]);return}
+    const s=state();if(!s)return;
     if((t-=dt)<=0&&held()){send('hold',{i:ctx.i});t=.15}
     const linked=s.linked[1-ctx.i];
     find('.syncPair b').classList.toggle('joined',held());find('.syncPair b:last-child').classList.toggle('joined',!!linked);
@@ -920,4 +1090,22 @@ function terminals({done,send,sound,state,clock,shuffle,room,portrait,refresh}){
     tell((linked?'相手が接続中':'相手を待機中')+(held()?'　／　入力中':'　／　長押しで同期'))}
   }
  }
+
+ // Draw without replacement per terminal. Keep the same mission when closing and reopening a job.
+ const bags=new Map();
+ function next(type){
+  const bag=bags.get(type)||{pool:[],last:-1};
+  if(!bag.pool.length){
+   bag.pool=shuffle(indices(5));
+   if(bag.pool[4]===bag.last)[bag.pool[0],bag.pool[4]]=[bag.pool[4],bag.pool[0]]
+  }
+  bags.set(type,bag);return bag.last=bag.pool.pop()
+ }
+ return Object.fromEntries(Object.entries(games).map(([type,run])=>[type,(el,c,ctx={})=>{
+  const memory=ctx.t?(ctx.t.variants??={}):{};
+  c.variant=memory[type]??=next(type);
+  run(el,c,ctx);
+  const panel=el.querySelector('.machine');
+  panel.dataset.variant=c.variant+1
+ }]))
 }

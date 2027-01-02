@@ -21,9 +21,9 @@ h1,h2{font-size:clamp(19px,2.6vw,34px);font-weight:1000;transform:skew(-7deg);ma
 #run:before{background:radial-gradient(#38400065 1.5px,transparent 1.7px) 0 0/6px 6px;mask-image:linear-gradient(125deg,#000,transparent 18% 33%,#000 59%,transparent 82%)}
 #run:after{background:linear-gradient(116deg,transparent 41%,#fcffd955 41% 46%,transparent 46% 48%,#fcffd955 48% 49%,transparent 49% 70%,#16181c 70% 71%,transparent 71% 72%,#16181c 72% 100%)}
 .pitch{display:grid;justify-items:start;transform:skew(-7deg) rotate(-2deg);line-height:1}
-.pitch small{font:900 clamp(13px,1.55vw,19px)/1 Flight;letter-spacing:.13em;background:#141519;color:var(--cy);padding:4px 11px;border-radius:5px}
+.pitch small{font:900 clamp(13px,1.55vw,19px)/1 Flight,ZenShip;letter-spacing:.13em;background:#141519;color:var(--cy);padding:4px 11px;border-radius:5px}
 .pitch strong{font-size:clamp(29px,4.1vw,54px);letter-spacing:-.075em;margin:-.15em 0 .23em;white-space:nowrap;-webkit-text-stroke:.025em}
-.pitch strong i{font:normal 1.72em/.95 Flight;margin-right:.04em;vertical-align:-.06em}
+.pitch strong i{font:normal 1.72em/.95 Flight,ZenShip;margin-right:.04em;vertical-align:-.06em}
 .pitch span{font-size:clamp(12px,1.4vw,17px);letter-spacing:-.02em}
 #run img{position:absolute;left:39%;bottom:-12%;height:115%;pointer-events:none;z-index:-1;animation:cruise 3.5s ease-in-out infinite}
 #run b{margin-left:auto;color:#101117;background:var(--cy);transform:skew(-7deg);padding:.53em 1.4em;border:3px solid #090a0d;box-shadow:0 4px #08090d,0 0 0 2px #555962;border-radius:60px;font-size:clamp(17px,2vw,26px)}
@@ -44,7 +44,7 @@ h1,h2{font-size:clamp(19px,2.6vw,34px);font-weight:1000;transform:skew(-7deg);ma
 .caption small{color:var(--accent)}
 .caption strong{font-size:clamp(15px,1.51vw,19px);white-space:nowrap;letter-spacing:-.04em;transform:skew(-4deg)}
 .best{letter-spacing:0;font-size:12px}
-.flag{position:absolute;right:8px;top:7px;color:#0e1013;background:var(--cy);border-radius:50%;width:21px;text-align:center;font:900 16px/21px Flight}
+.flag{position:absolute;right:8px;top:7px;color:#0e1013;background:var(--cy);border-radius:50%;width:21px;text-align:center;font:900 16px/21px Flight,ZenShip}
 .repeat{background:#ff775e}
 .note,.empty{text-align:center;color:#bcbec7;font-size:14px;margin:28px auto;grid-column:1/-1}
 #play,#summary{max-width:676px;margin:clamp(15px,5vh,54px) auto 0}
@@ -53,12 +53,12 @@ h1,h2{font-size:clamp(19px,2.6vw,34px);font-weight:1000;transform:skew(-7deg);ma
 #stage{font:900 18px Flight,ZenShip;transform:skew(-7deg);color:var(--cy)}
 .readings{margin:14px 0 9px;gap:6px}
 #tTitle{font-size:clamp(18px,3vw,26px);transform:skew(-6deg);white-space:nowrap}
-#time{margin-left:auto;font:900 28px Flight}
+#time{margin-left:auto;font:900 28px Flight,ZenShip}
 #miss{font-size:14px;color:#ffaf85;margin-left:10px}
 #task .tbox{border-radius:20px;padding:12px;max-height:none;overflow:hidden;animation:powerOn .225s var(--e)}
 #task.ok .tbox:after{font-style:normal;top:50%;translate:-50% -50%}
 #coach,#record{padding:12px;font-size:15px;background:#282a31;border-radius:14px;gap:12px;margin:16px 0;animation:cutIn .21s var(--e)}
-#coach b{font:900 20px Flight;color:var(--cy);transform:skew(-7deg)}
+#coach b{font:900 20px Flight,ZenShip;color:var(--cy);transform:skew(-7deg)}
 #record{text-align:center;color:var(--cy)}
 .actions .pill{flex:1;animation:powerOn .22s var(--e);font-size:17px;min-height:48px}
 #summary h2,#total{text-align:center}

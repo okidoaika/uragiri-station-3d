@@ -15,7 +15,7 @@
 .schoolBoard header h1,.manifest h2{font:900 clamp(24px,3vw,38px)/1.2 ZenShip;margin:0;transform:skew(-7deg);letter-spacing:-.05em}
 .schoolBoard header small,.schoolBoard small{font:900 17px Flight,ZenShip;letter-spacing:.08em;color:var(--paint)}
 .schoolBoard header span{margin-left:auto;color:#c7c9d1}
-#courseTotal{font:900 26px Flight;color:var(--cy)}
+#courseTotal{font:900 26px Flight,ZenShip;color:var(--cy)}
 #courseTabs{display:grid;gap:10px}
 #courseTabs button{padding:12px 6%;text-align:left;gap:16px;position:relative;isolation:isolate;border-radius:18px;background:linear-gradient(112deg,#383a43,#23252a);border:2px solid #0b0c10;box-shadow:0 4px #08090b,inset 0 2px #ffffff13;transition:background .16s var(--e)}
 #courseTabs button[aria-pressed=true]{background:var(--tone);color:#111216}
@@ -81,7 +81,7 @@
  #school{padding-inline:4%}
  .schoolBoard{grid-template-columns:100%}
  .schoolBoard header small,#courseTabs button div{display:none}
- #courseTabs{grid-template-columns:repeat(5,1fr);gap:6px}
+ #courseTabs{grid-template-columns:repeat(6,1fr);gap:6px}
  #courseTabs button{justify-content:center;padding:8px 0;border-radius:14px}
  #courseTabs button span{width:min(10vw,44px);border-width:2px;border-radius:10px}
  #courseTabs button[aria-pressed=true]:after{right:calc(50% - 6px);top:auto;bottom:-6px;width:12px;height:12px}

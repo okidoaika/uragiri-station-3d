@@ -33,10 +33,10 @@ with sync_playwright() as pw:
             p.get_by_role('button',name=digit,exact=True).tap()
         p.get_by_role('button',name='確定').tap()
         p.wait_for_selector('#task.ok')
-    count(24)
+    count(29)
     snap('hub390')
     tap('#audio')
-    tap('[data-filter=normal]'); count(20)
+    tap('[data-filter=normal]'); count(25)
     tap('[data-filter=repair]'); count(4)
     tap('[data-type=code]')
     tap('[data-id="11"]')
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     p.reload()
     assert p.get_attribute('#audio','aria-pressed')=='false'
     tap('#audio')
-    tap('[data-filter=new]'); count(23)
+    tap('[data-filter=new]'); count(28)
     tap('[data-filter=review]'); count(1)
     tap('[data-type=code]')
     enter_code()
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     assert not p.is_visible('#result')
     p.go_back()
     p.wait_for_selector('#hub'); count(0)
-    tap('[data-filter=all]'); count(24)
+    tap('[data-filter=all]'); count(29)
     assert p.inner_text('#count')=='1'
     print('PASS title, filters, records, mute, review, retry, browser back')
 
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     tap('#list'); p.wait_for_selector('#hub')
     p.evaluate("""()=>{
         const original=shuffle;
-        shuffle=a=>a.length===24?['code','numbers','wires','chart','hand']:original(a)
+        shuffle=a=>a.length===29?['code','numbers','wires','chart','hand']:original(a)
     }""")
     tap('#run')
     tap('[data-id="11"]')
@@ -90,11 +90,14 @@ with sync_playwright() as pw:
     r=p.locator('.panelPad').bounding_box()
     def move(x,y):
         p.mouse.move(r['x']+x*r['width']/400,r['y']+y*r['height']/200)
+    v=p.evaluate('current.variant')
     move(31,100);p.mouse.down()
     for point in [(112,44),(210,150),(304,50),(367,102)]:
-        move(*point)
+        move(point[0]+[0,0,13,13,-12][v],200-point[1] if v%2 else point[1])
     p.mouse.up()
     tap('#next')
+    for digit in ['','13','31','213','321'][p.evaluate('current.variant')]:
+        p.get_by_role('button',name=digit,exact=True).tap()
     p.locator('.keys button').tap(timeout=4000)
     p.locator('.keys button').hover()
     p.mouse.down()

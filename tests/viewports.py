@@ -37,4 +37,4 @@ with sync_playwright() as pw:
    if err:print('game' if game else 'practice',w,len(err),err[:6]);issues.extend(err)
   p.close()
  assert not issues,issues[:10]
- print('PASS 24 consoles in both modes, 13 viewport sizes')
+ print('PASS 29 consoles in both modes, 13 viewport sizes')

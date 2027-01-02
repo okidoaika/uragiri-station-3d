@@ -26,8 +26,8 @@
 #hud .ab.rep.ok{background:var(--yel)}
 #hud .ab:active,#hud .ib:active{scale:.9}
 #hud .ab{align-content:center;gap:2px}
-#hud .ab small{font:bold 10px monospace}
-#hud .ab:before{font:bold 19px/1 Arial;content:'\e104 '}
+#hud .ab small{font:bold 10px Flight,ZenShip}
+#hud .ab:before{font:bold 19px/1 ZenShip;content:'\e104 '}
 #aMap:before{content:'\e10a '!important}
 #aRep:before{content:'\e10b '!important}
 #aVent:before{content:'\e10d '!important}
@@ -61,7 +61,7 @@ body:not(:has(#title.on)) #orbit{display:none}
 @keyframes twinkle{50%{scale:.58;rotate:20deg}}
 .mast,.serial{position:absolute;left:4%;right:4%;display:flex;align-items:center;gap:10px}
 .mast{top:4%;z-index:2}
-.mast strong,.serial{font:900 12px monospace;letter-spacing:2px;margin-right:auto}
+.mast strong,.serial{font:900 12px Flight,ZenShip;letter-spacing:2px;margin-right:auto}
 .mast i{display:inline-block;vertical-align:middle;font-size:26px;line-height:1;transform:rotate(-25deg);margin-right:6px}
 .mast span{padding:2px 5px;background:#16171b;color:var(--cy)}
 .mast button,#back{background:#15161b;color:white;border:2px solid #15161b;border-radius:50px;font-weight:900;height:44px;padding:0 18px}

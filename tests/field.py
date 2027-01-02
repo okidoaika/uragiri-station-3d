@@ -36,14 +36,14 @@ with sync_playwright() as pw:
     p.goto('http://127.0.0.1:3000/?drill=1')
     assert not errors,errors
     units=[]
-    for i in range(5):
+    for i in range(6):
         p.evaluate("i=>{document.querySelector('[data-field=\"'+i+'\"]').click();document.querySelector('#courseGo').click()}",i)
         steps=p.evaluate("drive()")
         print('Arrived',i+1,steps)
         units+=steps
         p.wait_for_selector('#school.graduated.on:not(.off)',timeout=6000)
-        assert p.inner_text('#courseTotal')==str(i+1)+' / 5'
-    assert len(set(units))==len(units)==20,units
+        assert p.inner_text('#courseTotal')==str(i+1)+' / 6'
+    assert len(set(units))==len(units)==25,units
     p.reload()
-    assert p.inner_text('#courseTotal')=='5 / 5'
+    assert p.inner_text('#courseTotal')=='6 / 6'
     assert not errors,errors

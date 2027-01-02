@@ -166,3 +166,41 @@ html:not([data-still]) #orbit .planet{transition:background-color .26s ease-out}
  #reveal.ov h2{font-size:min(14vh,58px)}
  #reveal.ov .who{padding-block:4px}
 }
+#atlas{width:min(1000px,94vw);max-height:92dvh;border:2px solid #05060a;padding:15px;border-radius:24px;background:#202126;color:#fff;overflow:auto;touch-action:pan-y}
+#atlas::backdrop{background:#080910cf}
+#atlas header{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}
+#atlas h2{font:900 23px ZenShip;transform:skew(-6deg);margin:0}
+#atlasClose{border-radius:50%;background:#0a0b0e;width:40px;height:40px;font:21px Orbit}
+#routes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#routes button{padding:0;position:relative;border-radius:16px;overflow:hidden;text-align:left;display:grid;border:2px solid #43454d}
+#routes button:is(:focus-visible,:hover){border-color:#fff}
+#routes button[aria-pressed=true]{border-color:#c2ff27}
+#routes button[aria-pressed=true]:after{content:'選択中';position:absolute;top:5px;right:5px;background:#c2ff27;color:#101116;border-radius:16px;padding:3px 9px;font:900 11px ZenShip}
+.routeInfo{color:white;background:#121318;display:grid;font:700 13px/1.55 ZenShip;grid-template-rows:auto 1fr}
+.routeInfo>div:first-child{background:radial-gradient(#ffffff15 1px,transparent 1px) 0 0/6px 6px,#26282e;padding:13px 8px;text-align:center}
+.routeInfo svg{width:100%;height:clamp(70px,20vh,152px);fill:var(--tone)}
+.routeInfo>div:last-child{padding:12px;display:flex;flex-direction:column}
+.routeInfo strong{font:900 19px ZenShip}
+.routeInfo b{font-weight:900;color:var(--tone)}
+.routeInfo p{margin:5px 0 10px;color:#d9dce4}
+.routeInfo small{font:900 12px ZenShip;color:var(--tone);margin-top:auto}
+.routeInfo svg+small{display:block;font:italic 18px Flight;letter-spacing:.09em}
+#settingRoute .routeInfo{grid-template:1fr/23% 1fr;border-radius:12px;overflow:hidden}
+#settingRoute .routeInfo>div:first-child{display:grid;align-content:center}
+#settingRoute .routeInfo svg{height:60px}
+#settingRoute strong{display:none}
+@media(max-width:760px){
+ #atlas{padding:9px}
+ #routes{grid-template-columns:1fr}
+ #routes .routeInfo{grid-template:1fr/25% 1fr}
+ .routeInfo{font-size:12px}
+ .routeInfo>div:first-child{display:grid;align-content:center}
+ .routeInfo svg{height:62px}
+ .routeInfo>div:last-child{padding:8px}
+ .routeInfo strong{font-size:16px}
+ .routeInfo small{font-size:11px}
+}
+.machine .keys[hidden]{display:none}
+#sitePick small{font-weight:700}
+@media(min-width:365px){#title .mast #sitePick{font-size:clamp(13px,3vw,16px)}#title #sitePick small{font-size:clamp(10px,2vw,12px)}}
+@media(min-width:471px) and (max-width:590px){#title .mast{gap:4px}#title .mast #sitePick{padding-inline:8px}}

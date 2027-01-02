@@ -32,11 +32,11 @@
 #set.off{animation:none;pointer-events:none}
 #setBody details,.mbox .card,#mPh button{background:#303136}
 #setBody details[open]{background:#25262b}
-#setBody summary:before{content:'\e10f ';font:24px Anton;color:var(--cy);margin-right:9px;transition:rotate .18s var(--e)}
+#setBody summary:before{content:'\e10f ';font:24px Orbit;color:var(--cy);margin-right:9px;transition:rotate .18s var(--e)}
 #setBody details[open] summary:before{rotate:90deg}
 #set .sr select,#mLog,.mbox .tin{background:#121317}
 #network,.mb,.mbox,.lb,.tbox{background:radial-gradient(#ffffff08 1px,transparent 1px) 0 0/5px 5px,#1c1d20;color:#faf9f2;border:3px solid #0e0e10;box-shadow:0 5px #030305,0 0 0 1px #ffffff52}
-#network h2,#set header b,#mTitle,#tTitle{font:1000 italic 20px/1.2 system-ui;letter-spacing:.04em}
+#network h2,#set header b,#mTitle,#tTitle{font:1000 italic 20px/1.2 ZenShip;letter-spacing:.04em}
 #network h2:before,#set header b:before,#mTitle:before,#tTitle:before{content:'//';color:var(--cy);margin-right:.38em;font:italic 22px Anton}
 #network .setup>*{animation:skim .24s var(--e) backwards}
 #network .setup>:nth-child(n+3){animation-delay:42ms}
@@ -59,7 +59,7 @@
 #task.ok #tbody{pointer-events:none}
 #tbody{flex-shrink:0}
 .machine{--accent:#c2ff27;border-radius:14px;background:#0e0f12;padding:10px;display:grid;gap:10px}
-.machine header{display:flex;justify-content:space-between;align-items:center;color:#aeb0bb;font:700 11px monospace;letter-spacing:.12em}
+.machine header{display:flex;justify-content:space-between;align-items:center;color:#aeb0bb;font:700 11px Flight,ZenShip;letter-spacing:.12em}
 .machine header span{color:var(--accent)}
 .machine header b{border-left:18px solid var(--accent);padding-left:7px}
 .machine header span:before{content:'';display:inline-block;width:32px;height:8px;margin-right:9px;background:repeating-linear-gradient(-60deg,#777 0 2px,transparent 2px 5px)}
@@ -86,15 +86,15 @@
 .track i,.track b{position:absolute;inset-block:0;width:28%;background:#ffffffda}
 .track b{width:7px;translate:-50%;background:var(--accent);box-shadow:0 0 0 2px #111}
 .device input{width:100%;accent-color:var(--accent);height:42px;touch-action:none}
-.wire-gap,.readout,.sequence,.pressload{text-align:center;font:bold clamp(16px,3vh,24px) monospace;color:var(--accent)}
+.wire-gap,.readout,.sequence,.pressload{text-align:center;font:bold clamp(16px,3vh,24px) Flight,ZenShip;color:var(--accent)}
 .pressload{font-size:44px;color:#ffa867}
 .scope svg{height:76px;width:100%;background:repeating-linear-gradient(90deg,transparent 0 18px,#fff1 18px 19px)}
 .scope path{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:4 4}
 .scope path+path{stroke:var(--accent);stroke-dasharray:none}
 .gyro{background:radial-gradient(circle,#c2ff271c 0 25px,var(--accent) 25px 27px,transparent 27px 47px,#fff4 47px 48px,transparent 48px),linear-gradient(90deg,transparent 49.8%,#fff3 50%,transparent 50.2%),#121316;position:relative;height:min(32vh,205px);overflow:hidden}
-.gyro i{position:absolute;left:20%;top:25%;translate:-50% -50%;font:bold 36px monospace;color:#ff914c}
+.gyro i{position:absolute;left:20%;top:25%;translate:-50% -50%;font:bold 36px Flight,ZenShip;color:#ff914c}
 .credential,.patient{justify-self:center;display:flex;align-items:center;position:relative}
-.credential{gap:16px;padding:10px 24px;background:#f0eee1;color:#17181b;border-radius:9px;rotate:-4deg;border-left:14px solid #ff6b33;font:bold 16px monospace}
+.credential{gap:16px;padding:10px 24px;background:#f0eee1;color:#17181b;border-radius:9px;rotate:-4deg;border-left:14px solid #ff6b33;font:bold 16px Flight,ZenShip}
 .credential .pod,.patient .pod{height:clamp(50px,12vh,100px)}
 .patient.running:after{content:'';position:absolute;left:-30%;right:-30%;top:0;height:3px;background:var(--accent);box-shadow:0 0 13px var(--accent);animation:scanline 1s alternate infinite}
 @keyframes scanline{to{top:100%}}
@@ -118,7 +118,7 @@
 .cut .impact{z-index:3;background:#fffacf;clip-path:polygon(48% 38%,68% 0,62% 36%,100% 20%,70% 48%,100% 67%,61% 60%,65% 100%,48% 68%,15% 94%,32% 58%,0 50%,36% 42%,19% 3%);animation:impact 1.65s both}
 .cut .cutword{position:absolute;right:7%;bottom:10%;font:italic clamp(30px,6.6vw,92px)/1 Anton;rotate:-6deg;text-shadow:4px 5px #101015;-webkit-text-stroke:1px #101015;animation:receipt .24s var(--e) .64s backwards;z-index:4}
 #dead .after{animation:skim .26s var(--e) 1.16s backwards}
-#dead .after b{font:italic 1000 clamp(19px,3.3vw,36px) system-ui}
+#dead .after b{font:italic 1000 clamp(19px,3.3vw,36px) ZenShip}
 #dead .after p{margin:6px auto 12px;max-width:93vw;font-size:clamp(12px,1.8vw,16px)}
 #dead .after button{border-radius:42px;min-width:200px}
 @keyframes surge{0%{translate:-110%}31%{translate:0}100%{translate:0;opacity:.63}}
@@ -155,13 +155,13 @@ body:has(#dead.on:not(.off)) #hud{visibility:hidden}
 #consolePanel header,#consoleForm{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #consolePanel b{font:italic 22px Anton;color:var(--cy)}
 #consolePanel button,#commandLine{background:#303239;min-height:42px;border-radius:12px;padding:6px 11px;margin:3px;font-size:14px;color:white}
-#commandLine{flex:1;border:1px solid #666;font:16px monospace}
+#commandLine{flex:1;border:1px solid #666;font:16px Flight,ZenShip}
 #consoleForm button{background:var(--cy);font-weight:900;color:#111}
 #commandError{display:block;color:#ff97a1}
 #consolePanel summary{padding:10px 4px;cursor:pointer}
 #meetDebug[hidden],#consoleOpen[hidden]{display:none}
 #meetDebug{flex:none;padding:0 12px}
-.flight{font:900 18px monospace;letter-spacing:.06em;text-align:center;color:var(--cy)}
+.flight{font:900 18px Flight,ZenShip;letter-spacing:.06em;text-align:center;color:var(--cy)}
 .machine[data-unit=aster] .keys .target{color:#ff875b;animation:driftRock 1.4s infinite alternate ease-in-out}
 @keyframes driftRock{to{translate:0 -4px;rotate:12deg}}
 .machine[data-unit=aster] .keys button:not(.target,.lit){color:#93d9ff}
@@ -174,9 +174,6 @@ body:has(#dead.on:not(.off)) #hud{visibility:hidden}
 .machine[data-unit=scan] button:not(:disabled){border-color:var(--cy)}
 
 /* Type system: compact Latin counters, square Japanese text and headers. */
-@font-face{font-family:ZenShip;src:url(lib/zen-Bold.woff);font-weight:100 700;font-display:swap}
-@font-face{font-family:ZenShip;src:url(lib/zen-Black.woff);font-weight:800 1000;font-display:swap}
-@font-face{font-family:Flight;src:url(lib/barlow.woff2);font-weight:100 1000;font-display:swap}
 html body,#title,body button,body input,body select,body dialog{font-family:ZenShip,system-ui,sans-serif}
 html body{font-weight:700}
 #launch h1,.play small,body nav a,#mTime,#lCode,.machine header,.keys button,.sequence,.flight,#count,#tTitle,#mTitle,.thd small,.cut .cutword,#task.ok .tbox:after,#sector,#consolePanel b,.card .nm,.btn,h2{font-family:Flight,ZenShip,sans-serif;font-weight:900;letter-spacing:.012em}
@@ -201,7 +198,7 @@ html body{font-weight:700}
 #bay,#crewSide{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0}
 #floor{position:relative;flex:1;min-height:130px;overflow:hidden;border-radius:15px;background:#101115}
 #floor strong,#floor small{position:absolute;pointer-events:none;background:#121318d9;padding:3px 12px;border-radius:22px}
-#floor strong{top:10px;left:10px;font:italic 20px Flight;color:var(--cy)}
+#floor strong{top:10px;left:10px;font:italic 20px Flight,ZenShip;color:var(--cy)}
 #floor small{bottom:7px;right:8px;font-size:12px}
 #walk{width:100%;height:100%;position:absolute;inset:0;cursor:crosshair}
 #hats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
@@ -271,7 +268,7 @@ html body{font-weight:700}
  .machine .flight,.machine .sequence{font-size:18px}
 }
 #hud #bMic{font-size:11px;padding:0;white-space:nowrap}
-#hud .ab .cd:not(:empty){font:900 23px Flight;color:white;text-shadow:0 2px 2px #000;bottom:35%;background:#121318;border-radius:50% 50% 0 0}
+#hud .ab .cd:not(:empty){font:900 23px Flight,ZenShip;color:white;text-shadow:0 2px 2px #000;bottom:35%;background:#121318;border-radius:50% 50% 0 0}
 #hud .ab:has(.cd:not(:empty)):before{visibility:hidden}
 #hud .ab:has(.cd:not(:empty)){opacity:.95}
 #hud .ab:has(.cd:not(:empty)) small{display:none}
@@ -280,13 +277,13 @@ html body{font-weight:700}
 #hud .ab:has(.cd:not(:empty)) .cd{top:5%;left:10%;right:10%;background:none}
 #lobby .lb #lStart{font-size:16px}
 #lobby #lPlayers .lp{min-height:42px}
-#bSet1{font-family:Arial,sans-serif}
+#bSet1{font-family:ZenShip,sans-serif}
 #task .machine .keys button:active:not(:disabled){background:#18191e;box-shadow:inset 0 0 0 2px var(--accent)}
 #task .machine .keys button.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 #floor #wave{position:absolute;right:7px;top:6px;border:2px solid #11141b;border-radius:22px;background:#f6f5eb;color:#191b20;box-shadow:0 3px #11141b;font-size:13px;padding:6px 14px;font-weight:900;touch-action:manipulation}
 #lobby.guest #cpuN{display:none}
 #lobby .cpu{font-size:13px}
-#lobby .cpu b{font:17px Flight;color:var(--cy)}
+#lobby .cpu b{font:17px Flight,ZenShip;color:var(--cy)}
 #crewSide .lcol:first-child{flex-shrink:0}
 #lobby .lb .cpu input{height:24px;margin:0}
 #lobby .lb .lbody #lPlayers{max-height:clamp(46px,20vh,180px);overflow-y:auto;flex-shrink:1;touch-action:pan-y}
@@ -300,7 +297,7 @@ button,button *{-webkit-tap-highlight-color:transparent}
 #rack{display:flex;gap:4px;align-items:stretch}
 #rack #hats{display:block;flex:1}
 #rack .hatPage{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;animation:skim .18s var(--e)}
-#rack .hatTurn{font:32px/1 Flight;min-width:36px;color:var(--cy);background:#2e3036;border-radius:12px}
+#rack .hatTurn{font:32px/1 Flight,ZenShip;min-width:36px;color:var(--cy);background:#2e3036;border-radius:12px}
 #rack #hats button{display:grid;place-items:center;padding:0 0 5px;line-height:1.2;font-size:12px;white-space:nowrap}
 #rack i{background:url(gear.webp?v=13) var(--col) var(--row)/600% 500%;width:min(100%,68px);aspect-ratio:1;display:block;margin-top:-6px}
 #rackStatus{background:#111c;position:absolute;bottom:7px;left:8px;font-size:12px;color:var(--cy);border-radius:20px;padding:3px 10px;pointer-events:none}
@@ -313,7 +310,7 @@ button,button *{-webkit-tap-highlight-color:transparent}
 @media(max-width:410px){#bay #floor small{font-size:0}#bay #floor small:after{content:'タップで移動';font-size:11px}}
 .machine .panelPad{width:100%;max-width:min(100%,65vh);height:auto;display:block;justify-self:center;border-radius:12px;touch-action:none;cursor:crosshair}
 .machine .device:has(.panelPad){padding:5px;background:#252c3b}
-.machine .sum{font:900 23px Flight;text-align:center;color:var(--accent)}
+.machine .sum{font:900 23px Flight,ZenShip;text-align:center;color:var(--accent)}
 .machine[data-unit=numbers] .keys button{border-radius:50%;min-height:0;width:clamp(44px,9vh,70px);aspect-ratio:1;justify-self:center;background:#284656;color:white;border:4px solid #5baedc}
 .machine[data-unit=numbers] .keys button.lit{background:var(--accent);border-color:#fff}
 /* Bound the whole board by both axes. The source and destination sit on row 1. */
@@ -346,7 +343,8 @@ button,button *{-webkit-tap-highlight-color:transparent}
 
 /* Marks occupy only our private-use range. The normal text faces remain untouched. */
 @font-face{font-family:Orbit;src:url(lib/orbit.woff);font-weight:100 1000;unicode-range:U+E101-E122;font-display:block}
-@font-face{font-family:ZenShip;src:url(lib/orbit.woff);font-weight:100 1000;unicode-range:U+E101-E122;font-display:block}
+@font-face{font-family:ZenShip;src:url(lib/orbit.woff);font-weight:100 700;unicode-range:U+E101-E122;font-display:block}
+@font-face{font-family:ZenShip;src:url(lib/orbit.woff);font-weight:800 1000;unicode-range:U+E101-E122;font-display:block}
 @font-face{font-family:Flight;src:url(lib/orbit.woff);font-weight:100 1000;unicode-range:U+E101-E122;font-display:block}
 #hud .ab:before,#aMap:before,#aRep:before,#aVent:before,#aKill:before,#aSab:before,.planet b,.mast i,#bSet1,#back,.kick,.hatTurn{font-family:Orbit,Flight,ZenShip!important}
 #bSet1{display:grid;place-items:center;line-height:1}

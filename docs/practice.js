@@ -1,7 +1,19 @@
 'use strict';
 const $=s=>document.querySelector(s);
-const names={wires:'配線を直す',swipe:'カード認証',simon:'原子炉を起動',numbers:'バルブ圧を調整',fill:'燃料を補給',pour:'燃料を注入',align:'エンジン出力',calib:'分配器を調整',chart:'航路を設定',steer:'操舵を安定',aster:'隕石を破壊',leaves:'フィルター掃除',divert:'電力を回す',accept:'受電を確認',trash:'ゴミを排出',inspect:'サンプルを検査',scan:'スキャン',shield:'シールド補強',download:'受信',upload:'送信',switches:'停電復旧',hand:'原子炉の同期',code:'酸素供給の復旧',dial:'通信を復旧'};
+const names={
+ relay:'照明を復旧',
+ sonar:'信号源を探す',
+ sorter:'貨物を仕分ける',
+ balance:'船体を水平にする',
+ rover:'探査車を誘導',
+ wires:'配線を直す',swipe:'カード認証',simon:'原子炉を起動',numbers:'バルブ圧を調整',fill:'燃料を補給',pour:'燃料を注入',align:'エンジン出力',calib:'分配器を調整',chart:'航路を設定',steer:'操舵を安定',aster:'隕石を破壊',leaves:'フィルター掃除',divert:'電力を回す',accept:'受電を確認',trash:'ゴミを排出',inspect:'サンプルを検査',scan:'スキャン',shield:'シールド補強',download:'受信',upload:'送信',switches:'停電復旧',hand:'原子炉の同期',code:'酸素供給の復旧',dial:'通信を復旧'};
 const tips={
+ relay:'中心と上下左右が同時に反転します。同じ場所を2回押すと元通り。',
+ sonar:'1なら上下左右のどこかに信号あり。2つの信号源を見つけよう。',
+ sorter:'基準の重さと同じなら右。箱をつかんで振り分けよう。',
+ balance:'重い方を中心に近づけ、左右の積をそろえて手を離そう。',
+ rover:'矢印1つで1マス。出発は何回でも可能。少しずつ旗を目指そう。',
+
  wires:'上の端子から、同じ形の下の端子へ。線が交差しても大丈夫。',
  swipe:'右端に着いてから、上の針が緑の帯に入るまで待てます。',
  simon:'光った位置を順番に覚えよう。最初は4個、次は6個。',
@@ -27,7 +39,7 @@ const tips={
  code:'5桁を左から入力。間違えたら「消去」で打ち直せます。',
  dial:'波形が重なるところで少し待とう。目標は3回変わります。'
 };
-const types=Object.keys(names),repair=types.slice(20);
+const types=Object.keys(names),repair=['switches','hand','code','dial'];
 const key='space-spy.training.v2';
 const stats={};
 let audible=true,ac,bus,filter='all',lastY=0;
@@ -65,6 +77,12 @@ const filters={
  new:id=>!stats[id]?.count,review:id=>stats[id]?.review
 };
 const actions={
+ relay:'反転',
+ sonar:'距離推理',
+ sorter:'左右スワイプ',
+ balance:'釣り合い',
+ rover:'経路予約',
+
  wires:'つなぐ',swipe:'スライド',simon:'記憶',numbers:'合計',fill:'上下移動',pour:'傾ける',
  align:'回転',calib:'タイミング',chart:'誘導',steer:'姿勢制御',aster:'狙う',leaves:'なぞる',
  divert:'経路',accept:'キャッチ',trash:'フリック',inspect:'判別',scan:'入れ替え',shield:'はめ込む',
@@ -178,6 +196,7 @@ function start(type,retry=false){
  $('#result').hidden=true;$('#coach').hidden=false;$('#coach span').textContent=tips[type];
  task.className='';task.innerHTML='<div class="tbox"><div id="tbody"></div></div>';
  consoles[type]($('#tbody'),current,current.ctx);
+ if(!course)$('#stage').textContent+='　'+String.fromCharCode(65+current.variant);
  tick()
 }
 function begin(type){

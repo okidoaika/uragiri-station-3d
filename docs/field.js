@@ -5,7 +5,8 @@ function createFieldSchool({stageCode,root,rooms,corridors,definitions,locate,sp
   {title:'航行訓練',tag:'FLIGHT',icon:'steer',color:'#70dbff',jobs:[13,11,12]},
   {title:'船内メンテナンス',tag:'SERVICE',icon:'scan',color:'#c6a3ff',jobs:[16,18,19,21]},
   {title:'動力と燃料',tag:'ENGINE',icon:'align',color:'#ff9464',jobs:[6,8,4,5]},
-  {title:'電力と防衛',tag:'POWER',icon:'accept',color:'#ffda53',jobs:[10,15,20],loc:1}
+  {title:'電力と防衛',tag:'POWER',icon:'accept',color:'#ffda53',jobs:[10,15,20],loc:1},
+  {title:'整備班の試験',tag:'LOGISTICS',icon:'rover',color:'#90f3da',jobs:[22,23,24,25,26]}
  ];
  const key='space-spy.field.v1';
  const $=s=>root.querySelector(s);
@@ -55,7 +56,7 @@ function createFieldSchool({stageCode,root,rooms,corridors,definitions,locate,sp
  $('#courseGo').onclick=()=>start(selected,tasksFor(selected));
  $('#courseNext').onclick=()=>select(stamps.indexOf(false));
  return {
-  select,
+  select,count:courses.length,
   complete(i,distance){
    stamps[i]=true;
    render(i,true,Math.round(distance));

@@ -2,6 +2,12 @@
 function practiceIcon(type){
  const line=d=>'<path fill="none" stroke="#131620" stroke-width="5" d="'+d+'"/>';
  const shapes={
+  relay:'M9 9h16v16H9zM39 9h16v16H39zM9 39h16v16H9zM39 39h16v16H39zM32 20v24M20 32h24',
+  sonar:'M32 8a24 24 0 1 1-24 24M32 21a11 11 0 1 1-11 11M32 32 53 11',
+  sorter:'M21 21h22v22H21zM31 21v9M5 32h13M13 24l-8 8 8 8M59 32H46M51 24l8 8-8 8',
+  balance:'M6 38h52M13 38V20h12v18M41 38V11h12v27M32 38l-9 15h18z',
+  rover:'M10 27h34v20H10zM18 47v7M36 47v7M19 34v4M34 34v4M26 27V9h19v10H26',
+
   wires:'M12 9v12h12v-12m-6 12v8c0 17 28-5 28 11v5m-6-1h12v11m-41-9h12v10M17 46v-4m23-32v10h12v-10m-6 10v5',
   swipe:'M8 15h48v34H8z M9 24h46 M16 34h9v6h-9z M39 36h9',
   simon:'M10 10h17v17H10zM37 10h17v17H37zM10 37h17v17H10zM37 37h17v17H37zM14 18h9m-4-4v9',

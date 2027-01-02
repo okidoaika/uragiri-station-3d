@@ -35,11 +35,15 @@ with sync_playwright() as pw:
    pts=[] if kind=='End' else [dict(x=r['x']+r['width']*x/400,y=r['y']+r['height']*y/200,id=1)]
    cd.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=pts))
   finger('Start',31,100)
-  for pair in [(112,44),(210,150),(304,50)]:finger('Move',*pair)
+  v=p.evaluate('current.variant')
+  def navigate(x,y):finger('Move',x+[0,0,13,13,-12][v],200-y if v%2 else y)
+  for pair in [(112,44),(210,150),(304,50)]:navigate(*pair)
   p.screenshot(path=f'docs/review/nav{w}.jpg')
-  finger('Move',367,102);finger('End',0,0)
+  navigate(367,102);finger('End',0,0)
   p.wait_for_selector('#task.ok')
   p.tap('#list');p.tap('[data-type=hand]');p.wait_for_timeout(450)
+  for digit in ['','13','31','213','321'][p.evaluate('current.variant')]:
+   p.get_by_role('button',name=digit,exact=True).tap()
   assert p.evaluate('''()=>[document.querySelector('output'),document.querySelector('.keys button')].every(el=>
     getComputedStyle(el).userSelect==='none'&&!el.dispatchEvent(new Event('selectstart',{bubbles:true,cancelable:true}))&&!el.dispatchEvent(new Event('contextmenu',{bubbles:true,cancelable:true})))''')
   r=p.locator('.keys button').bounding_box()
