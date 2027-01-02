@@ -147,7 +147,7 @@ function markWrong(){
 const consoles=terminals({
  done,send(){},refresh(){},state:()=>({code:current.code,linked:[false,true]}),clock:()=>elapsed()/1000,
  sound:{...sound,wrong:markWrong},room:i=>['武器庫','通信室','ナビ','シールド','上部エンジン','酸素'][i],shuffle,
- portrait:()=>'<svg class="pod" viewBox="0 0 60 60"><rect x="1" y="6" width="58" height="48" rx="24" fill="#ececd9"/><rect x="5" y="17" width="50" height="30" rx="13" fill="#121314"/><path stroke="#c2ff27" stroke-width="5" d="M21 26v12m18-12v12"/></svg>'
+ portrait:()=>crewPortrait(4,0)
 });
 function elapsed(){return (current.paused??performance.now())-current.start}
 function tick(){

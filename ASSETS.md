@@ -34,3 +34,21 @@ d87c47325f0b2ac3ad2d6f056889da32b8f1216eafe4ed6534bc02786effe8cc  lucide
 a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750  blue.jpg
 c6b6739eac2c75ccc898e753d7833df24eafbdb9aa92fb6eabfb92abd1a680a5  plate.jpg
 ```
+
+## 0.20　表面仕上げ・人物表示・アニメーション
+
+- 上記 RobotExpressive の Idle、Walking、Wave から計11本のチャンネルを使用。骨の基準角に対する差分と移動量を0〜255に正規化し、首・胴・腕・脚の可動域と歩幅を新しい頭身に合わせた。歩行の位相は座標の移動距離に追従する。
+- ヘルメットのラインと通気口は512×1024の自作テクスチャ。塗装ごとに法線を補間し、ガラスと外装の反射を分離。着せ替えは1枠300×300、人物のカットは1枠200×260。小さい表示には顔を切り出し、まばたきはSVGを重ねる。全12色を起動時に一括取得せず、必要な色のシートを参照する。
+- [Animate.css 4.1.1](https://registry.npmjs.org/animate.css/-/animate.css-4.1.1.tgz) の fadeInUp、zoomIn、headShake、flash をパネル、選択、誤入力、メーター向けに移動量と配分を調整。Daniel Eden の [MIT ライセンス](docs/kit/animate-LICENSE.txt) を同梱。機材の往復には既存の [Tween.js](docs/lib/tween-LICENSE) の Sinusoidal.InOut を使用。
+- 画面演出の参考方向はユーザー提供のUI資料。既存の独自アニメーションも併用している。
+
+### 再生成
+
+SciPy も追加で必要。プロジェクトルートから実行する。描画と画像圧縮はChromiumのバージョンに依存する。
+
+```sh
+python tools/pose.py /path/to/sources/bot.glb
+python tools/portraits.py
+python tests/gear.py
+python tests/names.py
+```

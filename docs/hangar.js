@@ -4,7 +4,7 @@ const hatID=n=>Number.isInteger(n)&&n>=0&&n<hats.length?n:0;
 const dockPoint=(x,z)=>({x:Math.min(4.5,Math.max(-4.5,+x||0)),z:Math.min(2.15,Math.max(-2.15,+z||0))});
 function hangar(canvas,label,send){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true}),world=new THREE.Scene();
- renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
+
  const camera=new THREE.OrthographicCamera(-6,6,4,-4,.1,60);
  camera.position.set(0,11,13);camera.lookAt(0,1,0);
  world.background=new THREE.Color(0x101321);
@@ -77,14 +77,15 @@ function hangar(canvas,label,send){
   const {model}=crew.get(id);world.remove(model);
   model.traverse(o=>{
    if(o.geometry&&![...suitParts.values()].includes(o.geometry)&&!o.isSprite)o.geometry.dispose();
-   o.material?.map?.dispose();o.material?.dispose()
+   if(o.material?.map!==helmetInk)o.material?.map?.dispose();
+   o.material?.dispose()
   });crew.delete(id)
  }
  let w=0,h=0;
  return {reset(){goal=null;dirty=false;for(const id of crew.keys())drop(id)},tick(players,myId,keys,dt,t,animate){
   if(!canvas.clientWidth||!canvas.clientHeight)return;
   if(w!==canvas.clientWidth||h!==canvas.clientHeight){
-   w=canvas.clientWidth;h=canvas.clientHeight;renderer.setSize(w,h,false);
+   w=canvas.clientWidth;h=canvas.clientHeight;renderer.setPixelRatio(Math.min(2.5,devicePixelRatio,Math.sqrt(2100000/Math.max(1,w*h))));renderer.setSize(w,h,false);
    const size=Math.max(3.32,5.24*h/w);
    Object.assign(camera,{left:-size*w/h,right:size*w/h,top:size,bottom:-size});camera.updateProjectionMatrix()
   }
@@ -117,13 +118,12 @@ function hangar(canvas,label,send){
    }else{if(me)goal=null;m.rotation.y*=Math.exp(-8*dt)}
    if(me&&dirty&&(t>=sendAt||!moving)){sendAt=t+.07;dirty=false;send(dockPoint(a.x,a.z))}
    const u=m.userData;
-   animateSuit(u,animate?t+i:1,row.walk,moving,1);
+   if(!animate)u.blend=0;
+   animateSuit(u,animate?t+i:1,row.walk,animate&&moving,1);
    const elapsed=t-p.wave;
    const hello=elapsed>=0&&elapsed<1.08;
-   const ramp=hello?Math.min(1,Math.max(0,(elapsed-.07)*5),(1.08-elapsed)*3.7):0;
-   const lift=ramp*ramp*(3-2*ramp)-.08*Math.max(0,1-Math.abs(elapsed-.07)/.07);
-   u.arms[1].rotation.z=lift*(2.45+(animate?.4*Math.sin(elapsed*19):0));
-   u.head.rotation.x=-.19;
+   if(hello&&animate)pilotWave(u,1,elapsed/1.08);
+   u.head.rotation.x-=.19;
    if(hello&&!moving)m.rotation.y=0;
    a.y=animate?.20*Math.max(0,1-(t-row.born)*4):0
   });

@@ -353,8 +353,10 @@ function buildDecks(scene,rooms,cell,offsets,stage){
   // The hardware has its own cycle: a hold at the indexed position, fast
   // transfer, and a longer deceleration. Nothing solid projects into the aisle.
   function drive(t,rate,offset=0){
-   const u=Math.min(1,Math.max(0,((t*rate+offset)%1-.18)/.66));
-   return u*u*u*(10+u*(-15+6*u))
+   // Hold at both stops, reverse continuously instead of resetting the mesh.
+   const pos=(t*rate+offset)%2;
+   const u=Math.min(1,Math.max(0,((1-Math.abs(1-pos))-.105)/.79));
+   return TWEEN.Easing.Sinusoidal.InOut(u)
   }
   function orbit(cx,cy,cz,w,h,tilt,c){
    const rim=part('ring',cx,cy,cz,w,h,.48,c,true);

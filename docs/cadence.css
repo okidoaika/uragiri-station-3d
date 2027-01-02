@@ -70,3 +70,50 @@ html[data-still] *,html[data-still] *:before,html[data-still] *:after{animation:
  ::view-transition-new(root){animation:softFocus .24s .16s ease-out both}
  @keyframes fadeAway{from{opacity:1}to{opacity:0}}
 }
+/* Adapted from Animate.css 4.1.1 (MIT, kit/animate-LICENSE.txt).
+   Preserve node transforms and keep moving surfaces inside their hit areas. */
+@keyframes panelLift{
+ from{opacity:.15;translate:0 14px}
+ 16%{opacity:.42;translate:0 13px}
+ 74%{opacity:1;translate:0 1px}
+ to{opacity:1;translate:0 0}
+}
+@keyframes signalZoom{
+ from{opacity:.18;scale:.86}
+ 50%{opacity:1}
+ to{scale:1}
+}
+@keyframes rejectShake{
+ 0%,10%{translate:0;rotate:0deg}
+ 20%{translate:-5px;rotate:-1deg}
+ 39%{translate:4px;rotate:.7deg}
+ 59%{translate:-2px;rotate:-.5deg}
+ 78%{translate:1px;rotate:.25deg}
+ 92%,100%{translate:0;rotate:0deg}
+}
+@keyframes relayFlash{0%,50%,100%{opacity:1}25%,75%{opacity:.53}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-still]) .ov.on:not(.off) :is(.mb,.lb,.mbox,.tbox),
+ html:not([data-still]) #task.on .tbox,
+ html:not([data-still]) #hub:not([hidden]) #run{animation:panelLift .29s cubic-bezier(.16,1,.3,1) backwards}
+ #launch .play>svg,.machine .keys button svg{transition:rotate .16s ease-out,scale .18s ease-out}
+ #launch .play:active>svg,.machine .keys button:active svg{scale:.86;transition:none}
+ #title.on #bSolo{animation-delay:52ms}
+ #title.on #online{animation-delay:89ms}
+ #title.on #bPractice{animation-delay:126ms}
+ .machine.reject .device{animation:rejectShake .32s ease-in-out}
+ .machine.hit .meter i,#task.sealing .meter i{animation:relayFlash .32s ease-out}
+ #meet .card.sel .pod,#rack button[aria-pressed=true] i,#score .pod{animation:signalZoom .21s cubic-bezier(.16,1,.3,1)}
+ #hud .ab:not(.no) svg,#toast.on svg{animation:signalZoom .23s ease-out}
+}
+.pod{overflow:hidden;aspect-ratio:10/13}
+:is(.card,.lp,.ballotName,.msg,#spk) .pod{filter:drop-shadow(0 1px 1px #0009)}
+#run img{filter:drop-shadow(3px 4px 0 #101115) drop-shadow(-2px -2px 0 #101115)}
+/* Small icons show the face and paint swatch. Full figures stay in the reveal. */
+:is(.card,.lp,.msg,.ballotName,#spk,.roles,.gateFeed) .pod{
+ aspect-ratio:1;background:linear-gradient(135deg,#0009,transparent),var(--suit);
+ border-radius:28%;outline:1px solid #ffffff36;flex:none}
+:is(.card,.lp,.msg,.ballotName,#spk,.roles,.gateFeed) .portraitCrop{
+ transform-origin:20px 21px;transform:translateY(5px) scale(1.47)}
+.bio .pod .blink{animation:none}
+#hub #run img{height:140%;bottom:-23%}

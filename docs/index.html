@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <button class="play" id="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>オンライン<small>ONLINE</small></button>
  <a class="play" id="bPractice" href="practice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>ミニゲーム練習<small>TRAINING</small></a>
  </main>
- <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.19</footer>
+ <footer class="serial"><b></b> SPACE SPY　 /　 VER. 0.20</footer>
  <dialog id="atlas" aria-labelledby="atlasHeading"><header><h2 id="atlasHeading">マップ選択</h2><button aria-label="閉じる" id="atlasClose">&#xe106;</button></header><div id="routes"></div></dialog>
  <dialog id="network"><button id="back" aria-label="閉じる">&#xe106;</button><h2>オンライン</h2>
   <div class="setup">
@@ -487,13 +487,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<link rel="stylesheet" href="motion.css?v=19">
+<link rel="stylesheet" href="motion.css?v=20">
 <link rel="stylesheet" href="navigation.css?v=18">
-<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="controls.js"></script><link rel="stylesheet" href="interface.css?v=19"><script src="practice-icons.js?v=19"></script><script src="terminals.js?v=18"></script>
-<link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=8">
+<script src="se/index.js?v=8"></script><script src="se/play.js?v=8"></script><script src="portraits.js?v=20"></script><script src="controls.js?v=20"></script><link rel="stylesheet" href="interface.css?v=20"><script src="practice-icons.js?v=20"></script><script src="terminals.js?v=18"></script>
+<link rel="stylesheet" href="field.css?v=18"><link rel="stylesheet" href="cadence.css?v=20">
 <script src="field.js?v=18"></script>
-<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=19"></script>
-<script src="kit/models.js?v=19"></script><script src="kit.js?v=19"></script><script src="hangar.js?v=19"></script><script src="look.js?v=19"></script>
+<script src="lib/tween.umd.js"></script><script src="sites.js?v=17"></script><script src="navigation.js?v=17"></script><script src="wayfinding.js"></script><script src="decks.js?v=20"></script>
+<script src="kit/models.js?v=20"></script><script src="kit/pose.js?v=20"></script><script src="kit.js?v=20"></script><script src="hangar.js?v=20"></script><script src="look.js?v=20"></script>
 <script>
 {
 const VER=8;
@@ -727,54 +727,10 @@ function updParts(dt){let k=0;for(let i=parts.length-1;i>=0;i--){const p=parts[i
 /* ===== キャラ ===== */
 const COLORS=[['あか','#e5484d'],['あお','#3e63dd'],['みどり','#30a46c'],['きいろ','#f5d90a'],['オレンジ','#f76b15'],['ピンク','#e93d82'],['むらさき','#8e4ec6'],['みずいろ','#00b3d7'],['しろ','#e8e8ee'],['ちゃいろ','#8d5a3b'],['ライム','#99d52a'],['くろ','#454552']];
 const NAMES=['ミント','ソラ','ルビー','コハク','ノア','リク','ハル','ユズ','レン','モモ','カイ'];
-// Small, readable versions of the 30 head silhouettes used by the 3D suits.
-function headDecal(id,c){
- const gold='#ffbb35',lime='#c5ff36',cream='#fff6e2',blue='#64dcff',dark='#25263b',pink='#ff80a0',red='#ff4e49',leaf='#61dd8f';
- const line=(d,col=c)=>'<path d="'+d+'" fill="'+col+'"/>';
- const bead=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
- const eyes=bead(17,8,1,dark)+bead(23,8,1,dark);
- switch(hatID(id)){
-  case 0:return line('M6 20 8 6 18 15H22L32 6 34 20Z');
-  case 1:return line('M28 16 32 4','none')+bead(32,5,4,lime);
-  case 2:return line('M5 17Q18 -4 34 16L39 19H4Z');
-  case 3:return bead(9,13,6,c)+bead(31,13,6,c);
-  case 4:return line('M4 17Q20 -6 36 17Z')+bead(20,5,4,lime);
-  case 5:return line('M10 19Q-1 -1 9 2L17 17H23L30 2Q41 -1 30 19Z');
-  case 6:return line('M8 17 5 5 14 10 20 2 26 10 35 5 32 17Z',gold)+bead(20,12,3,red);
-  case 7:return line('M4 17H10L8 3H32L30 17H36V19H4Z',dark)+line('M10 11H30V16H10Z',red);
-  case 8:return line('M2 18 10 15 15 2 31 15 38 18Z','#9b6bff')+bead(15,3,2,gold);
-  case 9:return line('M5 17Q-2 2 32 9L34 16Z',red)+bead(26,12,3,cream);
-  case 10:return line('M10 18V13Q-2 6 12 5Q20 -3 28 5Q42 6 30 13V18Z',cream);
-  case 11:return line('M1 18 8 14Q18 -4 32 14L39 18Z',gold)+line('M9 12H31L33 16H7Z',red);
-  case 12:return line('M20 18V10Q7 12 6 3Q18 2 20 10Q23 2 34 3Q32 12 20 10',leaf);
-  case 13:return [6,13,20,27,34].map((x,i)=>bead(x,9+Math.abs(i-2)*3,5,i%2?pink:cream)+bead(x,9+Math.abs(i-2)*3,1,gold)).join('');
-  case 14:return line('M2 15Q4 -2 25 3Q36 4 38 15Z',red)+bead(15,8,3,cream)+bead(27,10,2,cream);
-  case 15:return line('M15 18V14Q7 14 8 7H12V10H15V3H25V10H28V7H32Q33 14 25 14V18Z',leaf)+bead(24,4,3,pink);
-  case 16:return bead(20,10,9,gold)+eyes+line('M17 11H23L20 14Z',red);
-  case 17:return line('M12 9Q26 -3 35 10Q25 21 12 12L4 16V4Z','#ff7736')+bead(28,9,2,cream);
-  case 18:return line('M20 17V6H2V9H38V6H20',blue)+bead(20,7,4,gold);
-  case 19:return bead(20,10,9,'#b297ff')+line('M3 13 37 4 35 9 6 17Z',gold);
-  case 20:return line('M20 18 19 14Q9 15 6 10L31 3Q29 13 19 14L14 4',cream)+bead(14,4,3,red);
-  case 21:return line('M3 18Q5 -6 34 13L37 18Z',gold)+bead(20,12,5,lime);
-  case 22:return bead(12,15,8,blue)+bead(28,15,8,blue);
-  case 23:return line('M6 17H34L29 15Q29 -5 12 6L10 15Z',red)+line('M15 12 17 7',cream);
-  case 24:return line('M6 19 1 3 16 15H24L39 3 34 19Z',red);
-  case 25:return '<ellipse cx="20" cy="6" rx="14" ry="4" fill="none" stroke="#ffcf56" stroke-width="3"/>';
-  case 26:return line('M10 17 7 5 16 9 20 1 24 9 33 5 30 17Z',pink);
-  case 27:return line('M15 17Q-1 20 1 4L12 12Q20 3 28 12L39 4Q41 20 25 17Z',cream);
-  case 28:return line('M20 10Q-4 -4 6 18L20 13Q43 24 34 4Z',pink)+bead(20,11,5,red);
-  case 29:return bead(20,15,8,cream)+bead(20,7,6,cream)+eyes+line('M12 12H28V15H12Z',red)
- }
+function podSVG(c,dead,cls='',hat=0){
+ const index=Math.max(0,COLORS.findIndex(row=>row[1]===c));
+ return crewPortrait(index,hatID(hat),dead,cls,COLORS[index][1])
 }
-const podSVG=(c,dead,cls='',hat=0)=>`<svg aria-hidden="true" style="--phase:-${(parseInt(c.slice(-2),16)||0)%21/10}s" viewBox="0 0 40 52" class="pod ${cls}">
- <g stroke="#10111a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
- <path fill="${c}" d="M9 32H31L36 43H30V50H22L20 45 18 50H10V43H4Z"/>
- <path fill="none" stroke-width="3" d="M13 36 15 44H25L27 36"/>
- <rect x="2" y="13" width="36" height="24" rx="11" fill="${c}"/>${headDecal(hat,c)}
- <rect x="5" y="19" width="30" height="16" rx="7" fill="#141627"/>
- </g><path d="M10 22H15" stroke="#8ea5bf" stroke-linecap="round" stroke-width="1.8"/>
- <path class="blink" stroke="#ceff38" stroke-width="3.5" stroke-linecap="round" d="M13 25l1 5m13-5-1 5"/>
- ${dead?'<path d="M6 10L34 47M34 10L6 47" stroke="#ff4d5e" stroke-width="4" stroke-linecap="round"/>':''}</svg>`;
 const colOf=c=>COLORS[c%COLORS.length][1];
 let MODE='solo',ME=0;
 let G=blankG();
@@ -1784,12 +1740,13 @@ function syncMeshes(dt){const me=P();const t=now();
   const vis=(e.alive&&e.inVent==null&&!(e.i===ME&&S.view==='fp'))||ghostView;m.visible=vis;
   if(!vis)continue;m.position.set(e.x,0,e.z);m.rotation.y=e.yaw;
   const op=ghostView?.4:1;ud.mat.opacity=op;ud.dark.opacity=op;
-  const w=e.walk*9,mov=e.i===ME?e.moving:(e.ctl==='bot'?e.path.length>0&&e.state!=='doing':e.moving);
-  animateSuit(ud,t+e.i,w,mov,op);
-  const idle=mov||!S.anim||motionPref.matches?0:1;
-  ud.head.rotation.y=idle*.23*Math.sin(t*.92+e.i*2.1);
-  ud.head.rotation.x=idle*.07*Math.sin(t*1.8+e.i);
-  ud.arms.forEach((a,j)=>a.rotation.z=idle*(j?1:-1)*(.14+.09*Math.sin(t*2+e.i-.6)));ud.head.position.y=1.28+(mov?Math.abs(Math.sin(w))*.04:Math.sin(t*2+e.i)*.015);
+  const mov=e.i===ME?e.moving:(e.ctl==='bot'?e.path.length>0&&e.state!=='doing':e.moving);
+  const travel=ud.lastX==null?0:Math.hypot(e.x-ud.lastX,e.z-ud.lastZ);
+  ud.lastX=e.x;ud.lastZ=e.z;
+  ud.phase=(ud.phase||0)+Math.min(travel,.26)*4.4;
+  const motion=S.anim&&!motionPref.matches;
+  if(!motion)ud.blend=0;
+  animateSuit(ud,motion?t+e.i:1,ud.phase,!!motion&&mov&&travel>.0001,op);
   ud.mat.emissive.setHex(NEAR.kill===e&&S.hl?0x551018:0);
 
   e.lb.material.color.set(me.role==='traitor'&&G.mates.includes(e.i)?0xff6070:0xffffff)}
@@ -1809,7 +1766,7 @@ function syncMeshes(dt){const me=P();const t=now();
  if(transitMat)transitMat.color.setScalar(stage.gates&&commsOut() ? .16 : S.anim&&!motionPref.matches ? .84+.16*Math.sin(t*4) : 1);
  camM.forEach(m=>m.material.color.setHex(G.camsOn&&(t*2%1<.5)?0xff2030:0x330000))}
 const drawTitle=titleStage(R),motionPref=matchMedia('(prefers-reduced-motion: reduce)');
-function render(dt){if(isOn('#school'))return;if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
+function render(dt){syncResolution(isOn('#title'));if(isOn('#school'))return;if(isOn("#title")){drawTitle(now(),motionPref.matches||!S.anim);return}const me=P();let vis=16;
  if(me&&(G.started||VM)){vis=visionOf(me);let cy=me.inVent!=null?.45:1.45;cy+=Math.sin(me.walk*9)*.035*S.bob*(me.inVent==null&&me.moving?1:0);
   cam.rotation.set(me.pitch,me.yaw+Math.PI,0);let cx=me.x,cz=me.z;
   if(S.view==='tp'&&me.inVent==null&&me.alive){let d=0;const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw);while(d<S.tpDist&&cell(me.x-fx*(d+.3),me.z-fz*(d+.3)))d+=.1;cx-=fx*d;cz-=fz*d;cy=1.55+d*.22;cam.rotation.x=me.pitch-.12}
@@ -1819,7 +1776,12 @@ function render(dt){if(isOn('#school'))return;if(isOn("#title")){drawTitle(now()
  if(VIEW.cams){scene.fog.near=12;scene.fog.far=30;const w=innerWidth,h=innerHeight;R.setScissorTest(true);CAMS.forEach((c,i)=>{const x=(i%2)*w/2,y=(i<2?h/2:0);R.setViewport(x,y,w/2,h/2);R.setScissor(x,y,w/2,h/2);cCam.aspect=w/h;cCam.updateProjectionMatrix();cCam.position.set(c[0],2.3,c[1]);cCam.rotation.set(-.28,c[2]+Math.PI,0);for(const e of G.ents)if(e.i===ME&&e.alive&&e.inVent==null)e.m.visible=true;placeCallsigns(cCam,G.ents.map(e=>e.m),h/2,S.names,los);R.render(scene,cCam)});R.setScissorTest(false);R.setViewport(0,0,w,h);return}
  scene.fog.near=vis*.42;scene.fog.far=vis;if(G.ents)placeCallsigns(cam,G.ents.map(e=>e.m),innerHeight,S.names,los);R.render(scene,cam)}
 function applyLights(){const lo=lightsOut();hemi.intensity=lo?.75:1.95;dl.intensity=lo?.15:1.05}
-function resize(){R.setPixelRatio(Math.min(devicePixelRatio||1,S.quality));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();chkRot()}
+function syncResolution(title){
+ const limit=title&&S.quality>=1.5?Math.min(2.5,Math.sqrt(3400000/(innerWidth*innerHeight))):S.quality;
+ const ratio=Math.min(devicePixelRatio||1,Math.max(Math.min(1,S.quality),limit));
+ if(ratio!==R.getPixelRatio())R.setPixelRatio(ratio)
+}
+function resize(){syncResolution(isOn('#title'));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();chkRot()}
 addEventListener('resize',resize);
 function chkRot(){const r=$('#rot');if(!isOn("#title")&&!isOn("#lobby")&&!isOn("#school")&&!G.field&&isTouch&&innerHeight>innerWidth&&!window._rotOk)showOv(r);else hideOv(r)}
 $('#rotGo').onclick=()=>{window._rotOk=true;hideOv($('#rot'))};

@@ -6,11 +6,11 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  p=b.new_page()
  p.set_content('<canvas></canvas>')
- for name in ['lib/three.min.js','kit/models.js','kit.js','hangar.js','look.js']:
+ for name in ['lib/three.min.js','kit/models.js','kit/pose.js','kit.js','hangar.js','look.js']:
   p.add_script_tag(path='docs/'+name)
  data=p.evaluate("""()=>{
  const r=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),alpha:true,antialias:true});
- r.setSize(1200,1000);
+ r.setSize(1800,1500);
  const world=new THREE.Scene(),cam=new THREE.OrthographicCamera(-6,6,5,-5,.1,80);
  cam.position.z=12;
  world.add(new THREE.HemisphereLight(0xfff8e0,0x9eafff,2));

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     page = browser.new_page()
-    for f in ['lib/three.min.js','kit/models.js','kit.js','hangar.js','look.js']:
+    for f in ['lib/three.min.js','kit/models.js','kit/pose.js','kit.js','hangar.js','look.js']:
         page.add_script_tag(path='docs/'+f)
     html=Path('docs/index.html').read_text()
     page.add_script_tag(content=html[html.index('function makeLabel('):html.index('// Shared panel texture')])
@@ -30,7 +30,8 @@ with sync_playwright() as pw:
             animateSuit(u,j*.61,j*1.7,j%2,1);
             u.head.rotation.x=dock?-.19:.07*Math.sin(j);
             u.head.rotation.y=.23*Math.cos(j);
-            u.arms[1].rotation.z=j===2?2.85:0;
+            if(j===2)u.arms[1].rotation.z=2.85;
+            if(j===3||j===4)pilotWave(u,1,j===3?.4:.55);
             placeCallsigns(camera,[m],height);
             if(!tag.visible)throw Error('missing '+id);
             const bottom=tag.getWorldPosition(point).project(camera).y-tag.center.y*tag.scale.y*camera.projectionMatrix.elements[5];
